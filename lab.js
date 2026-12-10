@@ -94,6 +94,7 @@ function labStep(d) {
 }
 
 function renderLab() {
+  stopExam();
   showPanel(`<header><div><h2>Lab <mark class="mk">visual</mark></h2><p class="lede">Veja uma consulta rodar etapa por etapa, em tabelas pequenas. Depois pratique o mesmo tema no editor.</p></div></header>
     <div class="lab" id="lab">
       <div class="lab-chips" id="labLessons" role="group" aria-label="Lições do lab"></div>

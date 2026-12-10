@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <title>SQL Quest</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<link rel="stylesheet" href="vendor/codemirror.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css'">
+<link rel="stylesheet" href="vendor/material-darker.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css'">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -76,12 +76,21 @@
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<!-- bibliotecas servidas junto do app (pasta vendor/); se faltarem, cai para o CDN -->
+<script src="vendor/sql-wasm.js"></script>
+<script src="vendor/codemirror.min.js"></script>
+<script src="vendor/sql.min.js"></script>
+<script src="vendor/matchbrackets.min.js"></script>
+<script src="vendor/closebrackets.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script>
+(function () {
+  var C = 'https://cdnjs.cloudflare.com/ajax/libs/', tag = function (u) { document.write('<script src="' + C + u + '"><\/script>'); };
+  if (!window.initSqlJs) { window.SQL_FROM_CDN = true; tag('sql.js/1.8.0/sql-wasm.js'); }
+  if (!window.CodeMirror) ['codemirror.min.js', 'mode/sql/sql.min.js', 'addon/edit/matchbrackets.min.js', 'addon/edit/closebrackets.min.js'].forEach(function (f) { tag('codemirror/5.65.16/' + f); });
+  if (!window.JSZip) tag('jszip/3.10.1/jszip.min.js');
+})();
+</script>
 <script src="icons.js"></script>
 <script src="auth.js"></script>
 <script src="db/schema.js"></script>

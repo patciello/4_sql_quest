@@ -2,10 +2,11 @@
    Estratégia:
    • Arquivos do próprio app → rede primeiro (3 s), com cache como reserva: online você sempre vê a versão mais nova;
      offline (ou com internet ruim) o app abre do cache.
+   • As bibliotecas vêm de vendor/ (arquivos do app, acima); o cdnjs é só reserva.
    • Bibliotecas do cdnjs (SQLite/sql.js, CodeMirror, JSZip) → cache primeiro: as URLs têm versão fixa, então nunca mudam.
    • Outros domínios (ex.: vídeos do YouTube) não são interceptados.
    Ao mudar arquivos do app, aumente VERSION para limpar o cache antigo. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `sqlquest-${VERSION}`;
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 
@@ -13,6 +14,9 @@ const LOCAL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'favicon.svg',
   'icons.js', 'auth.js', 'db/schema.js', 'storage.js', 'content.js', 'content_sb.js', 'content_extra.js',
   'explicacoes.js', 'videos_hc.js', 'roadmap.js', 'dashboard.js', 'lab.js', 'login.js', 'app.js', 'pwa.js',
+  'vendor/sql-wasm.js', 'vendor/sql-wasm.wasm', 'vendor/codemirror.min.js', 'vendor/sql.min.js',
+  'vendor/matchbrackets.min.js', 'vendor/closebrackets.min.js', 'vendor/jszip.min.js',
+  'vendor/codemirror.min.css', 'vendor/material-darker.min.css',
   'assets/fonts/figtree-latin.woff2', 'assets/fonts/figtree-latin-ext.woff2',
   'assets/fonts/jetbrains-mono-latin.woff2', 'assets/fonts/jetbrains-mono-latin-ext.woff2',
   'assets/fonts/gloock-400-latin.woff2', 'assets/fonts/gloock-400-latin-ext.woff2',

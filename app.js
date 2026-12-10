@@ -11,12 +11,20 @@ const MAX_ROWS = 1000;
 const EXAM_N = 20, EXAM_MIN = 30, EXAM_PASS = 65;
 
 let SQLJS, cm, cur, exam = null, examTimer = null;
-const drafts = {}, hintsShown = {}, openTracks = new Set();
+const hintsShown = {}, openTracks = new Set();
+/* sair do simulado por qualquer caminho (roadmap, lab, menu, lição) para o cronômetro */
+const stopExam = () => { clearInterval(examTimer); exam = null; };
 let state = {completed: [], current: ITEMS[0].id, project: {}, exams: [], stats: {}};
 /* progresso por usuário: o convidado mantém a chave original; quem tem conta usa 'sqlquest2:<id>' */
 const STATE_KEY = 'sqlquest2' + (Auth.isGuest() ? '' : ':' + Auth.current().id);
 try { Object.assign(state, JSON.parse(localStorage.getItem(STATE_KEY) || '{}')); } catch (e) {}
-state.stats = Object.assign({attempts: {}, first: {}, days: {}}, state.stats || {});
+state.stats = Object.assign({attempts: {}, first: {}, days: {}, sawSol: {}}, state.stats || {});
+/* rascunhos do editor, por usuário como o progresso */
+const DRAFTS_KEY = STATE_KEY.replace('sqlquest2', 'sqlquest2_drafts');
+const drafts = (() => { try { return JSON.parse(localStorage.getItem(DRAFTS_KEY)) || {}; } catch (e) { return {}; } })();
+const saveDrafts = () => { try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch (e) {} };
+const keepDraft = () => { if (cur && cm && cur.kind !== 'quiz' && cur.kind !== 'export') { drafts[cur.id] = cm.getValue(); saveDrafts(); } };
+addEventListener('beforeunload', keepDraft);
 if (!ITEMS.some(i => i.id === state.current)) state.current = ITEMS[0].id;
 const attempt = id => { state.stats.attempts[id] = (state.stats.attempts[id] || 0) + 1; };
 const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} };
@@ -63,9 +71,14 @@ function buildDb(item, who) {
     const s = PROJECT.items[i];
     if (s.kind !== 'script') continue;
     const sql = who === 'sol' ? s.solution : state.project[s.id];
-    if (sql) db.exec(sql);
+    if (sql) stepExec(db, s, sql);
   }
   return db;
+}
+
+/* roda o SQL salvo de uma etapa do projeto; se falhar, diz ao aluno qual etapa refazer */
+function stepExec(db, s, sql) {
+  try { db.exec(sql); } catch (e) { db.close(); throw new Error(`A etapa ${PROJECT.items.indexOf(s) + 1} (${s.title}) falhou ao ser refeita: ${e.message || e}. Abra essa etapa e execute-a de novo.`); }
 }
 
 function runOn(db, sql) {
@@ -173,7 +186,7 @@ function renderSchema(item) {
 }
 
 function go(id) {
-  if (cur && cm && cur.kind !== 'quiz' && cur.kind !== 'export') drafts[cur.id] = cm.getValue();
+  keepDraft(); stopExam();
   showLesson();
   state.current = id; save(); cur = ITEMS.find(i => i.id === id);
   setPassed(false);
@@ -248,7 +261,7 @@ function complete(item) {
   state.completed.push(item.id);
   const day = localISO(new Date());
   state.stats.days[day] = (state.stats.days[day] || 0) + 1;
-  state.stats.first[item.id] = (state.stats.attempts[item.id] || 1) === 1;
+  state.stats.first[item.id] = (state.stats.attempts[item.id] || 1) === 1 && !state.stats.sawSol[item.id];
   Store.recordCompletion(item.id, state.stats.first[item.id], item.project ? state.project[item.id] : null);
   save(); renderNav();
   if (cur === item) { setBadge(); }
@@ -298,8 +311,10 @@ function execute() {
   if (passedNow) return goNext();
   attempt(cur.id);
   const sql = cm.getValue();
-  if (cur.kind === 'query') execQuery(sql);
-  else if (cur.kind === 'script') execScript(sql);
+  try {
+    if (cur.kind === 'query') execQuery(sql);
+    else if (cur.kind === 'script') execScript(sql);
+  } catch (e) { showErr(String(e.message || e)); }  // etapa anterior do projeto que não roda mais
 }
 
 function execQuery(sql) {
@@ -418,7 +433,7 @@ function renderExamResult() {
 /* ───────── Projeto: exportação para um PC com Python/SQLite ───────── */
 function replayUser() {
   const db = newDb('');
-  for (const s of PROJECT.items) if (s.kind === 'script' && state.project[s.id]) db.exec(state.project[s.id]);
+  for (const s of PROJECT.items) if (s.kind === 'script' && state.project[s.id]) stepExec(db, s, state.project[s.id]);
   return db;
 }
 const withSemi = s => { s = s.trim(); return s.endsWith(';') ? s : s + ';'; };
@@ -529,7 +544,8 @@ function renderExport() {
       <button class="b sm" id="dq">consultas.sql</button><button class="b sm" id="dpy">executar.py</button></div></details>
     <div id="expmsg"></div>`;
   const mark = () => { complete(cur); $('expmsg').innerHTML = '<div class="msg ok">' + ic('check-circle', 18) + ' Arquivos gerados. Copie-os para um computador com Python (ou SQLite) e siga o README.md.</div>'; };
-  const need = () => { if (!Object.keys(state.project).length) { $('expmsg').innerHTML = '<div class="msg fail">Conclua ao menos a etapa 1 antes de exportar.</div>'; return null; } return buildFiles(); };
+  const need = () => { if (!Object.keys(state.project).length) { $('expmsg').innerHTML = '<div class="msg fail">Conclua ao menos a etapa 1 antes de exportar.</div>'; return null; }
+    try { return buildFiles(); } catch (e) { $('expmsg').innerHTML = `<div class="msg fail">${esc(e.message || e)}</div>`; return null; } };
   $('dzip').onclick = async () => {
     const f = need(); if (!f) return;
     if (typeof JSZip === 'undefined') { $('expmsg').innerHTML = '<div class="msg fail">Não foi possível carregar o gerador de .zip (sem internet?). Use "Baixar arquivos separados".</div>'; return; }
@@ -579,7 +595,10 @@ function selfTest() {
 if (typeof initSqlJs === 'undefined') {
   $('load').innerHTML = 'Não foi possível carregar o SQLite (verifique a conexão com a internet) e recarregue a página.';
 } else {
-  initSqlJs({locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${f}`}).then(SQL => {
+  /* .wasm da pasta vendor; via file:// o navegador bloqueia o fetch local, e se o sql-wasm.js veio do CDN o .wasm também vem */
+  const cdnSql = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/';
+  const wasmBase = window.SQL_FROM_CDN || location.protocol === 'file:' ? cdnSql : 'vendor/';
+  initSqlJs({locateFile: f => wasmBase + f}).then(SQL => {
     SQLJS = SQL;
     Store.init(SQL, Auth.current());               // histórico em SQL (db/schema.js)
     Auth.onChange(() => location.reload());        // trocou de usuário: recarrega com o progresso dele
@@ -602,14 +621,18 @@ if (typeof initSqlJs === 'undefined') {
       const n = hintsShown[cur.id] = Math.min((hintsShown[cur.id] || 0) + 1, hs.length);
       $('hints').innerHTML = hs.slice(0, n).map(h => `<div class="hint">${ic('lightbulb', 13)} ${esc(h)}</div>`).join('');
     };
-    $('sol').onclick = () => $('solbox').innerHTML = `<div class="sol">${esc(cur.solution)}</div>`;
+    $('sol').onclick = () => {
+      if (!state.stats.sawSol[cur.id] && !isDone(cur.id) && !confirm('Ver a solução? Este exercício deixa de contar como acerto de primeira.')) return;
+      if (!isDone(cur.id)) { state.stats.sawSol[cur.id] = true; save(); }
+      $('solbox').innerHTML = `<div class="sol">${esc(cur.solution)}</div>`;
+    };
     $('prev').onclick = () => go(ITEMS[ITEMS.indexOf(cur) - 1].id);
     $('next').onclick = () => go(ITEMS[ITEMS.indexOf(cur) + 1].id);
     $('examBtn').onclick = startExam;
     $('labBtn').onclick = renderLab;
     $('exportBtn').onclick = () => go(PROJECT.items[PROJECT.items.length - 1].id);
     $('roadmapBtn').onclick = renderDash; $('home').onclick = renderDash;
-    $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}}; for (const k in drafts) delete drafts[k]; Store.resetProgress(); save(); renderNav(); renderDash(); } };
+    $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); } };
     renderNav(); renderDash();   // tela inicial = roadmap
     const goto = new URLSearchParams(location.search).get('go');   // atalhos do PWA (?go=lab | ?go=exam)
     if (goto === 'lab') renderLab(); else if (goto === 'exam') startExam();

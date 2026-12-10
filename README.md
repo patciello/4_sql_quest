@@ -10,11 +10,11 @@ O SQL Quest é um site estático. Não precisa de servidor, Python ou instalaç�
 
 1. Baixe ou clone o repositório.
 2. Dê duplo clique em `index.html` (ou abra o arquivo no navegador).
-3. Precisa de conexão com a internet na primeira carga, porque o SQLite (sql.js), o editor (CodeMirror) e o JSZip são carregados de CDN.
+3. O SQLite (sql.js), o editor (CodeMirror) e o JSZip vêm na pasta `vendor/`. Se a pasta faltar, o app busca as mesmas versões no CDN. Aberto por duplo clique (`file://`), o navegador bloqueia a leitura do `.wasm` local, então nesse caso o arquivo do SQLite vem do CDN e é preciso internet; servido por HTTP, funciona sem internet.
 
 ### Instalar como app (PWA) e usar offline
 
-Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um servidor local (`python -m http.server`), o navegador oferece **instalar** o SQL Quest como app: botão "Instalar app" na barra lateral, ou o menu do Chrome/Edge em computador e Android ("Instalar app" / "Adicionar à tela inicial"); no iPhone, Compartilhar → Adicionar à Tela de Início. Depois da primeira visita online, o app abre e roda SQL **sem internet** (as bibliotecas do CDN ficam guardadas no cache). Só os vídeos do YouTube precisam de rede. Abrir `index.html` direto do disco (`file://`) continua funcionando, mas sem o modo offline.
+Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um servidor local (`python -m http.server`), o navegador oferece **instalar** o SQL Quest como app: botão "Instalar app" na barra lateral, ou o menu do Chrome/Edge em computador e Android ("Instalar app" / "Adicionar à tela inicial"); no iPhone, Compartilhar → Adicionar à Tela de Início. Depois da primeira visita online, o app abre e roda SQL **sem internet** (o app e as bibliotecas de `vendor/` ficam guardados no cache). Só os vídeos do YouTube precisam de rede. Abrir `index.html` direto do disco (`file://`) continua funcionando, mas sem o modo offline.
 
 ## O que tem hoje
 
@@ -27,12 +27,12 @@ Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um se
 - **Lab visual**: 10 lições (SELECT, WHERE, JOIN, GROUP BY, LEFT JOIN, ORDER BY, SUM e AVG, HAVING, UPDATE, DELETE) que mostram a consulta rodando etapa por etapa em tabelas pequenas, com botão para praticar o mesmo tema no editor. Funciona bem no celular e aceita as setas do teclado.
 - **Treino extra (69 itens)**: 16 exercícios de consultas básicas, 18 de JOIN/NULL/agregações, 9 de INSERT/UPDATE/DELETE/DDL, 16 de subqueries/CASE/conjuntos/janelas e um quiz de 10 pegadinhas de lógica SQL, distribuídos nas fases 1 a 4.
 - **Lições com conceito, esquema visual e amostra dos dados**, seguidas de um desafio no editor SQL.
-- **Validação por resultado**: o app compara o resultado da sua consulta com o gabarito. Qualquer consulta equivalente é aceita, não só o texto idêntico. Há dica e solução para cada etapa.
+- **Validação por resultado**: o app compara o resultado da sua consulta com o gabarito. Qualquer consulta equivalente é aceita, não só o texto idêntico. Há dica e solução para cada etapa; ver a solução pede confirmação e tira o exercício da conta de acertos de primeira.
 - **Explicações passo a passo** recolhidas por padrão, para você tentar antes de ver a resposta.
 - **Videoaulas** indicadas por tema, apontando o trecho certo de cada vídeo (conteúdo de canais externos em português ou inglês).
 - **Simulado Oracle**: 20 questões sorteadas, 30 minutos, aprovação com 65% de acertos.
 - **Projeto BiblioTech**: um banco de biblioteca construído etapa por etapa a partir das suas consultas aprovadas. Você pode baixar o pacote `.zip` com o esquema, as cargas de dados, as consultas e um script em Python.
-- **Progresso e métricas no navegador**: o progresso fica no `localStorage`. Um histórico de tentativas, conclusões e simulados é guardado num SQLite local, consultável com `Store.query(...)` no console.
+- **Progresso e métricas no navegador**: o progresso e os rascunhos do editor ficam no `localStorage`. Um histórico de tentativas, conclusões e simulados é guardado num SQLite local, consultável com `Store.query(...)` no console.
 
 ## Limitações atuais
 
@@ -69,6 +69,7 @@ SQL_Quest/
 │   ├── schema.sql      # esquema do histórico (fonte única)
 │   └── schema.js       # cópia do schema.sql em JS (gerada, não editar à mão)
 ├── assets/fonts/       # fontes locais (woff2)
+├── vendor/             # sql.js (+ .wasm), CodeMirror e JSZip servidos junto do app
 ├── sqlquest/           # versão anterior em Python/Streamlit (não é usada pelo index.html)
 ├── tests/              # testes da versão Python + run_gabaritos.mjs (confere todos os exercícios)
 └── docs/
@@ -104,4 +105,4 @@ Quando mudar qualquer arquivo do app, aumente `VERSION` em `sw.js` para o cache 
 
 ## Licença
 
-Ainda não definida. O repositório não traz arquivo de licença.
+MIT. Veja [`LICENSE`](LICENSE).
