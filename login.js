@@ -8,6 +8,7 @@ const AUTH_MSG = {
   GOOGLE_LOAD_FAILED: 'Não foi possível carregar o login do Google. Verifique a internet ou bloqueadores e tente de novo.',
   GOOGLE_PROMPT_BLOCKED: 'O navegador não abriu a janela do Google. Use o botão do Google logo abaixo.',
   GOOGLE_TOKEN_INVALID: 'A resposta do Google não pôde ser lida. Tente de novo.',
+  FIREBASE_SIGNIN_FAILED: 'Não foi possível entrar na nuvem (Firebase). Verifique a internet e tente de novo.',
   REMOTE_NOT_IMPLEMENTED: 'Servidor de contas ainda não implementado: use AUTH_CONFIG.mode = "local".'
 };
 

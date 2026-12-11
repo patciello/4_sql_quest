@@ -41,6 +41,11 @@ const Auth = (() => {
       const b64 = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), ch => ch.charCodeAt(0))));
       if (!c.sub || c.aud !== AUTH_CONFIG.googleClientId) throw new Error('GOOGLE_TOKEN_INVALID');
+      if (Cloud.enabled) {   // com Firebase: o Firebase valida o token e a sessão usa o uid dele
+        Cloud.signIn(credential).then(uid => { set({id: 'fb_' + uid, provider: 'google', email: c.email || null, name: c.name || (c.email || '').split('@')[0] || 'Conta Google', picture: c.picture || null}); p?.resolve(); },
+          () => p?.reject(new Error('FIREBASE_SIGNIN_FAILED')));
+        return;
+      }
       set({id: 'g_' + c.sub, provider: 'google', email: c.email || null, name: c.name || (c.email || '').split('@')[0] || 'Conta Google', picture: c.picture || null});
       p?.resolve();
     } catch (e) { p?.reject(new Error('GOOGLE_TOKEN_INVALID')); }
@@ -87,6 +92,6 @@ const Auth = (() => {
       });
     },
 
-    signOut() { set({...AUTH_GUEST}); }
+    signOut() { Cloud.signOut(); set({...AUTH_GUEST}); }
   };
 })();

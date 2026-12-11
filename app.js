@@ -22,12 +22,23 @@ state.stats = Object.assign({attempts: {}, first: {}, days: {}, sawSol: {}}, sta
 /* rascunhos do editor, por usuário como o progresso */
 const DRAFTS_KEY = STATE_KEY.replace('sqlquest2', 'sqlquest2_drafts');
 const drafts = (() => { try { return JSON.parse(localStorage.getItem(DRAFTS_KEY)) || {}; } catch (e) { return {}; } })();
-const saveDrafts = () => { try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch (e) {} };
+/* conta do Firebase (id 'fb_<uid>'): o progresso também vai para a nuvem (cloud.js) */
+const CLOUD_UID = Auth.current().id.startsWith('fb_') ? Auth.current().id.slice(3) : null;
+const saveDrafts = () => { try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch (e) {} if (CLOUD_UID) Cloud.push(CLOUD_UID, state, drafts); };
 const keepDraft = () => { if (cur && cm && cur.kind !== 'quiz' && cur.kind !== 'export') { drafts[cur.id] = cm.getValue(); saveDrafts(); } };
 addEventListener('beforeunload', keepDraft);
 if (!ITEMS.some(i => i.id === state.current)) state.current = ITEMS[0].id;
 const attempt = id => { state.stats.attempts[id] = (state.stats.attempts[id] || 0) + 1; };
-const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} if (CLOUD_UID) Cloud.push(CLOUD_UID, state, drafts); };
+/* junta nuvem + local da conta + local de convidado; offline falha calada e tenta de novo ao voltar a conexão */
+const syncCloud = () => {
+  if (!CLOUD_UID) return;
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  Cloud.pull(CLOUD_UID, state, drafts, {state: read('sqlquest2'), drafts: read('sqlquest2_drafts')})
+    .then(changed => { save(); if (changed) { saveDrafts(); renderNav(); if (!cur && !exam) renderDash(); } })
+    .catch(e => console.warn('Cloud:', e));
+};
+addEventListener('online', syncCloud);
 // Painel flutuante "Amostra" (esquema + dados). Delegação no documento: o botão é estático e o painel sobrevive às trocas de lição.
 const setAmostra = open => {
   const p = document.getElementById('amostraPanel'), b = document.getElementById('amostra');
@@ -634,6 +645,7 @@ if (typeof initSqlJs === 'undefined') {
     $('roadmapBtn').onclick = renderDash; $('home').onclick = renderDash;
     $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); } };
     renderNav(); renderDash();   // tela inicial = roadmap
+    syncCloud();
     const goto = new URLSearchParams(location.search).get('go');   // atalhos do PWA (?go=lab | ?go=exam)
     if (goto === 'lab') renderLab(); else if (goto === 'exam') startExam();
     $('load').remove();

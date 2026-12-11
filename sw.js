@@ -4,15 +4,16 @@
      offline (ou com internet ruim) o app abre do cache.
    • As bibliotecas vêm de vendor/ (arquivos do app, acima); o cdnjs é só reserva.
    • Bibliotecas do cdnjs (SQLite/sql.js, CodeMirror, JSZip) → cache primeiro: as URLs têm versão fixa, então nunca mudam.
-   • Outros domínios (ex.: vídeos do YouTube, login em accounts.google.com) não são interceptados nem cacheados.
+   • Outros domínios (ex.: vídeos do YouTube, login em accounts.google.com, Firebase em
+     gstatic.com/firebasejs, *.googleapis.com e *.firebaseapp.com) não são interceptados nem cacheados: a fetch abaixo só trata a própria origem e o cdnjs.
    Ao mudar arquivos do app, aumente VERSION para limpar o cache antigo. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `sqlquest-${VERSION}`;
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 
 const LOCAL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'favicon.svg',
-  'icons.js', 'auth.js', 'db/schema.js', 'storage.js', 'content.js', 'content_sb.js', 'content_extra.js',
+  'icons.js', 'firebase-config.js', 'cloud.js', 'auth.js', 'db/schema.js', 'storage.js', 'content.js', 'content_sb.js', 'content_extra.js',
   'explicacoes.js', 'videos_hc.js', 'roadmap.js', 'dashboard.js', 'lab.js', 'login.js', 'app.js', 'pwa.js',
   'vendor/sql-wasm.js', 'vendor/sql-wasm.wasm', 'vendor/codemirror.min.js', 'vendor/sql.min.js',
   'vendor/matchbrackets.min.js', 'vendor/closebrackets.min.js', 'vendor/jszip.min.js',

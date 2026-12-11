@@ -1,0 +1,87 @@
+'use strict';
+/* SQL Quest — progresso na nuvem (Firebase Auth + Firestore, doc users/{uid} = {state, drafts, updatedAt}).
+   Só liga quando FIREBASE_CONFIG (firebase-config.js) tem apiKey; senão tudo aqui é no-op e o app fica só no localStorage.
+   O localStorage continua sendo a cópia de trabalho: offline nada muda, e a próxima gravação online envia tudo. */
+
+/* Junta dois progressos sem perder nada: listas viram união, números o maior, booleanos OU,
+   textos (lição atual, SQL do projeto, rascunhos) vêm do lado mais novo; chaves que só um lado tem ficam. */
+function mergeProgress(newer, older) {
+  if (newer === undefined || newer === null) return older;
+  if (older === undefined || older === null) return newer;
+  if (Array.isArray(newer) && Array.isArray(older)) {
+    const seen = new Set(newer.map(x => JSON.stringify(x)));
+    return newer.concat(older.filter(x => !seen.has(JSON.stringify(x))));
+  }
+  if (typeof newer === 'number' && typeof older === 'number') return Math.max(newer, older);
+  if (typeof newer === 'boolean' && typeof older === 'boolean') return newer || older;
+  if (typeof newer === 'object' && typeof older === 'object' && !Array.isArray(newer) && !Array.isArray(older)) {
+    const out = {};
+    for (const k of new Set([...Object.keys(older), ...Object.keys(newer)])) out[k] = mergeProgress(newer[k], older[k]);
+    return out;
+  }
+  return newer;
+}
+/* simulados: mais recentes primeiro, no máximo 10 (como em app.js) */
+const mergeState = (newer, older) => {
+  const s = mergeProgress(newer, older);
+  if (Array.isArray(s.exams)) s.exams = s.exams.sort((a, b) => String(b.d).localeCompare(String(a.d))).slice(0, 10);
+  return s;
+};
+
+const Cloud = (() => {
+  const VER = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  const on = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG.apiKey;
+  let fb = null, timer = null, ready = null;  // ready = uid já juntado com a nuvem; antes disso não grava (não sobrescreve a nuvem com menos)
+  const load = () => fb || (fb = Promise.all(['app', 'auth', 'firestore'].map(m => import(VER + `firebase-${m}.js`)))
+    .then(([app, auth, fs]) => {
+      const a = app.initializeApp(FIREBASE_CONFIG);
+      return {auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a)};
+    }).catch(e => { fb = null; throw e; }));
+  const user = async () => { const f = await load(); await f.A.authStateReady(); return f.A.currentUser; };
+  const atKey = uid => 'sqlquest_sync_at:' + uid;
+
+  return {
+    enabled: on,
+    /* entra no Firebase com o ID token do Google (GIS) e devolve o uid do Firebase */
+    async signIn(idToken) {
+      const f = await load();
+      const r = await f.auth.signInWithCredential(f.A, f.auth.GoogleAuthProvider.credential(idToken));
+      return r.user.uid;
+    },
+    signOut() { if (on && fb) fb.then(f => f.auth.signOut(f.A)).catch(() => {}); },
+
+    /* lê a nuvem e junta com o local (conta + convidado) dentro de state/drafts; devolve true se algo mudou */
+    async pull(uid, state, drafts, guest) {
+      if (!on) return false;
+      const u = await user(); if (!u || u.uid !== uid) return false;
+      const f = await load();
+      const snap = await f.fs.getDoc(f.fs.doc(f.D, 'users', uid));
+      const cloud = snap.exists() ? snap.data() : {};
+      let localAt = 0; try { localAt = +localStorage.getItem(atKey(uid)) || 0; } catch (e) {}
+      const cloudAt = cloud.updatedAt?.toMillis?.() || 0;
+      const [nS, oS, nD, oD] = cloudAt > localAt ? [cloud.state, state, cloud.drafts, drafts] : [state, cloud.state, drafts, cloud.drafts];
+      const before = JSON.stringify([state, drafts]);
+      Object.assign(state, mergeState(mergeState(nS || {}, oS || {}), guest.state || {}));
+      Object.assign(drafts, mergeProgress(mergeProgress(nD || {}, oD || {}), guest.drafts || {}));
+      ready = uid;
+      return before !== JSON.stringify([state, drafts]);
+    },
+
+    /* grava com debounce depois de save(); falha (offline) fica para a próxima gravação, o local já tem tudo */
+    push(uid, state, drafts) {
+      if (!on) return;
+      try { localStorage.setItem(atKey(uid), String(Date.now())); } catch (e) {}
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        try {
+          if (ready !== uid) return;
+          const u = await user(); if (!u || u.uid !== uid) return;
+          const f = await load();
+          await f.fs.setDoc(f.fs.doc(f.D, 'users', uid), {state, drafts, updatedAt: f.fs.serverTimestamp()});
+        } catch (e) { console.warn('Cloud:', e); }
+      }, 2000);
+    }
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = {mergeProgress, mergeState};

@@ -37,7 +37,18 @@ Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um se
 ## Limitações atuais
 
 - **Login é só demonstração.** O cadastro por e-mail não verifica senha. O login com Google funciona em `https://patciello.github.io`, mas, sem backend, só identifica o perfil: a assinatura do token não é verificada. Qualquer e-mail válido entra, e o progresso fica somente no navegador. Limpar os dados do site apaga tudo.
-- **Sem sincronização entre dispositivos.** O backend ainda não existe.
+- **Sincronização entre dispositivos só com Firebase.** Enquanto `firebase-config.js` estiver vazio, o progresso fica só no navegador. Veja "Progresso na nuvem (Firebase)" abaixo.
+
+## Progresso na nuvem (Firebase)
+
+Com o Firebase ligado, quem entra com Google tem o progresso e os rascunhos salvos em `users/{uid}` no Firestore. Ao entrar, o app junta a nuvem com o que já está no navegador (da conta e do modo convidado) sem perder nada: itens concluídos somados, contadores pelo maior valor, textos pelo lado mais recente. Offline, o app segue no `localStorage` e sincroniza quando a conexão volta.
+
+Para ligar:
+
+1. No [Console do Firebase](https://console.firebase.google.com), crie ou abra o projeto e adicione um app Web. Copie o objeto de config para `firebase-config.js`.
+2. Em **Authentication > Sign-in method**, ative o Google. Se o projeto do Firebase não for o mesmo projeto do Google Cloud do `googleClientId` de `auth.js`, adicione esse client ID em "Permitir IDs de cliente de projetos externos".
+3. Em **Authentication > Settings > Authorized domains**, inclua `patciello.github.io`.
+4. Em **Firestore Database**, crie o banco. Na aba **Regras**, apague o conteúdo, cole o arquivo `firestore.rules` inteiro e clique em **Publicar**.
 - **Conteúdo em expansão.** Nem todas as fases têm o mesmo número de lições, e alguns temas (como PL/SQL e otimização de consultas) ainda não estão cobertos.
 - **Banco de exercícios é SQLite.** Os exercícios seguem SQL padrão. Os temas específicos da Oracle aparecem no simulado e no projeto, não como execução em Oracle.
 
