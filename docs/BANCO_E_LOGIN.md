@@ -23,7 +23,7 @@ Ordem de carga em `index.html`: `auth.js` → `db/schema.js` → `storage.js` �
 ## O que é de mentira (leia antes de confiar)
 
 - **A senha não é verificada nem guardada.** Qualquer e-mail válido entra; o `id` do usuário é um hash do e-mail.
-- **Google não está ligado.** O botão mostra um aviso até existir `googleClientId` e um backend que valide o token.
+- **Google sem validação.** O login usa Google Identity Services (só na origem autorizada `https://patciello.github.io`), mas o token só é decodificado no navegador; falta um backend que valide a assinatura.
 - Tudo fica só neste navegador; limpar os dados do site apaga o histórico.
 
 ## Como ligar um backend

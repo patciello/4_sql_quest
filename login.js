@@ -5,7 +5,9 @@ const AUTH_MSG = {
   EMAIL_INVALID: 'Informe um e-mail válido, como nome@exemplo.com.',
   PASSWORD_SHORT: 'A senha precisa ter pelo menos 8 caracteres.',
   GOOGLE_NOT_CONFIGURED: 'Login com Google ainda não configurado: defina googleClientId em auth.js.',
-  GOOGLE_NOT_IMPLEMENTED: 'Login com Google ainda não implementado: falta o backend que valida o token.',
+  GOOGLE_LOAD_FAILED: 'Não foi possível carregar o login do Google. Verifique a internet ou bloqueadores e tente de novo.',
+  GOOGLE_PROMPT_BLOCKED: 'O navegador não abriu a janela do Google. Use o botão do Google logo abaixo.',
+  GOOGLE_TOKEN_INVALID: 'A resposta do Google não pôde ser lida. Tente de novo.',
   REMOTE_NOT_IMPLEMENTED: 'Servidor de contas ainda não implementado: use AUTH_CONFIG.mode = "local".'
 };
 
@@ -23,6 +25,7 @@ function renderLogin() {
     <header><div><h2>Entrar no <mark class="mk">SQL Quest</mark></h2></div></header>
     <p class="hint">Com uma conta, o progresso e o histórico de métricas ficam ligados a você. <b>Modo demonstração:</b> ainda não há servidor, então a conta vale só neste navegador e a senha não é verificada.</p>
     <button class="b g" id="gBtn" type="button">Continuar com Google</button>
+    <div id="gBox"></div>
     <div class="or"><span>ou</span></div>
     <form id="emailForm" novalidate>
       <label for="lgEmail">E-mail</label>
@@ -46,7 +49,7 @@ function renderLogin() {
 
   $('emailForm').onsubmit = e => { e.preventDefault(); emailLogin(false); };
   $('lgCreate').onclick = () => emailLogin(true);
-  $('gBtn').onclick = () => run(() => Auth.signInWithGoogle());
+  $('gBtn').onclick = () => run(() => Auth.signInWithGoogle($('gBox')));
   $('lgGuest').onclick = () => { if (Auth.isGuest()) renderDash(); else Auth.signOut(); };
   $('lgEmail').focus();
 }

@@ -36,7 +36,7 @@ Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um se
 
 ## Limitações atuais
 
-- **Login é só demonstração.** O cadastro por e-mail não verifica senha, e o login com Google ainda não está ligado. Qualquer e-mail válido entra, e o progresso fica somente no navegador. Limpar os dados do site apaga tudo.
+- **Login é só demonstração.** O cadastro por e-mail não verifica senha. O login com Google funciona em `https://patciello.github.io`, mas, sem backend, só identifica o perfil: a assinatura do token não é verificada. Qualquer e-mail válido entra, e o progresso fica somente no navegador. Limpar os dados do site apaga tudo.
 - **Sem sincronização entre dispositivos.** O backend ainda não existe.
 - **Conteúdo em expansão.** Nem todas as fases têm o mesmo número de lições, e alguns temas (como PL/SQL e otimização de consultas) ainda não estão cobertos.
 - **Banco de exercícios é SQLite.** Os exercícios seguem SQL padrão. Os temas específicos da Oracle aparecem no simulado e no projeto, não como execução em Oracle.
