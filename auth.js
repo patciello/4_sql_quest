@@ -80,6 +80,11 @@ const Auth = (() => {
        do Google em `buttonEl` (quando dado) e rejeita com GOOGLE_PROMPT_BLOCKED — o clique nesse botão entra direto.
        Erros: Error('GOOGLE_NOT_CONFIGURED' | 'GOOGLE_LOAD_FAILED' | 'GOOGLE_PROMPT_BLOCKED' | 'GOOGLE_TOKEN_INVALID') */
     async signInWithGoogle(buttonEl) {
+      if (Cloud.enabled) {   // popup do Firebase direto no clique (sem await antes); GIS fica de alternativa se o SDK não carregou
+        const pop = Cloud.popup();
+        if (pop) return pop.then(u => set({id: 'fb_' + u.uid, provider: 'google', email: u.email || null, name: u.displayName || (u.email || '').split('@')[0] || 'Conta Google', picture: u.photoURL || null}),
+          e => { console.warn('Cloud: popup do Firebase falhou:', e.code, e.message); const r = new Error('FIREBASE_SIGNIN_FAILED'); r.code = e.code; throw r; });
+      }
       if (!AUTH_CONFIG.googleClientId) throw new Error('GOOGLE_NOT_CONFIGURED');
       await loadGsi();
       return new Promise((resolve, reject) => {

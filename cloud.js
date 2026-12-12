@@ -31,17 +31,23 @@ const mergeState = (newer, older) => {
 const Cloud = (() => {
   const VER = 'https://www.gstatic.com/firebasejs/10.14.1/';
   const on = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG.apiKey;
-  let fb = null, timer = null, ready = null;  // ready = uid já juntado com a nuvem; antes disso não grava (não sobrescreve a nuvem com menos)
+  let fb = null, sdk = null, timer = null, ready = null;  // ready = uid já juntado com a nuvem; antes disso não grava (não sobrescreve a nuvem com menos)
   const load = () => fb || (fb = Promise.all(['app', 'auth', 'firestore'].map(m => import(VER + `firebase-${m}.js`)))
     .then(([app, auth, fs]) => {
       const a = app.initializeApp(FIREBASE_CONFIG);
-      return {auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a)};
+      return sdk = {auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a)};
     }).catch(e => { fb = null; throw e; }));
   const user = async () => { const f = await load(); await f.A.authStateReady(); return f.A.currentUser; };
   const atKey = uid => 'sqlquest_sync_at:' + uid;
 
   return {
     enabled: on,
+    /* popup do Firebase; SÍNCRONO (sem await antes) para valer como gesto do usuário e não ser bloqueado.
+       Devolve null se o SDK ainda não carregou (é pré-carregado abaixo); aí vale o caminho do GIS. */
+    popup() {
+      if (!sdk) return null;
+      return sdk.auth.signInWithPopup(sdk.A, new sdk.auth.GoogleAuthProvider()).then(r => r.user);
+    },
     /* entra no Firebase com o ID token do Google (GIS) e devolve o uid do Firebase */
     async signIn(idToken) {
       const f = await load();
@@ -54,6 +60,7 @@ const Cloud = (() => {
         return (await signInWithPopup(f.A, new GoogleAuthProvider())).user.uid;
       }
     },
+    preload() { load().catch(() => {}); },
     signOut() { if (on && fb) fb.then(f => f.auth.signOut(f.A)).catch(() => {}); },
 
     /* lê a nuvem e junta com o local (conta + convidado) dentro de state/drafts; devolve true se algo mudou */
@@ -90,4 +97,5 @@ const Cloud = (() => {
   };
 })();
 
+if (Cloud.enabled) Cloud.preload();
 if (typeof module !== 'undefined') module.exports = {mergeProgress, mergeState};

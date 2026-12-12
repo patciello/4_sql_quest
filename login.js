@@ -19,7 +19,9 @@ function firebaseHint(code) {
     'auth/operation-not-allowed': 'Falta ativar o Google em Authentication > Sign-in method.',
     'auth/unauthorized-domain': 'Falta adicionar patciello.github.io em Authentication > Settings > Authorized domains.',
     'auth/invalid-credential': 'Ative o Google em Authentication > Sign-in method e confirme patciello.github.io em Authorized domains.',
-    'auth/popup-blocked': 'O navegador bloqueou a janela do Firebase: permita pop-ups e tente de novo.'
+    'auth/popup-blocked': 'O navegador bloqueou a janela de login. Clique no ícone de pop-up bloqueado na barra de endereço, escolha "Sempre permitir pop-ups de patciello.github.io" e clique em Tentar de novo.',
+    'auth/popup-closed-by-user': 'A janela de login foi fechada antes de terminar. Clique em Continuar com Google para tentar de novo.',
+    'auth/cancelled-popup-request': 'A janela de login foi fechada antes de terminar. Clique em Continuar com Google para tentar de novo.'
   }[code];
   return ` (${code})${fix ? ' ' + fix : ''}`;
 }
@@ -56,7 +58,8 @@ function renderLogin() {
   const run = async (fn, label) => {
     err(''); busy(true, label);
     try { await fn(); }                       // sucesso: Auth.onChange recarrega o app já com o usuário novo
-    catch (e) { busy(false, label); err((AUTH_MSG[e.message] || 'Não foi possível entrar. Tente de novo.') + firebaseHint(e.code)); }
+    catch (e) { busy(false, label); err(/popup|cancelled/.test(e.code || '') ? firebaseHint(e.code).trim() : (AUTH_MSG[e.message] || 'Não foi possível entrar. Tente de novo.') + firebaseHint(e.code));
+      if (e.code === 'auth/popup-blocked') { const b = document.createElement('button'); b.type = 'button'; b.className = 'b sm'; b.textContent = 'Tentar de novo'; b.onclick = () => $('gBtn').click(); $('lgErr').append(' ', b); } }
   };
   const emailLogin = create => run(() => Auth.signInWithEmail($('lgEmail').value, $('lgPass').value, {create}), 'Entrando…');
 
