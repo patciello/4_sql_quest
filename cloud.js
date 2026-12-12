@@ -39,6 +39,7 @@ const Cloud = (() => {
     }).catch(e => { fb = null; throw e; }));
   const user = async () => { const f = await load(); await f.A.authStateReady(); return f.A.currentUser; };
   const atKey = uid => 'sqlquest_sync_at:' + uid;
+  const pendKey = uid => 'sqlquest_reset_pending:' + uid;  // apagar da nuvem falhou: refaz antes da próxima junção
 
   return {
     enabled: on,
@@ -68,6 +69,7 @@ const Cloud = (() => {
       if (!on) return false;
       const u = await user(); if (!u || u.uid !== uid) return false;
       const f = await load();
+      if (localStorage.getItem(pendKey(uid))) { await f.fs.deleteDoc(f.fs.doc(f.D, 'users', uid)); localStorage.removeItem(pendKey(uid)); }
       const snap = await f.fs.getDoc(f.fs.doc(f.D, 'users', uid));
       const cloud = snap.exists() ? snap.data() : {};
       let localAt = 0; try { localAt = +localStorage.getItem(atKey(uid)) || 0; } catch (e) {}
@@ -78,6 +80,20 @@ const Cloud = (() => {
       Object.assign(drafts, mergeProgress(mergeProgress(nD || {}, oD || {}), guest.drafts || {}));
       ready = uid;
       return before !== JSON.stringify([state, drafts]);
+    },
+
+    /* Reiniciar: apaga users/{uid}; devolve false (e marca pendente) se offline/falhou. Cancela o push agendado. */
+    async reset(uid) {
+      if (!on) return true;
+      clearTimeout(timer);
+      try { localStorage.setItem(pendKey(uid), '1'); } catch (e) {}
+      try {
+        const u = await user(); if (!u || u.uid !== uid) return false;
+        const f = await load();
+        await f.fs.deleteDoc(f.fs.doc(f.D, 'users', uid));
+        try { localStorage.removeItem(pendKey(uid)); } catch (e) {}
+        return true;
+      } catch (e) { console.warn('Cloud:', e); return false; }
     },
 
     /* grava com debounce depois de save(); falha (offline) fica para a próxima gravação, o local já tem tudo */
