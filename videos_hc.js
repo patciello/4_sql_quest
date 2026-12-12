@@ -64,3 +64,9 @@ SB.items.forEach(it => {
   const key = it.lesson !== undefined ? it.lesson : (it.id.match(/^sbq(\d+)$/) || [])[1];
   if (HC_SB[key]) ITEM_VIDEO[it.id] = HC_SB[key];
 });
+
+/* vídeo narrado local (videos/), mostrado primeiro na lição; fora do cache pré-carregado do sw.js */
+const LOCAL_VIDEO = {
+  'select-where': ['videos/select-e-from.mp4', 'SELECT e FROM'], 'order-limit': ['videos/order-by-limit.mp4', 'ORDER BY e LIMIT'],
+  'inner-join': ['videos/inner-join.mp4', 'INNER JOIN']
+};

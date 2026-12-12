@@ -237,6 +237,8 @@ function go(id) {
 function renderLearn() {
   const ex = EXPLAIN[cur.id] || cur.how;
   $('explain').innerHTML = ex ? `<details class="ex"><summary>${ic('brain', 18)} Explicação passo a passo</summary>${ex}</details>` : '';
+  const lv = LOCAL_VIDEO[cur.id];
+  $('lvideo').innerHTML = lv ? `<div class="vid lvid"><h3>${ic('film', 20)} Vídeo: ${esc(lv[1])}</h3><video controls preload="metadata" src="${lv[0]}"></video></div>` : '';
   const vids = ITEM_VIDEO[cur.id] || TRACK_VIDEO[cur.track.id] || [];
   if (!vids.length) { $('video').innerHTML = ''; return; }
   const fileMode = location.protocol === 'file:';  // YouTube recusa embed sem origem (erro 153)

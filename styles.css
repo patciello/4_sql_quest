@@ -135,6 +135,7 @@ details.s summary{font-weight:500;color:var(--text2);font-size:14px}
 details.ex ol{padding-left:20px;margin:6px 0} details.ex li{margin:6px 0}
 .trap{background:var(--cream-soft);border:1px solid var(--cream-line);padding:10px 14px;border-radius:12px;font-size:14.5px}
 .vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin-top:10px;background:#000}
+.vid video{width:100%;aspect-ratio:16/9;border-radius:16px;margin-top:10px;background:#000}
 .vid a{color:var(--lime)}
 .vcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;min-width:0}
 .vcard .hint{margin:4px 0 10px}

@@ -6,8 +6,9 @@
    • Bibliotecas do cdnjs (SQLite/sql.js, CodeMirror, JSZip) → cache primeiro: as URLs têm versão fixa, então nunca mudam.
    • Outros domínios (ex.: vídeos do YouTube, login em accounts.google.com, Firebase em
      gstatic.com/firebasejs, *.googleapis.com e *.firebaseapp.com) não são interceptados nem cacheados: a fetch abaixo só trata a própria origem e o cdnjs.
+   • videos/*.mp4 não entram na instalação nem no cache: o SW os deixa passar direto para a rede (sob demanda).
    Ao mudar arquivos do app, aumente VERSION para limpar o cache antigo. */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `sqlquest-${VERSION}`;
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 
@@ -79,7 +80,7 @@ async function cacheFirstCdn(url) {
 
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.url.endsWith('.mp4')) return;  // vídeo: Range/206 não cacheia; vai direto à rede
   const url = new URL(req.url);
   if (url.origin === self.location.origin) event.respondWith(networkFirst(req));
   else if (req.url.startsWith(CDN)) event.respondWith(cacheFirstCdn(req.url));
