@@ -43,7 +43,7 @@ const Auth = (() => {
       if (!c.sub || c.aud !== AUTH_CONFIG.googleClientId) throw new Error('GOOGLE_TOKEN_INVALID');
       if (Cloud.enabled) {   // com Firebase: o Firebase valida o token e a sessão usa o uid dele
         Cloud.signIn(credential).then(uid => { set({id: 'fb_' + uid, provider: 'google', email: c.email || null, name: c.name || (c.email || '').split('@')[0] || 'Conta Google', picture: c.picture || null}); p?.resolve(); },
-          () => p?.reject(new Error('FIREBASE_SIGNIN_FAILED')));
+          e => { console.warn('Cloud: entrada no Firebase falhou:', e.code, e.message); const r = new Error('FIREBASE_SIGNIN_FAILED'); r.code = e.code; p?.reject(r); });
         return;
       }
       set({id: 'g_' + c.sub, provider: 'google', email: c.email || null, name: c.name || (c.email || '').split('@')[0] || 'Conta Google', picture: c.picture || null});

@@ -7,7 +7,7 @@
    • Outros domínios (ex.: vídeos do YouTube, login em accounts.google.com, Firebase em
      gstatic.com/firebasejs, *.googleapis.com e *.firebaseapp.com) não são interceptados nem cacheados: a fetch abaixo só trata a própria origem e o cdnjs.
    Ao mudar arquivos do app, aumente VERSION para limpar o cache antigo. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = `sqlquest-${VERSION}`;
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 

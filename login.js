@@ -12,6 +12,18 @@ const AUTH_MSG = {
   REMOTE_NOT_IMPLEMENTED: 'Servidor de contas ainda não implementado: use AUTH_CONFIG.mode = "local".'
 };
 
+/* sufixo com o código do Firebase e, quando dá, a ativação que falta no Console */
+function firebaseHint(code) {
+  if (!code) return '';
+  const fix = {
+    'auth/operation-not-allowed': 'Falta ativar o Google em Authentication > Sign-in method.',
+    'auth/unauthorized-domain': 'Falta adicionar patciello.github.io em Authentication > Settings > Authorized domains.',
+    'auth/invalid-credential': 'Ative o Google em Authentication > Sign-in method e confirme patciello.github.io em Authorized domains.',
+    'auth/popup-blocked': 'O navegador bloqueou a janela do Firebase: permita pop-ups e tente de novo.'
+  }[code];
+  return ` (${code})${fix ? ' ' + fix : ''}`;
+}
+
 function renderAccount() {
   const u = Auth.current(), guest = Auth.isGuest();
   const initial = (guest ? '?' : (u.name || u.email || '?').charAt(0)).toUpperCase();
@@ -44,7 +56,7 @@ function renderLogin() {
   const run = async (fn, label) => {
     err(''); busy(true, label);
     try { await fn(); }                       // sucesso: Auth.onChange recarrega o app já com o usuário novo
-    catch (e) { busy(false, label); err(AUTH_MSG[e.message] || 'Não foi possível entrar. Tente de novo.'); }
+    catch (e) { busy(false, label); err((AUTH_MSG[e.message] || 'Não foi possível entrar. Tente de novo.') + firebaseHint(e.code)); }
   };
   const emailLogin = create => run(() => Auth.signInWithEmail($('lgEmail').value, $('lgPass').value, {create}), 'Entrando…');
 

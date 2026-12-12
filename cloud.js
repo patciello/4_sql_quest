@@ -45,8 +45,14 @@ const Cloud = (() => {
     /* entra no Firebase com o ID token do Google (GIS) e devolve o uid do Firebase */
     async signIn(idToken) {
       const f = await load();
-      const r = await f.auth.signInWithCredential(f.A, f.auth.GoogleAuthProvider.credential(idToken));
-      return r.user.uid;
+      const {signInWithCredential, signInWithPopup, GoogleAuthProvider} = f.auth;
+      try { return (await signInWithCredential(f.A, GoogleAuthProvider.credential(idToken))).user.uid; }
+      catch (e) {
+        console.warn('Cloud: signInWithCredential falhou:', e.code, e.message);
+        // client ID do GIS não aceito pelo Firebase (ou Google/domínio não ativados): tenta o popup do próprio Firebase
+        if (!['auth/invalid-credential', 'auth/operation-not-allowed', 'auth/unauthorized-domain'].includes(e.code)) throw e;
+        return (await signInWithPopup(f.A, new GoogleAuthProvider())).user.uid;
+      }
     },
     signOut() { if (on && fb) fb.then(f => f.auth.signOut(f.A)).catch(() => {}); },
 
