@@ -15,8 +15,8 @@ const require = createRequire(path.join(process.cwd(), 'noop.js'));
 const initSqlJs = require(process.env.SQLJS_PATH || 'sql.js');
 const SQL = await initSqlJs();
 
-const ctx = vm.createContext({console});
-for (const f of ['content.js', 'content_sb.js', 'content_extra.js', 'roadmap.js'])
+const ctx = vm.createContext({console, document: {addEventListener() {}}});  // lab.js só registra um atalho ao carregar
+for (const f of ['content.js', 'content_sb.js', 'content_extra.js', 'roadmap.js', 'lab.js'])
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, {filename: f});
 const get = expr => vm.runInContext(expr, ctx);
 const TRACKS = get('TRACKS'), SEEDS = get('SEEDS'), PHASES = get('PHASES');
@@ -73,6 +73,32 @@ for (const it of items) {
     }
   } catch (e) { bad(it, String(e.message || e)); }
 }
+
+/* lições A/B juntas na tela: os ids antigos (chaves do progresso salvo) continuam, na ordem A, B */
+const sbIds = items.filter(it => it.lesson !== undefined).map(it => it.id);
+for (const n of [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 'Sub', 'Set']) {
+  const i = sbIds.indexOf(`sb${n}a`);
+  if (i < 0 || sbIds[i + 1] !== `sb${n}b`) fails.push(`lição ${n}: faltam os ids sb${n}a/sb${n}b em sequência`);
+}
+if (!sbIds.includes('sbRa') || !sbIds.includes('sb12a') || sbIds.length !== 38) fails.push(`ids da trilha mudaram (${sbIds.length})`);
+
+/* o lab das lições mostra os mesmos dados e resultado que o SQLite */
+for (const [n, les] of Object.entries(get('LAB_SB'))) {
+  const db = newDb(SEEDS.cinema);
+  const same = (a, b, why) => { if (JSON.stringify(a) !== JSON.stringify(b)) fails.push(`lab da lição ${n}: ${why}`); };
+  same(les.steps[0].tabs[0].T.r, run(db, 'SELECT id, titulo, ano, duracao_min FROM filmes'), 'dados diferentes de filmes');
+  same(les.steps.at(-1).tabs.at(-1).T.r, run(db, clean(les.sql.join('\n'))), 'resultado diferente da consulta');
+  db.close();
+}
+
+/* nomes pelo que ensinam: sem "L1", "Guiado", "(A)/(B)" nem contagem entre parênteses */
+for (const t of [...TRACKS, ...items]) if (/\bL\d+\b|Guiado|\([AB]\)|\(\d+\)/.test(t.title)) fails.push(`título antigo: ${t.title}`);
+/* todo lab de exercício aponta para um id que existe */
+for (const l of get('LAB_LESSONS')) if (!items.some(i => i.id === l.practice)) fails.push(`lab sem exercício: ${l.practice}`);
+/* gabaritos repetidos na trilha e nos treinos (informativo, para o relatório) */
+const bySql = {};
+for (const it of items.filter(i => i.solution)) (bySql[(it.dataset || '') + ' ' + it.solution.toLowerCase().replace(/\s+/g, ' ').trim()] ||= []).push(it.id);
+console.log('gabaritos repetidos:', JSON.stringify(Object.values(bySql).filter(a => a.length > 1)));
 
 const total = items.length, byTrack = TRACKS.map(t => `${t.id}:${t.items.length}`).join(' ');
 console.log(`Itens: ${total} | trilhas: ${byTrack}`);

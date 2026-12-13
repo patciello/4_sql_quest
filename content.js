@@ -52,28 +52,6 @@ const P = o => ({kind:'query', dataset:'rh', ...o});
 const S = o => ({kind:'script', dataset:'rh', ordered:true, ...o});
 
 /* ═══════════ FUNDAMENTOS (tutorial guiado) ═══════════ */
-const T_BASICO = {id:'basico', group:'Fundamentos', icon:'🌱', title:'Básico', items:[
- {id:'select-where', title:'SELECT e WHERE', kind:'query', dataset:'loja', tables:['clientes'],
-  theory:`<p><code>SELECT</code> escolhe <em>quais colunas</em> ver; <code>FROM</code> diz <em>de qual tabela</em>; <code>WHERE</code> filtra <em>quais linhas</em> entram no resultado.</p>
-<pre>SELECT nome, preco
-FROM produtos
-WHERE categoria = 'Móveis';</pre>
-<ul><li>Textos vão entre aspas simples: <code>'Recife'</code>.</li><li>Operadores: <code>=</code> <code>&lt;&gt;</code> <code>&gt;</code> <code>&lt;</code> <code>AND</code> <code>OR</code> <code>IN (...)</code> <code>LIKE 'A%'</code>.</li><li><code>SELECT *</code> traz todas as colunas.</li></ul>`,
-  challenge:'Liste o <b>nome</b> e a <b>cidade</b> dos clientes do estado de <b>PE</b>.',
-  solution:"SELECT nome, cidade FROM clientes WHERE estado = 'PE'",
-  starter:"SELECT \nFROM clientes\nWHERE ",
-  hints:['Você precisa de duas colunas: nome e cidade.',"O filtro é sobre a coluna estado: WHERE estado = '...'."]},
- {id:'order-limit', title:'ORDER BY e LIMIT', kind:'query', dataset:'loja', tables:['produtos'], ordered:true,
-  theory:`<p><code>ORDER BY</code> ordena o resultado (<code>ASC</code> crescente — padrão; <code>DESC</code> decrescente). <code>LIMIT n</code> mantém só as <code>n</code> primeiras linhas. Juntos criam rankings.</p>
-<pre>SELECT nome, preco
-FROM produtos
-ORDER BY preco DESC
-LIMIT 3;</pre><p>Ordem das cláusulas: <code>SELECT → FROM → WHERE → ORDER BY → LIMIT</code>.</p>`,
-  challenge:'Mostre <b>nome</b> e <b>preco</b> dos <b>3 produtos mais caros</b>, do mais caro ao mais barato.',
-  solution:'SELECT nome, preco FROM produtos ORDER BY preco DESC LIMIT 3',
-  starter:'SELECT \nFROM produtos\n', hints:['Ordene pela coluna preco em ordem decrescente.']}
-]};
-
 const T_INTER = {id:'intermediario', group:'Fundamentos', icon:'🚀', title:'Intermediário', items:[
  {id:'inner-join', title:'INNER JOIN', kind:'query', dataset:'loja', tables:['clientes','pedidos'],
   theory:`<p><code>JOIN</code> combina linhas de duas tabelas por uma <strong>chave</strong> em comum (geralmente <code>chave_estrangeira = chave_primária</code>).</p>
@@ -351,4 +329,4 @@ const PROJ = {id:'proj', group:'Projeto', icon:'📚', title:'BiblioTech (projet
  PB({id:'p18',title:'18. Entrega: exportar projeto',kind:'export',dataset:'vazio',tables:[],challenge:'Gere o <b>pacote de entrega</b>: banco SQLite real, scripts SQL e <code>executar.py</code>, para rodar em outro computador.'})
 ]};
 
-const TRACKS = [T_BASICO, T_INTER, T_AVANC, D1, D2, D3, D4, D5, D6, D7, D8, D9, PROJ];
+const TRACKS = [T_INTER, T_AVANC, D1, D2, D3, D4, D5, D6, D7, D8, D9, PROJ];

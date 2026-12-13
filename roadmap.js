@@ -19,14 +19,13 @@ const phaseItems = p => phaseTracks(p).flatMap(t => t.items);
   const sbb = split('sbb', 'Junções, NULLs e agregações', '🎬', ['6', '7', '8', '9', '10', '11', '12']);
   const sbc = split('sbc', 'Alterando dados e estruturas', '🎬', ['13', '14', '15', '16', '17', '18']);
   const sbd = split('sbd', 'Subqueries e conjuntos', '🎬', ['Sub', 'Set']);
-  by.basico.title = 'Guiado: SELECT, WHERE, ORDER BY';
-  by.intermediario.title = 'Guiado: JOIN e GROUP BY';
-  by.avancado.title = 'Guiado: Window Functions';
+  by.intermediario.title = 'JOIN e GROUP BY';
+  by.avancado.title = 'Window Functions';
   const dts = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9'].map(k => by[k]);
-  by.proj.title = 'BiblioTech (18 etapas)';
+  by.proj.title = 'BiblioTech';
 
   PHASES.push(
-    {id: 'f1', n: 1, icon: '🌱', title: 'Fundamentos', goal: 'Ler dados de uma tabela: SELECT, WHERE, ordenação e limites.', tracks: [by.basico, sba, by.xa]},
+    {id: 'f1', n: 1, icon: '🌱', title: 'Fundamentos', goal: 'Ler dados de uma tabela: SELECT, WHERE, ordenação e limites.', tracks: [sba, by.xa]},
     {id: 'f2', n: 2, icon: '🔗', title: 'Juntar e resumir', goal: 'JOINs, NULLs, expressões, GROUP BY e HAVING.', tracks: [by.intermediario, sbb, by.xb, by.xq]},
     {id: 'f3', n: 3, icon: '✏️', title: 'Alterar dados e estruturas', goal: 'INSERT, UPDATE, DELETE, CREATE, ALTER e DROP.', tracks: [sbc, by.xc]},
     {id: 'f4', n: 4, icon: '🚀', title: 'SQL avançado', goal: 'Window functions, subqueries e operadores de conjunto.', tracks: [by.avancado, sbd, by.xd]},

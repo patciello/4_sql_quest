@@ -19,7 +19,7 @@ const XS = (id, title, dataset, tables, rev, challenge, solution, check, hints, 
 });
 
 /* ───────── Treino 1 · consultas básicas (16) ───────── */
-const XA = {id: 'xa', group: 'Treino extra', icon: '🌱', title: 'Treino: consultas básicas (16)', tables: XT_LOJA, items: [
+const XA = {id: 'xa', group: 'Treino extra', icon: '🌱', title: 'Treino: consultas básicas', tables: XT_LOJA, items: [
  X('xa01', 'Colunas e tabela', 'loja', ['produtos'], '<code>SELECT colunas FROM tabela</code> escolhe o que aparece.',
    'Liste <code>nome</code> e <code>preco</code> de todos os produtos.',
    'SELECT nome, preco FROM produtos', ['Duas colunas, separadas por vírgula.']),
@@ -71,7 +71,7 @@ const XA = {id: 'xa', group: 'Treino extra', icon: '🌱', title: 'Treino: consu
 ]};
 
 /* ───────── Treino 2 · JOIN, NULL e agregação (18) ───────── */
-const XB = {id: 'xb', group: 'Treino extra', icon: '🔗', title: 'Treino: JOIN, NULL e agregações (18)', tables: XT_LOJA, items: [
+const XB = {id: 'xb', group: 'Treino extra', icon: '🔗', title: 'Treino: JOIN, NULL e agregações', tables: XT_LOJA, items: [
  X('xb01', 'JOIN simples', 'loja', ['itens_pedido', 'produtos'], '<code>JOIN ... ON a.chave = b.chave</code> liga duas tabelas.',
    'Liste <code>produto</code> (nome) e <code>quantidade</code> dos itens do <b>pedido 1</b>.',
    'SELECT p.nome AS produto, i.quantidade FROM itens_pedido i JOIN produtos p ON p.id = i.produto_id WHERE i.pedido_id = 1',
@@ -138,7 +138,7 @@ const XB = {id: 'xb', group: 'Treino extra', icon: '🔗', title: 'Treino: JOIN,
 ]};
 
 /* ───────── Treino 3 · alterar dados e estruturas (9) ───────── */
-const XC = {id: 'xc', group: 'Treino extra', icon: '✏️', title: 'Treino: INSERT, UPDATE, DELETE e DDL (9)', tables: XT_LOJA, items: [
+const XC = {id: 'xc', group: 'Treino extra', icon: '✏️', title: 'Treino: INSERT, UPDATE, DELETE e DDL', tables: XT_LOJA, items: [
  XS('xc01', 'INSERT de uma linha', 'loja', ['clientes'], '<code>INSERT INTO tabela VALUES (...)</code> na ordem das colunas.',
    "Insira o cliente <b>(7, 'Gabi Nunes', 'Recife', 'PE')</b>.",
    "INSERT INTO clientes VALUES (7, 'Gabi Nunes', 'Recife', 'PE');", 'SELECT * FROM clientes WHERE id = 7',
@@ -182,7 +182,7 @@ const XC = {id: 'xc', group: 'Treino extra', icon: '✏️', title: 'Treino: INS
 ]};
 
 /* ───────── Treino 4 · subqueries, CASE, conjuntos e janelas (16) ───────── */
-const XD = {id: 'xd', group: 'Treino extra', icon: '🚀', title: 'Treino: subqueries, CASE e janelas (16)', tables: XT_LOJA, items: [
+const XD = {id: 'xd', group: 'Treino extra', icon: '🚀', title: 'Treino: subqueries, CASE e janelas', tables: XT_LOJA, items: [
  X('xd01', 'Subquery escalar', 'loja', ['produtos'], 'Uma subquery entre parênteses pode devolver um único valor para comparar.',
    'Liste <code>nome</code> e <code>preco</code> dos produtos <b>acima do preço médio</b> de todos os produtos.',
    'SELECT nome, preco FROM produtos WHERE preco > (SELECT AVG(preco) FROM produtos)', ['WHERE preco > (SELECT AVG(preco) FROM produtos).']),
@@ -237,7 +237,7 @@ const XD = {id: 'xd', group: 'Treino extra', icon: '🚀', title: 'Treino: subqu
 ]};
 
 /* ───────── Quiz rápido de lógica SQL (10) ───────── */
-const XQ = {id: 'xq', group: 'Treino extra', icon: '🧠', title: 'Quiz: lógica e pegadinhas (10)', tables: [], items: [
+const XQ = {id: 'xq', group: 'Treino extra', icon: '🧠', title: 'Quiz: lógica e pegadinhas', tables: [], items: [
  Q('xq01', 'Ordem de execução', 'Qual cláusula o banco executa <b>primeiro</b>?', ['SELECT', 'WHERE', 'FROM', 'ORDER BY'], 2,
    'A ordem lógica é <code>FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</code>. Por isso um alias criado no <code>SELECT</code> não funciona no <code>WHERE</code>.'),
  Q('xq02', 'WHERE × HAVING', 'Você quer manter só os <b>grupos</b> com mais de 3 linhas. Qual usar?', ['WHERE COUNT(*) > 3', 'HAVING COUNT(*) > 3', 'ORDER BY COUNT(*) > 3', 'LIMIT 3'], 1,

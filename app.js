@@ -143,6 +143,8 @@ function locked(item) {
   const i = PROJECT.items.indexOf(item);
   return i > 0 && !isDone(PROJECT.items[i - 1].id);
 }
+/* os exercícios (A/B) de uma lição aparecem juntos; o progresso continua por id de exercício */
+const lessonParts = it => it.lesson === undefined ? [it] : it.track.items.filter(x => x.lesson === it.lesson);
 const kindIcon = it => ic(it.kind === 'quiz' ? 'help' : it.kind === 'export' ? 'package' : 'code', 14);
 
 function renderNav() {
@@ -153,7 +155,7 @@ function renderNav() {
     const d = t.items.filter(i => isDone(i.id)).length;
     const open = openTracks.has(t.id) || (cur && cur.track === t);
     return `<details class="trk" data-t="${t.id}" ${open ? 'open' : ''}><summary><span title="${esc(t.title)}">${icoOf(t.icon)}<span class="tx">${esc(t.title)}</span></span><span class="n">${d}/${t.items.length}</span></summary>` +
-      t.items.map(i => `<button class="nav ${cur && i.id === cur.id ? 'on' : ''} ${locked(i) ? 'lock' : ''}" data-id="${i.id}" title="${esc(i.title)}">${isDone(i.id) ? ic('check-circle', 14) : locked(i) ? ic('lock', 14) : kindIcon(i)}<span class="tx">${esc(i.title)}</span></button>`).join('') + '</details>';
+      t.items.filter(i => lessonParts(i)[0] === i).map(i => { const ps = lessonParts(i), to = ps.find(p => !isDone(p.id)) || i; return `<button class="nav ${ps.includes(cur) ? 'on' : ''} ${locked(i) ? 'lock' : ''}" data-id="${to.id}" title="${esc(i.title)}">${ps.every(p => isDone(p.id)) ? ic('check-circle', 14) : locked(i) ? ic('lock', 14) : kindIcon(i)}<span class="tx">${esc(i.title)}</span></button>`; }).join('') + '</details>';
   };
   $('nav').innerHTML = PHASES.map(p => {
     const items = phaseItems(p), d = items.filter(i => isDone(i.id)).length;
@@ -215,6 +217,7 @@ function go(id) {
   $('challenge').innerHTML = cur.kind === 'quiz' ? 'Escolha a alternativa correta.' : cur.challenge;
   renderSchema(cur);
   renderLearn();
+  renderLessonLab(cur);
   $('hints').innerHTML = ''; $('solbox').innerHTML = ''; $('out').innerHTML = ''; hintsShown[id] = 0;
   const isCode = cur.kind === 'query' || cur.kind === 'script';
   $('codeBlock').classList.toggle('hidden', !isCode);
@@ -260,7 +263,9 @@ function renderLearn() {
 }
 
 function setBadge() {
-  const d = isDone(cur.id);
+  const d = isDone(cur.id), ps = lessonParts(cur);
+  $('parts').innerHTML = ps.length < 2 ? '' : ps.map((p, k) => `<button class="lab-chip ${p === cur ? 'on' : ''}" data-id="${p.id}" aria-pressed="${p === cur}">Exercício ${k + 1}${isDone(p.id) ? ' ' + ic('check', 13) : ''}</button>`).join('');
+  $('parts').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.id));
   $('badge').innerHTML = d ? ic('check', 13) + ' Concluído' : 'Em andamento';
   $('badge').className = 'badge' + (d ? ' ok' : '');
 }
@@ -642,14 +647,13 @@ if (typeof initSqlJs === 'undefined') {
     $('prev').onclick = () => go(ITEMS[ITEMS.indexOf(cur) - 1].id);
     $('next').onclick = () => go(ITEMS[ITEMS.indexOf(cur) + 1].id);
     $('examBtn').onclick = startExam;
-    $('labBtn').onclick = renderLab;
     $('exportBtn').onclick = () => go(PROJECT.items[PROJECT.items.length - 1].id);
     $('roadmapBtn').onclick = renderDash; $('home').onclick = renderDash;
     $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); if (CLOUD_UID) { /* convidado fora, senão a junção traria tudo de volta */ try { localStorage.removeItem('sqlquest2'); localStorage.removeItem('sqlquest2_drafts'); } catch (e) {} Cloud.reset(CLOUD_UID).then(ok => { if (!ok) toast('Sem conexão: progresso local zerado, a nuvem será apagada ao reconectar.'); }); } } };
     renderNav(); renderDash();   // tela inicial = roadmap
     syncCloud();
-    const goto = new URLSearchParams(location.search).get('go');   // atalhos do PWA (?go=lab | ?go=exam)
-    if (goto === 'lab') renderLab(); else if (goto === 'exam') startExam();
+    const goto = new URLSearchParams(location.search).get('go');   // atalho do PWA (?go=exam)
+    if (goto === 'exam') startExam();
     $('load').remove();
   }).catch(e => { $('load').innerHTML = 'Falha ao iniciar o SQLite. Verifique a internet e recarregue.<br>' + esc(e); });
 }

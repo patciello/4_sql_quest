@@ -307,6 +307,8 @@ input.f::placeholder{color:var(--muted)}
 
 /* ───────── Lab visual (lab.js) ───────── */
 .lab{max-width:760px}
+#parts:empty{display:none}
+#lvideo h3{margin-top:0}
 .lab-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .lab-chip{font:500 14px var(--sans);min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--text2);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .lab-chip.on{background:var(--lime-soft);border-color:var(--lime-line);color:var(--lime)}

@@ -1,28 +1,18 @@
 'use strict';
 /* ═══════════ Lab visual — o SQL passo a passo, em tabelas pequenas ═══════════
-   Painel independente dos exercícios: o aluno avança pelas etapas de uma consulta
-   (FROM → JOIN → WHERE → GROUP BY → SELECT) e vê quais linhas sobram em cada uma.
-   Os dados abaixo são só do lab (não usam o SQLite). Cada lição aponta para um exercício real
-   ("Praticar este tema"). Para criar uma lição, acrescente um objeto em LAB_LESSONS. */
+   Aparece dentro do exercício: LAB_SB pela lição da trilha, LAB_LESSONS pelo id do exercício de treino (`practice`).
+   Os dados são só do lab (não usam o SQLite). */
 
 const LAB_CLI = {h: ['id', 'nome', 'cidade'], r: [[1, 'Ana', 'Valença'], [2, 'Bruno', 'Barra'], [3, 'Carla', 'Valença'], [4, 'Diego', 'Volta Redonda']]};
 const LAB_PED = {h: ['id', 'cliente_id', 'status', 'valor'], r: [[101, 1, 'entregue', 50], [102, 2, 'pendente', 30], [103, 1, 'entregue', 80], [104, 3, 'entregue', 20], [105, 2, 'entregue', 40]]};
 const LAB_J = {h: ['p.id', 'p.status', 'c.nome'], r: [[101, 'entregue', 'Ana'], [102, 'pendente', 'Bruno'], [103, 'entregue', 'Ana'], [104, 'entregue', 'Carla'], [105, 'entregue', 'Bruno']]};
 const LAB_J3 = {h: ['p.id', 'c.nome', 'p.valor'], r: [[101, 'Ana', 50], [102, 'Bruno', 30], [103, 'Ana', 80], [104, 'Carla', 20], [105, 'Bruno', 40]]};
 const LAB_LJ = {h: ['c.nome', 'p.id'], r: [['Ana', 101], ['Ana', 103], ['Bruno', 102], ['Bruno', 105], ['Carla', 104], ['Diego', 'NULL']]};
-const LAB_PED_ORD = {h: LAB_PED.h, r: [LAB_PED.r[2], LAB_PED.r[0], LAB_PED.r[4], LAB_PED.r[1], LAB_PED.r[3]]};
 const LAB_SOMA = {h: ['nome', 'total'], r: [['Ana', 130], ['Bruno', 70], ['Carla', 20]]};
 const LAB_RES = 'Resultado';
 const LK = 'k', LD = 'd', LW = 'w';          // mantida · removida · atenção
 
 const LAB_LESSONS = [
-  {n: 'SELECT', practice: 'xa01', sql: ['SELECT nome, cidade', 'FROM clientes;'], steps: [
-    {c: 1, ti: 'FROM', t: 'Escolhe a tabela de onde vêm os dados.', tabs: [{l: 'clientes', T: LAB_CLI, s: [LK, LK, LK, LK]}]},
-    {c: 0, ti: 'SELECT', t: 'Escolhe as colunas. Só nome e cidade ficam; o id sai.', tabs: [{l: 'clientes', T: LAB_CLI, hc: [1, 2]}, {l: LAB_RES, T: {h: ['nome', 'cidade'], r: LAB_CLI.r.map(r => [r[1], r[2]])}}]}]},
-  {n: 'WHERE', practice: 'xa02', sql: ['SELECT id, valor', 'FROM pedidos', "WHERE status = 'entregue';"], steps: [
-    {c: 1, ti: 'FROM', t: 'Começa com os 5 pedidos.', tabs: [{l: 'pedidos', T: LAB_PED, s: [LK, LK, LK, LK, LK]}]},
-    {c: 2, ti: 'WHERE', t: 'Filtra linhas. O pedido 102 está pendente, então sai.', tabs: [{l: 'pedidos', T: LAB_PED, s: [LK, LD, LK, LK, LK], hc: [2]}]},
-    {c: 0, ti: 'SELECT', t: 'Das linhas que sobraram, mostra só id e valor.', tabs: [{l: 'pedidos', T: LAB_PED, s: [LK, LD, LK, LK, LK], hc: [0, 3]}, {l: LAB_RES, T: {h: ['id', 'valor'], r: [[101, 50], [103, 80], [104, 20], [105, 40]]}}]}]},
   {n: 'JOIN', practice: 'xb02', sql: ['SELECT p.id, c.nome', 'FROM pedidos p', 'JOIN clientes c ON c.id = p.cliente_id', "WHERE p.status = 'entregue';"], steps: [
     {c: 1, ti: 'FROM', t: 'Começa em pedidos. Cada pedido guarda só o cliente_id, não o nome.', tabs: [{l: 'pedidos', T: LAB_PED, hc: [1]}]},
     {c: 2, ti: 'JOIN', t: 'Liga pedidos.cliente_id a clientes.id. Cada pedido ganha o nome do cliente.', tabs: [{l: 'clientes', T: LAB_CLI, hc: [0]}, {l: 'Tabela combinada (temporária)', T: LAB_J}]},
@@ -37,11 +27,6 @@ const LAB_LESSONS = [
     {c: 2, ti: 'LEFT JOIN', t: 'Mantém todos os clientes. Quem não tem pedido fica com NULL. Num INNER JOIN, o Diego sumiria aqui.', tabs: [{l: 'Tabela combinada', T: LAB_LJ, s: [0, 0, 0, 0, 0, LW], hc: [1]}]},
     {c: 3, ti: 'WHERE', t: 'IS NULL acha as linhas sem par. Só o Diego não casou com nenhum pedido.', tabs: [{l: 'Tabela combinada', T: LAB_LJ, s: [LD, LD, LD, LD, LD, LK], hc: [1]}]},
     {c: 0, ti: 'SELECT', t: 'Receita clássica: "quais clientes nunca compraram?".', tabs: [{l: LAB_RES, T: {h: ['nome'], r: [['Diego']]}}]}]},
-  {n: 'ORDER BY', practice: 'xa15', sql: ['SELECT id, valor', 'FROM pedidos', 'ORDER BY valor DESC', 'LIMIT 3;'], steps: [
-    {c: 1, ti: 'FROM', t: 'Os 5 pedidos, na ordem em que foram salvos.', tabs: [{l: 'pedidos', T: LAB_PED, s: [LK, LK, LK, LK, LK]}]},
-    {c: 2, ti: 'ORDER BY', t: 'Ordena por valor, do maior para o menor (DESC). ASC seria o contrário.', tabs: [{l: 'pedidos ordenado', T: LAB_PED_ORD, hc: [3]}]},
-    {c: 3, ti: 'LIMIT', t: 'Mantém só as 3 primeiras linhas. As outras 2 saem.', tabs: [{l: 'pedidos ordenado', T: LAB_PED_ORD, s: [LK, LK, LK, LD, LD], hc: [3]}]},
-    {c: 0, ti: 'SELECT', t: 'Os 3 maiores pedidos.', tabs: [{l: LAB_RES, T: {h: ['id', 'valor'], r: [[103, 80], [101, 50], [105, 40]]}}]}]},
   {n: 'SUM e AVG', practice: 'xb06', sql: ['SELECT SUM(valor) AS total,', '       AVG(valor) AS media', 'FROM pedidos', "WHERE status = 'entregue';"], steps: [
     {c: 2, ti: 'FROM', t: 'Começa com todos os pedidos.', tabs: [{l: 'pedidos', T: LAB_PED, s: [LK, LK, LK, LK, LK]}]},
     {c: 3, ti: 'WHERE', t: 'Só os pedidos entregues entram na conta.', tabs: [{l: 'pedidos', T: LAB_PED, s: [LK, LD, LK, LK, LK], hc: [2]}]},
@@ -62,7 +47,33 @@ const LAB_LESSONS = [
     {c: -1, ti: 'Dica', t: "Antes de apagar, rode SELECT * FROM pedidos WHERE status = 'pendente' para conferir. Sem WHERE, apaga tudo.", tabs: [{l: 'pedidos agora', T: {h: LAB_PED.h, r: LAB_PED.r.filter(r => r[0] !== 102)}}]}]}
 ];
 
-const labState = {li: 0, si: 0};
+/* lab dentro das lições SELECT, WHERE e ORDER BY da trilha: mesma tabela `filmes` dos exercícios (conferida em tests/run_gabaritos.mjs) */
+const LAB_FILMES = {h: ['id', 'titulo', 'ano', 'duracao_min'], r: [
+  [1, 'Cidade de Deus', 2002, 130], [2, 'Central do Brasil', 1998, 113],
+  [3, 'O Auto da Compadecida', 2000, 104], [4, 'Tropa de Elite', 2007, 115],
+  [5, 'Ainda Estou Aqui', 2024, 137], [6, 'Parasita', 2019, 132],
+  [7, 'Interestelar', 2014, 169], [8, 'A Origem', 2010, 148],
+  [9, 'O Menino e o Mundo', 2013, 80], [10, 'Bacurau', 2019, 131],
+  [11, 'Curta Experimental', 2023, 45]]};
+const labAno = r => r[2] >= 2000, labDur = r => labAno(r) && r[3] >= 80 && r[3] <= 115;
+const LAB_POR_DUR = {h: LAB_FILMES.h, r: [...LAB_FILMES.r].sort((a, b) => a[3] - b[3])};
+const LAB_SB = {
+  1: {sql: ['SELECT titulo, ano', 'FROM filmes;'], steps: [
+    {c: 1, ti: '1º FROM', t: 'O banco lê primeiro o FROM: pega a tabela filmes inteira (aqui sem a coluna diretor, que esta consulta não usa).', tabs: [{l: 'filmes', T: LAB_FILMES}]},
+    {c: 0, ti: '2º SELECT', t: 'Só depois lê o SELECT: ficam as colunas titulo e ano. Todas as linhas continuam.', tabs: [{l: 'filmes', T: LAB_FILMES, hc: [1, 2]}, {l: 'Resultado', T: {h: ['titulo', 'ano'], r: LAB_FILMES.r.map(r => [r[1], r[2]])}}]}]},
+  2: {sql: ['SELECT titulo, ano, duracao_min', 'FROM filmes', 'WHERE ano >= 2000', '  AND duracao_min BETWEEN 80 AND 115;'], steps: [
+    {c: 1, ti: '1º FROM', t: 'O banco lê primeiro o FROM: começa com todos os filmes.', tabs: [{l: 'filmes', T: LAB_FILMES}]},
+    {c: 2, ti: '2º WHERE', t: 'Depois o WHERE testa linha por linha. Filme de antes de 2000 sai.', tabs: [{l: 'filmes', T: LAB_FILMES, s: LAB_FILMES.r.map(r => labAno(r) ? 'k' : 'd'), hc: [2]}]},
+    {c: 3, ti: 'AND + BETWEEN', t: 'AND exige as duas condições. BETWEEN 80 AND 115 inclui o 80 e o 115.', tabs: [{l: 'filmes', T: LAB_FILMES, s: LAB_FILMES.r.map(r => labDur(r) ? 'k' : 'd'), hc: [3]}]},
+    {c: 0, ti: '3º SELECT', t: 'Por último o SELECT escolhe as colunas das linhas que sobraram.', tabs: [{l: 'Resultado', T: {h: ['titulo', 'ano', 'duracao_min'], r: LAB_FILMES.r.filter(labDur).map(r => [r[1], r[2], r[3]])}}]}]},
+  4: {sql: ['SELECT titulo, duracao_min', 'FROM filmes', 'ORDER BY duracao_min', 'LIMIT 3 OFFSET 1;'], steps: [
+    {c: 1, ti: '1º FROM', t: 'O banco lê primeiro o FROM: começa com todos os filmes.', tabs: [{l: 'filmes', T: LAB_FILMES}]},
+    {c: 2, ti: '2º ORDER BY', t: 'Ordena pela duração, da menor para a maior (ASC é o padrão; DESC inverte).', tabs: [{l: 'filmes ordenado', T: LAB_POR_DUR, hc: [3]}]},
+    {c: 3, ti: 'LIMIT e OFFSET', t: 'OFFSET 1 pula a primeira linha; LIMIT 3 fica com as 3 seguintes.', tabs: [{l: 'filmes ordenado', T: LAB_POR_DUR, s: LAB_POR_DUR.r.map((r, i) => i >= 1 && i < 4 ? 'k' : 'd'), hc: [3]}]},
+    {c: 0, ti: 'SELECT', t: 'O SELECT mostra só titulo e duracao_min das linhas que sobraram.', tabs: [{l: 'Resultado', T: {h: ['titulo', 'duracao_min'], r: LAB_POR_DUR.r.slice(1, 4).map(r => [r[1], r[3]])}}]}]}
+};
+
+const labState = {si: 0, les: null};
 const LAB_BG = {k: 'lab-k', w: 'lab-w', g1: 'lab-g1', g2: 'lab-g2', g3: 'lab-g3'};
 
 function labTable(T, s, hc) {
@@ -74,9 +85,7 @@ function labTable(T, s, hc) {
 }
 
 function labDraw() {
-  const les = LAB_LESSONS[labState.li], st = les.steps[labState.si], last = labState.si === les.steps.length - 1;
-  $('labLessons').innerHTML = LAB_LESSONS.map((l, i) => `<button class="lab-chip ${i === labState.li ? 'on' : ''}" data-i="${i}" aria-pressed="${i === labState.li}">${esc(l.n)}</button>`).join('');
-  $('labLessons').querySelectorAll('button').forEach(b => b.onclick = () => { labState.li = +b.dataset.i; labState.si = 0; labDraw(); });
+  const les = labState.les, st = les.steps[labState.si], last = labState.si === les.steps.length - 1;
   $('labSql').innerHTML = les.sql.map((x, i) => `<div class="${i === st.c ? 'a' : ''}">${esc(x)}</div>`).join('');
   $('labCtr').textContent = `Etapa ${labState.si + 1} de ${les.steps.length}`;
   $('labTi').textContent = st.ti;
@@ -84,20 +93,19 @@ function labDraw() {
   $('labTabs').innerHTML = st.tabs.map(t => `<div class="lab-cap">${esc(t.l)}</div>` + labTable(t.T, t.s, t.hc)).join('');
   $('labPrev').disabled = labState.si === 0;
   $('labNext').innerHTML = last ? 'Recomeçar' : `Próxima ${ic('arrow-right', 16)}`;
-  $('labGo').onclick = () => go(les.practice);
 }
 
 function labStep(d) {
-  const n = LAB_LESSONS[labState.li].steps.length;
+  const n = labState.les.steps.length;
   labState.si = d > 0 ? (labState.si === n - 1 ? 0 : labState.si + 1) : Math.max(0, labState.si - 1);
   labDraw();
 }
 
-function renderLab() {
-  stopExam();
-  showPanel(`<header><div><h2>Lab <mark class="mk">visual</mark></h2><p class="lede">Veja uma consulta rodar etapa por etapa, em tabelas pequenas. Depois pratique o mesmo tema no editor.</p></div></header>
-    <div class="lab" id="lab">
-      <div class="lab-chips" id="labLessons" role="group" aria-label="Lições do lab"></div>
+/* o visual fica dentro do exercício: o da lição da trilha, ou o do tema no exercício de treino */
+function renderLessonLab(it) {
+  const les = LAB_SB[it.lesson] || LAB_LESSONS.find(l => l.practice === it.id);
+  const title = les && (les.n ? `${esc(les.n)} em tabelas de exemplo` : 'como o SQL lê a consulta');
+  $('lessonLab').innerHTML = les ? `<details class="ex"><summary>${ic('brain', 18)} Lab visual: ${title}</summary><div class="lab">
       <div class="lab-sql" id="labSql" aria-label="Consulta SQL"></div>
       <div class="lab-head"><span class="hint" id="labCtr"></span><b id="labTi"></b></div>
       <p class="lab-txt" id="labTxt" aria-live="polite"></p>
@@ -106,18 +114,11 @@ function renderLab() {
         <button class="b" id="labPrev">${ic('arrow-left', 16)} Voltar</button>
         <button class="b p" id="labNext"></button>
       </div>
-      <div class="hint lab-legend">Verde = linha mantida · riscado = removida · amarelo = atenção · lima = coluna em uso · setas ← → avançam</div>
-      <div class="row"><button class="b" id="labGo">Praticar este tema</button></div>
-    </div>`);
+      <div class="hint lab-legend">Verde = linha mantida · riscado = removida · amarelo = atenção · lima = coluna em uso</div>
+    </div></details>` : '';
+  if (!les) return;
+  labState.les = les; labState.si = 0;
   $('labPrev').onclick = () => labStep(-1);
   $('labNext').onclick = () => labStep(1);
   labDraw();
 }
-
-/* atalhos ← → só enquanto o lab está na tela */
-document.addEventListener('keydown', e => {
-  if (!document.getElementById('lab') || $('panelView').classList.contains('hidden')) return;
-  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
-  if (e.key === 'ArrowRight') { e.preventDefault(); labStep(1); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); labStep(-1); }
-});

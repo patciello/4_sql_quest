@@ -27,7 +27,6 @@
   <div class="bar"><i id="barfill" style="transform:scaleX(0)"></i></div>
   <div class="pc" id="pc"></div>
   <button class="b" id="roadmapBtn"><i data-ic="map"></i>Roadmap e métricas</button>
-  <button class="b" id="labBtn"><i data-ic="brain"></i>Lab visual</button>
   <button class="b" id="examBtn"><i data-ic="file"></i>Simulado Oracle</button>
   <button class="b hidden" id="installBtn"><i data-ic="download"></i>Instalar app</button>
   <button class="b" id="exportBtn"><i data-ic="package"></i>Exportar projeto</button>
@@ -37,14 +36,16 @@
 <main id="main">
   <div id="lessonView">
     <header><div><small id="trk"></small><h2 id="title"></h2></div><span class="badge" id="badge"></span></header>
+    <div class="lab-chips" id="parts" role="group" aria-label="Exercícios da lição"></div>
     <div class="grid">
       <section>
         <h3 id="thead" style="margin-top:0"><i data-ic="book" data-size="20"></i>Conceito</h3><div class="theory" id="theory"></div>
-        <div id="lvideo"></div>
+        <div id="lessonLab"></div>
         <div id="explain"></div>
         <div id="video"></div>
       </section>
       <section>
+        <div id="lvideo"></div>
         <h3 style="margin-top:1.5rem"><i data-ic="target" data-size="20"></i>Desafio</h3><div class="challenge" id="challenge"></div>
         <div id="lockmsg" class="msg fail hidden"><i data-ic="lock"></i> Conclua a etapa anterior.</div>
         <div id="quiz" class="hidden"></div>

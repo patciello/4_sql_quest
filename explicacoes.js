@@ -46,13 +46,12 @@ const VMETA = {
 
 /* vídeo(s) padrão do domínio (usados por itens sem vídeo próprio, como as questões de teoria) */
 const TRACK_VIDEO = {
-  basico: ['81ygAvm16ic', 'BC4W6nGyOJM'], intermediario: ['PRY-vP8bgWA'], avancado: ['cHIb_XoF_T8'],
+  intermediario: ['PRY-vP8bgWA'], avancado: ['cHIb_XoF_T8'],
   d1: ['FZgCvBlqon8'], d2: ['lkj06O-qle0'], d3: ['M7ipyP4kNxY'], d4: ['7H7P2GFfxTM'], d5: ['PRY-vP8bgWA'],
   d6: ['WRh6HAZZ-yo'], d7: ['OzOEWYquyTk'], d8: ['D4y59zRfWU0'], d9: ['GIybgVK5eBs'], proj: ['a9DVIZtpMxI']
 };
 /* vídeo(s) específicos por exercício/questão (até 2: o principal e um complemento) */
 const ITEM_VIDEO = {
-  'select-where': ['81ygAvm16ic', 'BC4W6nGyOJM'], 'order-limit': ['IrovoxmHGMc'],
   'inner-join': ['PRY-vP8bgWA', 'yKHgIvphM74'], 'group-by': ['7H7P2GFfxTM', 'sJECAtWB05k'],
   'window-rank': ['cHIb_XoF_T8', 'GmkQ4dUKBi0'],
   d1q1: ['M7ipyP4kNxY'], d1q2: ['K9ECSrzwTLY'], d1q3: ['lO8Oc-WqW8k'],
@@ -84,17 +83,6 @@ const E = (steps, trap) =>
 
 const EXPLAIN = {
 /* ── Fundamentos ── */
-'select-where': E([
-  'Pense na tabela como uma planilha. <code>FROM clientes</code> diz <b>qual planilha</b> abrir.',
-  '<code>SELECT nome, cidade</code> escolhe <b>quais colunas</b> mostrar (as outras ficam escondidas).',
-  "<code>WHERE estado = 'PE'</code> é o <b>filtro de linhas</b>: só entram os clientes cujo estado é PE.",
-  'Leia na ordem em que o banco pensa: <i>de onde</i> (FROM) → <i>quais linhas</i> (WHERE) → <i>quais colunas</i> (SELECT).'
-], "texto sempre entre aspas simples ('PE'). Sem aspas, o banco acha que PE é o nome de uma coluna."),
-'order-limit': E([
-  'Primeiro ordenamos: <code>ORDER BY preco DESC</code> coloca os mais caros no topo (DESC = do maior para o menor).',
-  '<code>LIMIT 3</code> corta a lista e fica só com as 3 primeiras linhas.',
-  'Como o corte acontece <b>depois</b> da ordenação, as 3 primeiras são exatamente as mais caras.'
-], 'sem o ORDER BY, o LIMIT devolve 3 linhas quaisquer — a ordem de uma tabela nunca é garantida.'),
 'inner-join': E([
   'Os dados estão separados: o pedido guarda só o <code>cliente_id</code>, e o nome está em outra tabela.',
   '<code>JOIN clientes c ON c.id = p.cliente_id</code> é o "encaixe": para cada pedido, o banco procura o cliente com o mesmo id.',

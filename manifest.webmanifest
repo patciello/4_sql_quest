@@ -18,7 +18,6 @@
     {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "Lab visual", "short_name": "Lab", "url": "./?go=lab", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]},
     {"name": "Simulado Oracle", "short_name": "Simulado", "url": "./?go=exam", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
   ]
 }

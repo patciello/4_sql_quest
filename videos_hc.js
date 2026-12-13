@@ -33,13 +33,13 @@ const uniq = a => [...new Set(a)];
 const prepend = (key, hc) => { ITEM_VIDEO[key] = uniq([...hc, ...(ITEM_VIDEO[key] || TRACK_VIDEO[trackOf[key]] || [])]).slice(0, 3); };
 
 /* padrão por domínio */
-Object.entries({basico: [H.select], intermediario: [H.joins], d1: [H.select], d2: [H.where], d4: [H.groupby],
+Object.entries({intermediario: [H.joins], d1: [H.select], d2: [H.where], d4: [H.groupby],
   d5: [H.joins], d6: [H.subq], d8: [H.insert], d9: [H.constraints], proj: [H.design]})
   .forEach(([t, hc]) => { TRACK_VIDEO[t] = uniq([...hc, ...(TRACK_VIDEO[t] || [])]).slice(0, 3); });
 
 /* por exercício / questão */
 const HC_ITEMS = {
-  'select-where': [H.select, H.where], 'order-limit': [H.order, H.limit], 'inner-join': [H.joins, H.joinsAll], 'group-by': [H.groupby],
+  'inner-join': [H.joins, H.joinsAll], 'group-by': [H.groupby],
   d1p1: [H.arit], d1p2: [H.distinct], d1q3: [H.distinct],
   d2p1: [H.between], d2p3: [H.like, H.in], d2p4: [H.limit], d2q3: [H.between],
   d4p1: [H.minmax], d4p2: [H.groupby], d4p3: [H.count], d4p4: [H.groupby], d4q1: [H.count], d4q2: [H.groupby],
@@ -67,8 +67,10 @@ SB.items.forEach(it => {
 
 /* vídeo narrado local (videos/), mostrado primeiro na lição; fora do cache pré-carregado do sw.js */
 const LOCAL_VIDEO = {
-  'select-where': [['videos/select-e-from.mp4', 'SELECT e FROM'], ['videos/where.mp4', 'WHERE']],
   xa02: ['videos/where.mp4', 'WHERE'], xa03: ['videos/where.mp4', 'WHERE'], xa05: ['videos/in.mp4', 'IN'],
-  'order-limit': ['videos/order-by-limit.mp4', 'ORDER BY e LIMIT'],
   'inner-join': ['videos/inner-join.mp4', 'INNER JOIN']
 };
+/* na trilha, o vídeo narrado vale para os dois exercícios da lição */
+const HC_LOCAL = {1: ['videos/select-e-from.mp4', 'SELECT e FROM'], 2: LOCAL_VIDEO.xa02, 3: LOCAL_VIDEO.xa05,
+  4: ['videos/order-by-limit.mp4', 'ORDER BY e LIMIT'], 6: LOCAL_VIDEO['inner-join']};
+SB.items.forEach(it => { if (HC_LOCAL[it.lesson]) LOCAL_VIDEO[it.id] = HC_LOCAL[it.lesson]; });
