@@ -70,7 +70,7 @@ function renderDash() {
       <div class="meta">${phaseStats(items)}</div></div>${ring(pc)}</div>${body}</div></section>`;
   }).join('');
 
-  showPanel(`<header><div><h2>Do SELECT à <mark class="mk">certificação</mark></h2><p class="lede">${m.total} itens em ${PHASES.length} fases, ${m.remaining ? '~' + fmtMin(m.remaining) + ' de estudo restantes, ' : ''}cada um com explicação passo a passo, videoaula e correção automática.</p></div></header>
+  showPanel(`<header><div><h2>Do SELECT à <mark class="mk">certificação</mark></h2><p class="lede">${m.total} itens em ${PHASES.length} fases, ${m.remaining ? '~' + fmtMin(m.remaining) + ' de estudo restantes, ' : ''}cada um com explicação passo a passo e correção automática.</p></div></header>
     <div class="kpis">
       <div class="kpi"><b>${m.done}<span class="of"> / ${m.total}</span></b><small>itens concluídos</small><div class="bar sm"><i style="width:${m.pct}%"></i></div></div>
       <div class="kpi"><b>${m.streak} dia${m.streak === 1 ? '' : 's'}</b><small>sequência de estudo</small></div>
@@ -82,7 +82,7 @@ function renderDash() {
     </div>
     <div class="road">${phasesHtml}</div>
     <details class="audit"><summary>${ic('search', 18)} Auditoria do conteúdo</summary><div id="auditBody"></div></details>
-    <p class="foot">Trilha prática inspirada na estrutura do <a href="https://sqlbolt.com" target="_blank" rel="noopener noreferrer">SQLBolt</a> (exercícios originais). Videoaulas de terceiros: canal Hora de Codar e outros, com data de postagem em cada cartão.</p>`);
+    <p class="foot">Trilha prática inspirada na estrutura do <a href="https://sqlbolt.com" target="_blank" rel="noopener noreferrer">SQLBolt</a> (exercícios originais).</p>`);
 
   document.querySelectorAll('#panelView .chip').forEach(b => b.onclick = () => go(b.dataset.id));
   if ($('goNext2')) $('goNext2').onclick = () => go(m.next.id);
@@ -93,24 +93,17 @@ function renderDash() {
 
 /* ───────── Auditoria: cobertura, repetição intencional, integridade ───────── */
 function renderAudit() {
-  const hasVideo = i => (ITEM_VIDEO[i.id] || TRACK_VIDEO[i.track.id] || []).length > 0;
   const hasHow = i => i.kind === 'quiz' || i.kind === 'export' || !!(EXPLAIN[i.id] || i.how);
-  const noHow = ITEMS.filter(i => !hasHow(i)), noVid = ITEMS.filter(i => !hasVideo(i));
+  const noHow = ITEMS.filter(i => !hasHow(i));
   const byKind = k => ITEMS.filter(i => (k === 'proj' ? i.project : !i.project && i.kind === k)).length;
-  /* temas repetidos = mesmo trecho de vídeo principal */
-  const topics = {};
-  ITEMS.forEach(i => { const v = (ITEM_VIDEO[i.id] || TRACK_VIDEO[i.track.id] || [])[0]; if (!v) return; const vid = v.split('|')[0].split('@')[0]; (topics[vid] = topics[vid] || []).push(i); });
-  const rep = Object.entries(topics).filter(([, a]) => a.length > 1).sort((a, b) => b[1].length - a[1].length);
   const sols = {};
   ITEMS.filter(i => i.solution).forEach(i => { const k = i.solution.toLowerCase().replace(/\s+/g, ' ').trim(); (sols[k] = sols[k] || []).push(i.title); });
   const dupSol = Object.values(sols).filter(a => a.length > 1);
   $('auditBody').innerHTML = `<div class="audgrid">
     <div class="card"><p><b>Inventário.</b> <b>${ITEMS.length}</b> itens · ${byKind('quiz')} questões · ${byKind('query')} consultas · ${byKind('script')} scripts DDL/DML · ${byKind('proj')} etapas de projeto</p></div>
-    <div class="card"><p><b>Cobertura.</b> Explicação passo a passo: <b>${pctOf(ITEMS.length - noHow.length, ITEMS.length)}%</b><br>Videoaula: <b>${pctOf(ITEMS.length - noVid.length, ITEMS.length)}%</b></p></div>
-    <div class="card"><p><b>Repetição intencional.</b> <b>${rep.length}</b> temas aparecem em mais de um exercício (ex.: JOIN, GROUP BY, DML, DDL) para fixar o conteúdo. Gabaritos idênticos: <b>${dupSol.length}</b>.</p></div></div>
+    <div class="card"><p><b>Cobertura.</b> Explicação passo a passo: <b>${pctOf(ITEMS.length - noHow.length, ITEMS.length)}%</b><br>Vídeo narrado: <b>${ITEMS.filter(i => LOCAL_VIDEO[i.id]).length}</b> exercícios</p></div>
+    <div class="card"><p><b>Repetição intencional.</b> JOIN, GROUP BY, DML e DDL voltam em vários exercícios para fixar o conteúdo. Gabaritos idênticos: <b>${dupSol.length}</b>.</p></div></div>
     ${noHow.length ? `<p class="hint">Sem explicação: ${noHow.map(i => esc(i.title)).join(' · ')}</p>` : ''}
-    ${noVid.length ? `<p class="hint">Sem videoaula: ${noVid.map(i => esc(i.title)).join(' · ')}</p>` : ''}
-    <details class="s"><summary>Temas repetidos (mesmo trecho de vídeo)</summary><ul class="test">${rep.map(([id, a]) => `<li>${esc(VMETA[id][0])} — ${a.length} itens</li>`).join('')}</ul></details>
     <div class="row" style="margin-top:10px"><button class="b" id="runTest">${ic('flask', 16)} Verificar todos os gabaritos no SQLite</button></div>`;
   $('runTest').onclick = selfTest;
 }

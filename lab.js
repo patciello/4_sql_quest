@@ -57,7 +57,17 @@ const LAB_FILMES = {h: ['id', 'titulo', 'ano', 'duracao_min'], r: [
   [11, 'Curta Experimental', 2023, 45]]};
 const labAno = r => r[2] >= 2000, labDur = r => labAno(r) && r[3] >= 80 && r[3] <= 115;
 const LAB_POR_DUR = {h: LAB_FILMES.h, r: [...LAB_FILMES.r].sort((a, b) => a[3] - b[3])};
+/* DISTINCT (exercício 1 da lição 4): mesma tabela, com a coluna diretor */
+const LAB_DIR = ['Fernando Meirelles', 'Walter Salles', 'Guel Arraes', 'José Padilha', 'Walter Salles', 'Bong Joon-ho', 'Christopher Nolan', 'Christopher Nolan', 'Alê Abreu', 'Kleber Mendonça Filho', 'Ana Lima'];
+const LAB_FD = {h: ['id', 'titulo', 'diretor'], r: LAB_FILMES.r.map((r, i) => [r[0], r[1], LAB_DIR[i]])};
+const LAB_REP = LAB_DIR.map((d, i) => LAB_DIR.indexOf(d) < i);   // linha repetida
+const LAB_DIRS = {h: ['diretor'], r: LAB_DIR.map(d => [d])};
 const LAB_SB = {
+  sb4a: {sql: ['SELECT DISTINCT diretor', 'FROM filmes', 'ORDER BY diretor;'], steps: [
+    {c: 1, ti: '1º FROM', t: 'O banco lê primeiro o FROM: pega a tabela filmes inteira (aqui só id, titulo e diretor).', tabs: [{l: 'filmes', T: LAB_FD}]},
+    {c: 0, ti: '2º SELECT', t: 'Fica a coluna diretor, ainda com uma linha por filme. Há nomes repetidos (amarelo).', tabs: [{l: 'diretor', T: LAB_DIRS, s: LAB_DIR.map(d => LAB_DIR.indexOf(d) !== LAB_DIR.lastIndexOf(d) ? 'w' : 0)}]},
+    {c: 0, ti: '3º DISTINCT', t: 'DISTINCT remove as repetições: a segunda linha de Walter Salles e a de Christopher Nolan saem. De 11 linhas sobram 9.', tabs: [{l: 'diretor', T: LAB_DIRS, s: LAB_REP.map(x => x ? 'd' : 'k')}]},
+    {c: 2, ti: '4º ORDER BY', t: 'Por último ordena os nomes de A a Z.', tabs: [{l: 'Resultado', T: {h: ['diretor'], r: [...new Set(LAB_DIR)].sort().map(d => [d])}}]}]},
   1: {sql: ['SELECT titulo, ano', 'FROM filmes;'], steps: [
     {c: 1, ti: '1º FROM', t: 'O banco lê primeiro o FROM: pega a tabela filmes inteira (aqui sem a coluna diretor, que esta consulta não usa).', tabs: [{l: 'filmes', T: LAB_FILMES}]},
     {c: 0, ti: '2º SELECT', t: 'Só depois lê o SELECT: ficam as colunas titulo e ano. Todas as linhas continuam.', tabs: [{l: 'filmes', T: LAB_FILMES, hc: [1, 2]}, {l: 'Resultado', T: {h: ['titulo', 'ano'], r: LAB_FILMES.r.map(r => [r[1], r[2]])}}]}]},
@@ -103,7 +113,7 @@ function labStep(d) {
 
 /* o visual fica dentro do exercício: o da lição da trilha, ou o do tema no exercício de treino */
 function renderLessonLab(it) {
-  const les = LAB_SB[it.lesson] || LAB_LESSONS.find(l => l.practice === it.id);
+  const les = LAB_SB[it.id] || LAB_SB[it.lesson] || LAB_LESSONS.find(l => l.practice === it.id);
   const title = les && (les.n ? `${esc(les.n)} em tabelas de exemplo` : 'como o SQL lê a consulta');
   $('lessonLab').innerHTML = les ? `<details class="ex"><summary>${ic('brain', 18)} Lab visual: ${title}</summary><div class="lab">
       <div class="lab-sql" id="labSql" aria-label="Consulta SQL"></div>

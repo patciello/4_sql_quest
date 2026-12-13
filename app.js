@@ -169,7 +169,7 @@ function renderNav() {
 }
 
 function showLesson() { $('roadmapBtn').classList.remove('on'); $('lessonView').classList.remove('hidden'); $('panelView').classList.add('hidden'); }
-function showPanel(html) { $('roadmapBtn').classList.toggle('on', !!(html && html.includes('class="kpis"'))); $('lessonView').classList.add('hidden'); $('panelView').classList.remove('hidden'); if (html !== undefined) $('panelView').innerHTML = html; window.scrollTo(0, 0); }
+function showPanel(html) { pauseVideo(); document.body.classList.remove('vopen'); $('roadmapBtn').classList.toggle('on', !!(html && html.includes('class="kpis"'))); $('lessonView').classList.add('hidden'); $('panelView').classList.remove('hidden'); if (html !== undefined) $('panelView').innerHTML = html; window.scrollTo(0, 0); }
 
 function tableHtml(cols, rows) {
   return `<div class="res"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
@@ -236,31 +236,35 @@ function go(id) {
     renderNav(); window.scrollTo(0, 0);
 }
 
-/* Explicação detalhada (recolhida) + videoaula embutida do canal Curso em Vídeo */
+/* Explicação detalhada (recolhida) + player flutuante do vídeo narrado */
 function renderLearn() {
   const ex = EXPLAIN[cur.id] || cur.how;
   $('explain').innerHTML = ex ? `<details class="ex"><summary>${ic('brain', 18)} Explicação passo a passo</summary>${ex}</details>` : '';
-  const lv = LOCAL_VIDEO[cur.id], lvs = !lv ? [] : Array.isArray(lv[0]) ? lv : [lv];  // um par [arquivo, rótulo] ou uma lista de pares
-  $('lvideo').innerHTML = lvs.map(v => `<div class="vid lvid"><h3>${ic('film', 20)} Vídeo: ${esc(v[1])}</h3><video controls preload="metadata" src="${v[0]}"></video></div>`).join('');
-  const vids = ITEM_VIDEO[cur.id] || TRACK_VIDEO[cur.track.id] || [];
-  if (!vids.length) { $('video').innerHTML = ''; return; }
-  const fileMode = location.protocol === 'file:';  // YouTube recusa embed sem origem (erro 153)
-  $('video').innerHTML = `<div class="vid"><h3>${ic('film', 20)} Videoaula${vids.length > 1 ? 's' : ''}</h3>` +
-    vids.map((entry, n) => {
-      const [ref, label] = entry.split('|'), [id, st] = ref.split('@'), start = +st || 0;
-      const [title, ch, date, min] = VMETA[id], link = `https://www.youtube.com/watch?v=${id}${start ? '&t=' + start + 's' : ''}`;
-      const at = start ? ` · começa em ${Math.floor(start / 60)}:${String(start % 60).padStart(2, '0')}` : '';
-      return `<div class="vcard"><div><b title="${esc(title)}">${esc(title)}</b>${label ? `<div class="hint">${ic('pin', 13)} ${esc(label)}${at}</div>` : ''}<div class="hint">${esc(ch)} · ${date.split('-').reverse().join('/')} · ${min} min</div></div>
-        <div class="row"><button class="b sm vplay" data-id="${id}" data-start="${start}" data-k="${n}">${ic('play', 12)} ${fileMode ? 'Assistir em janela' : 'Assistir aqui'}</button><a href="${link}" target="_blank" rel="noopener noreferrer">Abrir no YouTube ${ic('external', 13)}</a></div><div class="vframe" id="vf-${n}"></div></div>`;
-    }).join('') +
-    `${fileMode ? '<div class="hint">O YouTube não permite o player embutido em arquivo local; o vídeo abre em janela.</div>' : ''}</div>`;
-  document.querySelectorAll('.vplay').forEach(b => b.onclick = () => {
-    const id = b.dataset.id, start = +b.dataset.start || 0;
-    if (fileMode) return window.open(`https://www.youtube.com/watch?v=${id}${start ? '&t=' + start + 's' : ''}`, 'ytquest', 'width=1000,height=640,noopener');
-    $('vf-' + b.dataset.k).innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}${start ? '?start=' + start : ''}" title="${esc(VMETA[id][0])}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    b.disabled = true;
-  });
+  renderVideo(LOCAL_VIDEO[cur.id]);
 }
+
+const VMIN_KEY = 'sqlquest-vmin';
+let vmin = (() => { let s = null; try { s = localStorage.getItem(VMIN_KEY); } catch (e) {} return s === null ? matchMedia('(max-width:1699px)').matches : s === '1'; })();  // abaixo de 1700px o player aberto espremeria o editor
+function pauseVideo() { $('vbody').querySelector('video')?.pause(); }
+function setVideoMin(min) {
+  vmin = min;
+  const on = !$('vfloat').classList.contains('hidden');
+  if (min) pauseVideo();
+  $('vfloat').classList.toggle('min', min);
+  document.body.classList.toggle('vopen', on && !min);
+  $('vmin').textContent = min ? 'Expandir' : 'Minimizar';
+  $('vmin').setAttribute('aria-expanded', !min);
+  if (cm) cm.refresh();
+}
+function renderVideo(v) {
+  pauseVideo();
+  $('vfloat').classList.toggle('hidden', !v);
+  $('vbody').innerHTML = v ? `<video controls playsinline preload="metadata" src="${v[0]}" aria-label="Vídeo: ${esc(v[1])}"></video>` : '';
+  $('vtitle').textContent = v ? `Vídeo: ${v[1]}` : '';
+  if (v) $('vbody').firstChild.onerror = () => { $('vfloat').classList.add('hidden'); document.body.classList.remove('vopen'); };
+  setVideoMin(vmin);
+}
+$('vmin').onclick = () => { setVideoMin(!vmin); try { localStorage.setItem(VMIN_KEY, vmin ? '1' : '0'); } catch (e) {} };
 
 function setBadge() {
   const d = isDone(cur.id), ps = lessonParts(cur);

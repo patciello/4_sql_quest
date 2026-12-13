@@ -86,7 +86,7 @@ if (!sbIds.includes('sbRa') || !sbIds.includes('sb12a') || sbIds.length !== 38) 
 for (const [n, les] of Object.entries(get('LAB_SB'))) {
   const db = newDb(SEEDS.cinema);
   const same = (a, b, why) => { if (JSON.stringify(a) !== JSON.stringify(b)) fails.push(`lab da lição ${n}: ${why}`); };
-  same(les.steps[0].tabs[0].T.r, run(db, 'SELECT id, titulo, ano, duracao_min FROM filmes'), 'dados diferentes de filmes');
+  same(les.steps[0].tabs[0].T.r, run(db, `SELECT ${les.steps[0].tabs[0].T.h} FROM filmes`), 'dados diferentes de filmes');
   same(les.steps.at(-1).tabs.at(-1).T.r, run(db, clean(les.sql.join('\n'))), 'resultado diferente da consulta');
   db.close();
 }

@@ -14,7 +14,7 @@ O SQL Quest é um site estático. Não precisa de servidor, Python ou instalaç�
 
 ### Instalar como app (PWA) e usar offline
 
-Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um servidor local (`python -m http.server`), o navegador oferece **instalar** o SQL Quest como app: botão "Instalar app" na barra lateral, ou o menu do Chrome/Edge em computador e Android ("Instalar app" / "Adicionar à tela inicial"); no iPhone, Compartilhar → Adicionar à Tela de Início. Depois da primeira visita online, o app abre e roda SQL **sem internet** (o app e as bibliotecas de `vendor/` ficam guardados no cache). Só os vídeos do YouTube precisam de rede. Abrir `index.html` direto do disco (`file://`) continua funcionando, mas sem o modo offline.
+Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um servidor local (`python -m http.server`), o navegador oferece **instalar** o SQL Quest como app: botão "Instalar app" na barra lateral, ou o menu do Chrome/Edge em computador e Android ("Instalar app" / "Adicionar à tela inicial"); no iPhone, Compartilhar → Adicionar à Tela de Início. Depois da primeira visita online, o app abre e roda SQL **sem internet** (o app e as bibliotecas de `vendor/` ficam guardados no cache). Só os vídeos narrados precisam de rede. Abrir `index.html` direto do disco (`file://`) continua funcionando, mas sem o modo offline.
 
 ## O que tem hoje
 
@@ -29,7 +29,7 @@ Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um se
 - **Lições com conceito, esquema visual e amostra dos dados**, seguidas de um desafio no editor SQL.
 - **Validação por resultado**: o app compara o resultado da sua consulta com o gabarito. Qualquer consulta equivalente é aceita, não só o texto idêntico. Há dica e solução para cada etapa; ver a solução pede confirmação e tira o exercício da conta de acertos de primeira.
 - **Explicações passo a passo** recolhidas por padrão, para você tentar antes de ver a resposta.
-- **Videoaulas** indicadas por tema, apontando o trecho certo de cada vídeo (conteúdo de canais externos em português ou inglês).
+- **Vídeos narrados** próprios em alguns exercícios, num player flutuante que pode ser minimizado.
 - **Simulado Oracle**: 20 questões sorteadas, 30 minutos, aprovação com 65% de acertos.
 - **Projeto BiblioTech**: um banco de biblioteca construído etapa por etapa a partir das suas consultas aprovadas. Você pode baixar o pacote `.zip` com o esquema, as cargas de dados, as consultas e um script em Python.
 - **Progresso e métricas no navegador**: o progresso e os rascunhos do editor ficam no `localStorage`. Um histórico de tentativas, conclusões e simulados é guardado num SQLite local, consultável com `Store.query(...)` no console.
@@ -69,7 +69,7 @@ SQL_Quest/
 ├── tools/              # utilitários (gerador de ícones)
 ├── roadmap.js          # organização das 5 fases
 ├── explicacoes.js      # explicações passo a passo
-├── videos_hc.js        # videoaulas e trechos indicados
+├── videos_hc.js        # vídeos narrados por exercício
 ├── dashboard.js        # roadmap e métricas
 ├── auth.js             # sessão (demonstração)
 ├── login.js            # tela de login e cartão da conta

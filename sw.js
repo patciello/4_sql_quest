@@ -4,11 +4,11 @@
      offline (ou com internet ruim) o app abre do cache.
    • As bibliotecas vêm de vendor/ (arquivos do app, acima); o cdnjs é só reserva.
    • Bibliotecas do cdnjs (SQLite/sql.js, CodeMirror, JSZip) → cache primeiro: as URLs têm versão fixa, então nunca mudam.
-   • Outros domínios (ex.: vídeos do YouTube, login em accounts.google.com, Firebase em
+   • Outros domínios (ex.: login em accounts.google.com, Firebase em
      gstatic.com/firebasejs, *.googleapis.com e *.firebaseapp.com) não são interceptados nem cacheados: a fetch abaixo só trata a própria origem e o cdnjs.
    • videos/*.mp4 não entram na instalação nem no cache: o SW os deixa passar direto para a rede (sob demanda).
    Ao mudar arquivos do app, aumente VERSION para limpar o cache antigo. */
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `sqlquest-${VERSION}`;
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 
