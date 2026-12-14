@@ -62,7 +62,14 @@ const LAB_DIR = ['Fernando Meirelles', 'Walter Salles', 'Guel Arraes', 'José Pa
 const LAB_FD = {h: ['id', 'titulo', 'diretor'], r: LAB_FILMES.r.map((r, i) => [r[0], r[1], LAB_DIR[i]])};
 const LAB_REP = LAB_DIR.map((d, i) => LAB_DIR.indexOf(d) < i);   // linha repetida
 const LAB_DIRS = {h: ['diretor'], r: LAB_DIR.map(d => [d])};
+/* IN e LIKE (lição 3): filtro em dois passos sobre os mesmos filmes */
+const labIn = r => ['Walter Salles', 'Christopher Nolan'].includes(r[2]), labLike = r => labIn(r) && r[1][2] === 'n';
 const LAB_SB = {
+  3: {sql: ['SELECT titulo, diretor', 'FROM filmes', "WHERE diretor IN ('Walter Salles', 'Christopher Nolan')", "  AND titulo LIKE '__n%';"], steps: [
+    {c: 1, ti: '1º FROM', t: 'O banco lê primeiro o FROM: pega a tabela filmes inteira (aqui só id, titulo e diretor).', tabs: [{l: 'filmes', T: LAB_FD}]},
+    {c: 2, ti: '2º WHERE: IN', t: 'IN testa se o diretor está na lista. Passa quem for Walter Salles ou Christopher Nolan.', tabs: [{l: 'filmes', T: LAB_FD, s: LAB_FD.r.map(r => labIn(r) ? 'k' : 'd'), hc: [2]}]},
+    {c: 3, ti: 'AND + LIKE', t: "No padrão '__n%', cada _ vale exatamente um caractere, depois vem a letra n e % vale qualquer coisa (até nada). Ou seja: a terceira letra do título é n.", tabs: [{l: 'filmes', T: LAB_FD, s: LAB_FD.r.map(r => labLike(r) ? 'k' : 'd'), hc: [1]}]},
+    {c: 0, ti: '3º SELECT', t: 'Por último o SELECT escolhe as colunas das linhas que sobraram.', tabs: [{l: 'Resultado', T: {h: ['titulo', 'diretor'], r: LAB_FD.r.filter(labLike).map(r => [r[1], r[2]])}}]}]},
   sb4a: {sql: ['SELECT DISTINCT diretor', 'FROM filmes', 'ORDER BY diretor;'], steps: [
     {c: 1, ti: '1º FROM', t: 'O banco lê primeiro o FROM: pega a tabela filmes inteira (aqui só id, titulo e diretor).', tabs: [{l: 'filmes', T: LAB_FD}]},
     {c: 0, ti: '2º SELECT', t: 'Fica a coluna diretor, ainda com uma linha por filme. Há nomes repetidos (amarelo).', tabs: [{l: 'diretor', T: LAB_DIRS, s: LAB_DIR.map(d => LAB_DIR.indexOf(d) !== LAB_DIR.lastIndexOf(d) ? 'w' : 0)}]},
