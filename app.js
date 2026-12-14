@@ -741,6 +741,9 @@ if (typeof initSqlJs === 'undefined') {
     $('examBtn').onclick = startExam;
     $('exportBtn').onclick = () => go(PROJECT.items[PROJECT.items.length - 1].id);
     $('roadmapBtn').onclick = renderDash; $('home').onclick = renderDash;
+    const setSidebar = (c, save) => { $('sidebar').classList.toggle('collapsed', c); $('sbToggle').setAttribute('aria-expanded', String(!c)); $('sbToggle').setAttribute('aria-label', c ? 'Expandir barra lateral' : 'Recolher barra lateral'); if (save) try { localStorage.setItem('sqlquest-sidebar', c ? '1' : '0'); } catch (e) {} };
+    $('sbToggle').onclick = e => { e.stopPropagation(); setSidebar(!$('sidebar').classList.contains('collapsed'), true); };   // stopPropagation: o clique não vai ao h1 (roadmap)
+    setSidebar((() => { try { return localStorage.getItem('sqlquest-sidebar') === '1'; } catch (e) { return false; } })(), false);
     $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); if (CLOUD_UID) { /* convidado fora, senão a junção traria tudo de volta */ try { localStorage.removeItem('sqlquest2'); localStorage.removeItem('sqlquest2_drafts'); } catch (e) {} Cloud.reset(CLOUD_UID).then(ok => { if (!ok) toast('Sem conexão: progresso local zerado, a nuvem será apagada ao reconectar.'); }); } } };
     renderNav(); restoreScreen();   // tela inicial: a em que estava antes do F5 (roadmap se não houver)
     syncCloud();

@@ -45,6 +45,11 @@ a{color:var(--lime);text-underline-offset:3px}
 aside{width:296px;background:var(--bg);border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
 aside h1{font-size:24px;margin:0 0 20px;display:flex;align-items:center;gap:10px;cursor:pointer;line-height:1.1}
 aside h1 .i{color:var(--text2)}
+.sb-toggle{background:none;border:0;padding:0;margin:0;color:inherit;cursor:pointer;display:inline-flex;border-radius:8px}
+aside.collapsed{width:72px;padding:24px 12px;overflow:hidden}
+aside.collapsed>:not(h1),aside.collapsed h1 span{display:none}
+aside.collapsed h1{margin-bottom:0}
+@media (max-width:1000px){aside.collapsed{width:auto;padding:16px}}
 .bar{height:6px;background:var(--surface3);border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--lime);border-radius:999px;transform-origin:0 50%;transition:transform .5s var(--ease-out)}
 .bar.sm{height:4px}
