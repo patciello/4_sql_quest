@@ -93,8 +93,26 @@ for (const [n, les] of Object.entries(get('LAB_SB'))) {
 
 /* nomes pelo que ensinam: sem "L1", "Guiado", "(A)/(B)" nem contagem entre parênteses */
 for (const t of [...TRACKS, ...items]) if (/\bL\d+\b|Guiado|\([AB]\)|\(\d+\)/.test(t.title)) fails.push(`título antigo: ${t.title}`);
-/* todo lab de exercício aponta para um id que existe */
-for (const l of get('LAB_LESSONS')) if (!items.some(i => i.id === l.practice)) fails.push(`lab sem exercício: ${l.practice}`);
+/* todo exercício das fases 2 a 4 tem lab próprio; as tabelas montam no SQLite e o final bate com o SQL mostrado */
+ctx.newDb = newDb;
+const LAB_EX = get('LAB_EX'), labBuild = get('labBuild'), labItems = [2, 3, 4].flatMap(n => PHASES[n - 1].tracks.flatMap(t => t.items));
+const flat = s => clean(s).replace(/\s+/g, ' ').toLowerCase();
+for (const id of Object.keys(LAB_EX)) if (!labItems.some(i => i.id === id)) fails.push(`lab sem exercício: ${id}`);
+for (const it of labItems) {
+  const lab = LAB_EX[it.id];
+  if (!lab) { bad(it, 'sem lab visual'); continue; }
+  try {
+    const [ds, sql, steps] = lab, built = labBuild(lab), last = built.steps.at(-1).tabs.at(-1);
+    if (it.dataset && it.dataset !== ds) bad(it, `lab usa o banco ${ds}, o exercício usa ${it.dataset}`);
+    for (const st of built.steps) if (!(st.c >= -1 && st.c < built.sql.length)) bad(it, `lab destaca linha inexistente: ${st.ti}`);
+    if (it.solution && flat(sql) === flat(it.solution)) bad(it, 'lab mostra o gabarito');
+    if (/^(select|with)\b/i.test(sql)) {
+      const db = newDb(SEEDS[ds]), want = run(db, sql).map(r => r.map(v => v === null ? 'NULL' : v)); db.close();
+      if (JSON.stringify(last.T.r) !== JSON.stringify(want)) bad(it, 'resultado do lab diferente do SQL mostrado');
+    } else if (!(steps.at(-1).at(-1)[3] || '').includes(sql)) bad(it, 'última etapa do lab não roda o SQL mostrado');
+  } catch (e) { bad(it, 'lab: ' + String(e.message || e)); }
+}
+console.log(`Labs das fases 2 a 4: ${labItems.filter(i => LAB_EX[i.id]).length}/${labItems.length} (${[2, 3, 4].map(n => `fase ${n}: ${PHASES[n - 1].tracks.flatMap(t => t.items).length}`).join(', ')})`);
 /* gabaritos repetidos na trilha e nos treinos (informativo, para o relatório) */
 const bySql = {};
 for (const it of items.filter(i => i.solution)) (bySql[(it.dataset || '') + ' ' + it.solution.toLowerCase().replace(/\s+/g, ' ').trim()] ||= []).push(it.id);

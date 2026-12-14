@@ -321,6 +321,9 @@ tr.lab-w td{background:rgba(242,184,75,.16)}
 tr.lab-g1 td{background:rgba(230,255,50,.13)}
 tr.lab-g2 td{background:rgba(91,214,138,.14)}
 tr.lab-g3 td{background:rgba(250,230,182,.14)}
+tr.lab-g4 td{background:rgba(120,180,255,.16)}
+tr.lab-g5 td{background:rgba(220,140,255,.15)}
+tr.lab-g6 td{background:rgba(255,140,120,.15)}
 tr.lab-d td{color:var(--muted);text-decoration:line-through}
 td.lab-hc{box-shadow:inset 0 0 0 1px var(--lime-line);color:var(--lime)}
 .lab-nav{margin:18px 0 10px;gap:10px}
