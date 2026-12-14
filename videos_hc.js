@@ -3,7 +3,8 @@
 /* vídeo narrado local (videos/), mostrado no player flutuante; fora do cache pré-carregado do sw.js */
 const LOCAL_VIDEO = {
   xa02: ['videos/where.mp4', 'WHERE'], xa03: ['videos/where.mp4', 'WHERE'], xa05: ['videos/in.mp4', 'IN'],
-  'inner-join': ['videos/inner-join.mp4', 'INNER JOIN']
+  'inner-join': ['videos/inner-join.mp4', 'INNER JOIN'],
+  'group-by': ['videos/group-by.mp4', 'GROUP BY']
 };
 /* na trilha, o vídeo narrado vale para os dois exercícios da lição */
 const HC_LOCAL = {1: ['videos/select-e-from.mp4', 'SELECT e FROM'], 2: LOCAL_VIDEO.xa02, 3: LOCAL_VIDEO.xa05,
