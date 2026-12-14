@@ -13,9 +13,9 @@ const LAB_RES = 'Resultado';
 const LK = 'k', LD = 'd', LW = 'w';          // mantida · removida · atenção
 
 const LAB_LESSONS = [
-  {n: 'JOIN', practice: 'xb02', sql: ['SELECT p.id, c.nome', 'FROM pedidos p', 'JOIN clientes c ON c.id = p.cliente_id', "WHERE p.status = 'entregue';"], steps: [
+  {n: 'INNER JOIN', practice: 'inner-join', sql: ['SELECT p.id, c.nome', 'FROM pedidos p', 'INNER JOIN clientes c ON c.id = p.cliente_id', "WHERE p.status = 'entregue';"], steps: [
     {c: 1, ti: 'FROM', t: 'Começa em pedidos. Cada pedido guarda só o cliente_id, não o nome.', tabs: [{l: 'pedidos', T: LAB_PED, hc: [1]}]},
-    {c: 2, ti: 'JOIN', t: 'Liga pedidos.cliente_id a clientes.id. Cada pedido ganha o nome do cliente.', tabs: [{l: 'clientes', T: LAB_CLI, hc: [0]}, {l: 'Tabela combinada (temporária)', T: LAB_J}]},
+    {c: 2, ti: 'INNER JOIN', t: 'Liga pedidos.cliente_id a clientes.id. Cada pedido ganha o nome do cliente.', tabs: [{l: 'clientes', T: LAB_CLI, hc: [0]}, {l: 'Tabela combinada (temporária)', T: LAB_J}]},
     {c: 3, ti: 'WHERE', t: 'Filtra a tabela combinada. O pedido 102 sai.', tabs: [{l: 'Tabela combinada', T: LAB_J, s: [LK, LD, LK, LK, LK], hc: [1]}]},
     {c: 0, ti: 'SELECT', t: 'Mantém p.id e c.nome. A Ana aparece 2 vezes: o resultado tem uma linha por pedido.', tabs: [{l: LAB_RES, T: {h: ['pedido_id', 'cliente'], r: [[101, 'Ana'], [103, 'Ana'], [104, 'Carla'], [105, 'Bruno']]}}]}]},
   {n: 'GROUP BY', practice: 'xb05', sql: ['SELECT c.nome, COUNT(*) AS total', 'FROM pedidos p', 'JOIN clientes c ON c.id = p.cliente_id', 'GROUP BY c.nome;'], steps: [
@@ -120,7 +120,7 @@ function labStep(d) {
 
 /* o visual fica dentro do exercício: o da lição da trilha, ou o do tema no exercício de treino */
 function renderLessonLab(it) {
-  const les = LAB_SB[it.id] || LAB_SB[it.lesson] || LAB_LESSONS.find(l => l.practice === it.id);
+  const les = LAB_SB[it.id] || LAB_SB[it.lesson] || LAB_LESSONS.find(l => lessonParts(it).some(p => p.id === l.practice));
   const title = les && (les.n ? `${esc(les.n)} em tabelas de exemplo` : 'como o SQL lê a consulta');
   $('lessonLab').innerHTML = les ? `<details class="ex"><summary>${ic('brain', 18)} Lab visual: ${title}</summary><div class="lab">
       <div class="lab-sql" id="labSql" aria-label="Consulta SQL"></div>

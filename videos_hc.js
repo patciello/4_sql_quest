@@ -9,4 +9,5 @@ const LOCAL_VIDEO = {
 const HC_LOCAL = {1: ['videos/select-e-from.mp4', 'SELECT e FROM'], 2: LOCAL_VIDEO.xa02, 3: LOCAL_VIDEO.xa05,
   4: ['videos/order-by-limit.mp4', 'ORDER BY e LIMIT'], 6: LOCAL_VIDEO['inner-join']};
 SB.items.forEach(it => { if (HC_LOCAL[it.lesson]) LOCAL_VIDEO[it.id] = HC_LOCAL[it.lesson]; });
+LOCAL_VIDEO.xb01 = LOCAL_VIDEO.sbq6 = LOCAL_VIDEO['inner-join'];
 LOCAL_VIDEO.sb4a = ['videos/distinct.mp4', 'DISTINCT'];  // exercício 1; o 2 fica com ORDER BY e LIMIT

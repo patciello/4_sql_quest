@@ -14,12 +14,16 @@ const phaseItems = p => phaseTracks(p).flatMap(t => t.items);
   const by = {}; TRACKS.forEach(t => { by[t.id] = t; });
   const sb = by.sb;
   const lessonOf = it => it.lesson !== undefined ? String(it.lesson) : ((it.id.match(/^sbq(\d+)$/) || [])[1]);
+  /* "JOIN" é o INNER JOIN: tudo vira partes de uma só entrada (ids mantidos: progresso salvo) */
+  const pull = (t, id) => t.items.splice(t.items.findIndex(i => i.id === id), 1)[0];
+  by.intermediario.items.splice(1, 0, pull(sb, 'sb6a'), pull(sb, 'sb6b'), pull(by.xb, 'xb01'), pull(sb, 'sbq6'));
+  by.intermediario.items.slice(0, 5).forEach(i => { i.lesson = 6; });
   const split = (id, title, icon, lessons) => ({id, group: 'Trilha prática', icon, title, tables: sb.tables, items: sb.items.filter(it => lessons.includes(lessonOf(it)))});
   const sba = split('sba', 'Consultas básicas', '🎬', ['1', '2', '3', '4', 'R']);
-  const sbb = split('sbb', 'Junções, NULLs e agregações', '🎬', ['6', '7', '8', '9', '10', '11', '12']);
+  const sbb = split('sbb', 'Junções, NULLs e agregações', '🎬', ['7', '8', '9', '10', '11', '12']);
   const sbc = split('sbc', 'Alterando dados e estruturas', '🎬', ['13', '14', '15', '16', '17', '18']);
   const sbd = split('sbd', 'Subqueries e conjuntos', '🎬', ['Sub', 'Set']);
-  by.intermediario.title = 'JOIN e GROUP BY';
+  by.intermediario.title = 'INNER JOIN e GROUP BY';
   by.avancado.title = 'Window Functions';
   const dts = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9'].map(k => by[k]);
   by.proj.title = 'BiblioTech';

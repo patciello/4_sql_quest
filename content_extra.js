@@ -72,7 +72,7 @@ const XA = {id: 'xa', group: 'Treino extra', icon: '🌱', title: 'Treino: consu
 
 /* ───────── Treino 2 · JOIN, NULL e agregação (18) ───────── */
 const XB = {id: 'xb', group: 'Treino extra', icon: '🔗', title: 'Treino: JOIN, NULL e agregações', tables: XT_LOJA, items: [
- X('xb01', 'JOIN simples', 'loja', ['itens_pedido', 'produtos'], '<code>JOIN ... ON a.chave = b.chave</code> liga duas tabelas.',
+ X('xb01', 'INNER JOIN', 'loja', ['itens_pedido', 'produtos'], '<code>JOIN ... ON a.chave = b.chave</code> liga duas tabelas.',
    'Liste <code>produto</code> (nome) e <code>quantidade</code> dos itens do <b>pedido 1</b>.',
    'SELECT p.nome AS produto, i.quantidade FROM itens_pedido i JOIN produtos p ON p.id = i.produto_id WHERE i.pedido_id = 1',
    ['itens_pedido.produto_id = produtos.id.']),

@@ -75,7 +75,7 @@ for (const it of items) {
 }
 
 /* lições A/B juntas na tela: os ids antigos (chaves do progresso salvo) continuam, na ordem A, B */
-const sbIds = items.filter(it => it.lesson !== undefined).map(it => it.id);
+const sbIds = items.filter(it => /^sb[^q]/.test(it.id) && it.lesson !== undefined).map(it => it.id);
 for (const n of [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 'Sub', 'Set']) {
   const i = sbIds.indexOf(`sb${n}a`);
   if (i < 0 || sbIds[i + 1] !== `sb${n}b`) fails.push(`lição ${n}: faltam os ids sb${n}a/sb${n}b em sequência`);
