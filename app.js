@@ -30,6 +30,9 @@ addEventListener('beforeunload', keepDraft);
 if (!ITEMS.some(i => i.id === state.current)) state.current = ITEMS[0].id;
 const attempt = id => { state.stats.attempts[id] = (state.stats.attempts[id] || 0) + 1; };
 const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} if (CLOUD_UID) Cloud.push(CLOUD_UID, state, drafts); };
+/* tela atual para o F5: sessionStorage vale só nesta aba (duas abas não se misturam) */
+const setView = v => { try { sessionStorage.setItem('sqlquest-view', JSON.stringify(v)); } catch (e) {} };
+const getView = () => { try { return JSON.parse(sessionStorage.getItem('sqlquest-view')) || {}; } catch (e) { return {}; } };
 /* junta nuvem + local da conta + local de convidado; offline falha calada e tenta de novo ao voltar a conexão */
 const syncCloud = () => {
   if (!CLOUD_UID) return;
@@ -201,7 +204,7 @@ function renderSchema(item) {
 function go(id) {
   keepDraft(); stopExam();
   showLesson();
-  state.current = id; save(); cur = ITEMS.find(i => i.id === id);
+  state.current = id; save(); setView({v: 'aula', id}); cur = ITEMS.find(i => i.id === id);
   setPassed(false);
   const i = ITEMS.indexOf(cur);
   const ph = PHASE_OF[cur.track.id];
@@ -459,6 +462,10 @@ function startExam() {
   const pool = ITEMS.filter(i => i.kind === 'quiz' && i.track.group === 'Certificação');
   const picked = shuffle(pool).slice(0, Math.min(EXAM_N, pool.length));
   exam = {qs: picked.map(q => ({q, order: shuffle(q.options.map((_, i) => i))})), i: 0, ans: {}, endAt: Date.now() + EXAM_MIN * 60000, done: false};
+  beginExam();
+}
+
+function beginExam() {
   clearInterval(examTimer);
   examTimer = setInterval(() => {
     if (!exam || exam.done) return clearInterval(examTimer);
@@ -469,8 +476,19 @@ function startExam() {
   renderExam();
 }
 
+/* simulado em andamento vai para o F5: ids das questões, ordem embaralhada, respostas e prazo */
+const saveExam = () => setView({v: 'simulado', endAt: exam.endAt, i: exam.i, ans: exam.ans, qs: exam.qs.map(x => [x.q.id, x.order])});
+function restoreExam(v) {
+  if (!Array.isArray(v.qs) || !v.qs.length || !isFinite(v.endAt)) return false;
+  const qs = v.qs.map(([id, order]) => ({q: ITEMS.find(i => i.id === id), order}));
+  if (qs.some(x => !x.q || x.q.kind !== 'quiz' || !Array.isArray(x.order))) return false;
+  exam = {qs, i: Math.min(Math.max(+v.i || 0, 0), qs.length - 1), ans: v.ans || {}, endAt: v.endAt, done: false};
+  beginExam(); return true;
+}
+
 function renderExam() {
   if (exam.done) return renderExamResult();
+  saveExam();
   const e = exam, q = e.qs[e.i], answered = Object.keys(e.ans).length;
   showPanel(`<header><div><h2>Questão <mark class="mk">${e.i + 1}</mark> de ${e.qs.length}</h2><p class="lede">Simulado · ${e.qs.length} questões · mínimo ${EXAM_PASS}% (referência didática)</p></div><div class="tim" id="tim">--:--</div></header>
     <div class="qnav">${e.qs.map((_, i) => `<button data-i="${i}" class="${e.ans[i] !== undefined ? 'a' : ''} ${i === e.i ? 'c' : ''}">${i + 1}</button>`).join('')}</div>
@@ -479,7 +497,7 @@ function renderExam() {
     <div class="row" style="margin-top:16px;justify-content:space-between">
       <div class="row"><button class="b" id="eprev" ${e.i === 0 ? 'disabled' : ''}>${ic('arrow-left')}Anterior</button><button class="b" id="enext" ${e.i === e.qs.length - 1 ? 'disabled' : ''}>Próxima${ic('arrow-right')}</button></div>
       <div class="row"><span class="hint" id="acount">${answered}/${e.qs.length} respondidas</span><button class="b p" id="efinish">Finalizar simulado</button><button class="b" id="eexit">Sair</button></div></div>`);
-  document.querySelectorAll('input[name=eq]').forEach(r => r.onchange = () => { e.ans[e.i] = +r.value; document.querySelectorAll('.qnav button')[e.i].classList.add('a'); $('acount').textContent = `${Object.keys(e.ans).length}/${e.qs.length} respondidas`; });
+  document.querySelectorAll('input[name=eq]').forEach(r => r.onchange = () => { e.ans[e.i] = +r.value; saveExam(); document.querySelectorAll('.qnav button')[e.i].classList.add('a'); $('acount').textContent = `${Object.keys(e.ans).length}/${e.qs.length} respondidas`; });
   document.querySelectorAll('.qnav button').forEach(b => b.onclick = () => { e.i = +b.dataset.i; renderExam(); });
   $('eprev').onclick = () => { e.i--; renderExam(); };
   $('enext').onclick = () => { e.i++; renderExam(); };
@@ -490,7 +508,7 @@ function renderExam() {
 function finishExam() {
   clearInterval(examTimer);
   if (!exam || exam.done) return;
-  exam.done = true;
+  exam.done = true; setView({v: 'roadmap'});
   const c = exam.qs.filter((x, i) => exam.ans[i] === x.q.answer).length;
   state.exams.unshift({d: new Date().toISOString().slice(0, 10), c, t: exam.qs.length}); state.exams = state.exams.slice(0, 10);
   Store.recordExam(c, exam.qs.length, Math.round((Date.now() - (exam.endAt - EXAM_MIN * 60000)) / 1000));
@@ -675,6 +693,14 @@ function selfTest() {
   $('back').onclick = renderDash;
 }
 
+/* F5: volta à lição, ao simulado (com o prazo original) ou ao roadmap; valor inválido ou antigo cai no roadmap */
+function restoreScreen() {
+  const v = getView();
+  if (v.v === 'aula' && ITEMS.some(i => i.id === v.id)) return go(v.id);
+  if (v.v === 'simulado') { try { if (restoreExam(v)) return; } catch (e) { stopExam(); } }
+  renderDash();
+}
+
 /* ───────── Init ───────── */
 if (typeof initSqlJs === 'undefined') {
   $('load').innerHTML = 'Não foi possível carregar o SQLite (verifique a conexão com a internet) e recarregue a página.';
@@ -716,10 +742,10 @@ if (typeof initSqlJs === 'undefined') {
     $('exportBtn').onclick = () => go(PROJECT.items[PROJECT.items.length - 1].id);
     $('roadmapBtn').onclick = renderDash; $('home').onclick = renderDash;
     $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); if (CLOUD_UID) { /* convidado fora, senão a junção traria tudo de volta */ try { localStorage.removeItem('sqlquest2'); localStorage.removeItem('sqlquest2_drafts'); } catch (e) {} Cloud.reset(CLOUD_UID).then(ok => { if (!ok) toast('Sem conexão: progresso local zerado, a nuvem será apagada ao reconectar.'); }); } } };
-    renderNav(); renderDash();   // tela inicial = roadmap
+    renderNav(); restoreScreen();   // tela inicial: a em que estava antes do F5 (roadmap se não houver)
     syncCloud();
     const goto = new URLSearchParams(location.search).get('go');   // atalho do PWA (?go=exam)
-    if (goto === 'exam') startExam();
+    if (goto === 'exam') { history.replaceState(null, '', location.pathname); if (!exam) startExam(); }   // sem o ?go, o F5 não reinicia o simulado
     $('load').remove();
   }).catch(e => { $('load').innerHTML = 'Falha ao iniciar o SQLite. Verifique a internet e recarregue.<br>' + esc(e); });
 }

@@ -43,7 +43,7 @@ function phaseStats(items) {
 }
 
 function renderDash() {
-  stopExam();
+  stopExam(); setView({v: 'roadmap'});
   const m = dashMetrics();
   const activeIdx = PHASES.findIndex(p => phaseItems(p).some(i => !isDone(i.id)));
   const days = [...Array(14)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - (13 - k)); return {k: localISO(d), d: d.getDate(), n: state.stats.days[localISO(d)] || 0}; });
