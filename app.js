@@ -169,7 +169,7 @@ function renderNav() {
 }
 
 function showLesson() { $('roadmapBtn').classList.remove('on'); $('lessonView').classList.remove('hidden'); $('panelView').classList.add('hidden'); }
-function showPanel(html) { pauseVideo(); document.body.classList.remove('vopen'); $('roadmapBtn').classList.toggle('on', !!(html && html.includes('class="kpis"'))); $('lessonView').classList.add('hidden'); $('panelView').classList.remove('hidden'); if (html !== undefined) $('panelView').innerHTML = html; window.scrollTo(0, 0); }
+function showPanel(html) { pauseVideo(); $('roadmapBtn').classList.toggle('on', !!(html && html.includes('class="kpis"'))); $('lessonView').classList.add('hidden'); $('panelView').classList.remove('hidden'); if (html !== undefined) $('panelView').innerHTML = html; window.scrollTo(0, 0); }
 
 function tableHtml(cols, rows) {
   return `<div class="res"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
@@ -244,14 +244,12 @@ function renderLearn() {
 }
 
 const VMIN_KEY = 'sqlquest-vmin';
-let vmin = (() => { let s = null; try { s = localStorage.getItem(VMIN_KEY); } catch (e) {} return s === null ? matchMedia('(max-width:1699px)').matches : s === '1'; })();  // abaixo de 1700px o player aberto espremeria o editor
+let vmin = (() => { let s = null; try { s = localStorage.getItem(VMIN_KEY); } catch (e) {} return s === null ? matchMedia('(max-width:1699px)').matches : s === '1'; })();  // abaixo de 1700px o player aberto cobriria o editor
 function pauseVideo() { $('vbody').querySelector('video')?.pause(); }
 function setVideoMin(min) {
   vmin = min;
-  const on = !$('vfloat').classList.contains('hidden');
-  if (min) pauseVideo();
+  if (min && !document.pictureInPictureElement) pauseVideo();
   $('vfloat').classList.toggle('min', min);
-  document.body.classList.toggle('vopen', on && !min);
   $('vmin').textContent = min ? 'Expandir' : 'Minimizar';
   $('vmin').setAttribute('aria-expanded', !min);
   if (cm) cm.refresh();
@@ -261,7 +259,7 @@ function renderVideo(v) {
   $('vfloat').classList.toggle('hidden', !v);
   $('vbody').innerHTML = v ? `<video controls playsinline preload="metadata" src="${v[0]}" aria-label="Vídeo: ${esc(v[1])}"></video>` : '';
   $('vtitle').textContent = v ? `Vídeo: ${v[1]}` : '';
-  if (v) $('vbody').firstChild.onerror = () => { $('vfloat').classList.add('hidden'); document.body.classList.remove('vopen'); };
+  if (v) $('vbody').firstChild.onerror = () => { $('vfloat').classList.add('hidden'); };
   setVideoMin(vmin);
 }
 const VW_KEY = 'sqlquest-vw';
@@ -286,6 +284,47 @@ $('vsize').onkeydown = e => {
   if (!d) return;
   e.preventDefault();
   setVideoWidth($('vfloat').offsetWidth + d); saveVideoWidth();
+};
+/* posição do player: distância até a direita/embaixo (o canto do redimensionar continua livre), sempre presa na janela */
+const VPOS_KEY = 'sqlquest-vpos';
+let vpos = null;
+try { const p = JSON.parse(localStorage.getItem(VPOS_KEY)); if (p && isFinite(p.r) && isFinite(p.b)) vpos = p; } catch (e) {}
+function placeVideo() {
+  const f = $('vfloat'), d = document.documentElement;
+  if (!vpos || !f.offsetWidth) return;
+  const fit = (v, max) => Math.max(0, Math.min(v, max)) + 'px';
+  f.style.setProperty('--vr', fit(vpos.r, d.clientWidth - f.offsetWidth));
+  f.style.setProperty('--vb', fit(vpos.b, d.clientHeight - f.offsetHeight));
+}
+function videoPos() {
+  const r = $('vfloat').getBoundingClientRect(), d = document.documentElement;
+  return {r: d.clientWidth - r.right, b: d.clientHeight - r.bottom};
+}
+function moveVideo(r, b) { vpos = {r, b}; placeVideo(); vpos = videoPos(); }
+function saveVideoPos() { try { localStorage.setItem(VPOS_KEY, JSON.stringify(vpos)); } catch (e) {} }
+new ResizeObserver(placeVideo).observe($('vfloat'));  // aparecer, minimizar, expandir, redimensionar
+addEventListener('resize', placeVideo);
+document.querySelector('.vhead').onpointerdown = e => {
+  if (e.button || e.target.closest('button:not(#vmove)')) return;
+  e.preventDefault();
+  const h = e.currentTarget, x = e.clientX, y = e.clientY, p = videoPos();
+  h.setPointerCapture(e.pointerId);
+  let moved = false;
+  h.onpointermove = m => { moved = true; moveVideo(p.r + x - m.clientX, p.b + y - m.clientY); };
+  h.onlostpointercapture = () => { h.onpointermove = h.onlostpointercapture = null; if (moved) saveVideoPos(); };
+};
+$('vmove').onkeydown = e => {
+  const d = {ArrowLeft: [20, 0], ArrowRight: [-20, 0], ArrowUp: [0, 20], ArrowDown: [0, -20]}[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const p = videoPos();
+  moveVideo(p.r + d[0], p.b + d[1]); saveVideoPos();
+};
+$('vpip').classList.toggle('hidden', !document.pictureInPictureEnabled);
+$('vpip').onclick = () => {
+  const v = $('vbody').querySelector('video');
+  if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+  else v?.requestPictureInPicture().catch(() => toast('Não foi possível abrir o Picture-in-Picture. Espere o vídeo carregar e tente de novo.'));
 };
 $('vmin').onclick = () => { setVideoMin(!vmin); try { localStorage.setItem(VMIN_KEY, vmin ? '1' : '0'); } catch (e) {} };
 
