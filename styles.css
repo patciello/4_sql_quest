@@ -55,7 +55,7 @@ aside.collapsed>button.b{width:40px;height:40px;min-height:40px;margin:0;padding
 aside:not(.collapsed) #reset .i{display:none}
 #railPh{display:none}
 aside.collapsed #railPh{display:flex;flex-direction:column;align-items:center;gap:6px}
-@media (min-width:1001px) and (prefers-reduced-motion:no-preference){
+@media (min-width:1001px){
 aside{transition:width .25s cubic-bezier(.23,1,.32,1),padding .25s cubic-bezier(.23,1,.32,1);overflow-x:hidden}
 aside:not(.collapsed)>*{min-width:263px;animation:sbfade .25s ease-out}
 aside.collapsed>*{animation:sbfade .25s ease-out}
@@ -295,6 +295,7 @@ input.f::placeholder{color:var(--muted)}
   *,*::before,*::after{transition-duration:.01ms !important;scroll-behavior:auto !important}
   .msg{animation:fade-in .2s both}
 }
+@media (min-width:1001px){aside{transition-duration:.25s !important}}
 
 /* ───────── telas menores ───────── */
 @media (max-width:1000px){
