@@ -167,6 +167,7 @@ function renderNav() {
     return `<details class="ph" data-t="${p.id}" ${open ? 'open' : ''}><summary><span class="phn">${d === items.length ? ic('check', 13) : p.n}</span><span class="pht">${icoOf(p.icon)}<span class="tx">${esc(p.title)}</span></span><span class="n">${d}/${items.length}</span></summary>
       <div class="bar sm"><i style="width:${Math.round(d / items.length * 100)}%"></i></div>${inner}</details>`;
   }).join('');
+  $('railPh').innerHTML = PHASES.map(p => `<button class="rp ${cur && PHASE_OF[cur.track.id] === p ? 'on' : ''}" data-t="${p.id}" title="Fase ${p.n}: ${esc(p.title)}" aria-label="Fase ${p.n}: ${esc(p.title)}">${p.n}</button>`).join('');
   $('nav').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.id));
   $('nav').querySelectorAll('details').forEach(d => d.ontoggle = e => { if (e.target !== d) return; d.open ? openTracks.add(d.dataset.t) : openTracks.delete(d.dataset.t); });
 }
@@ -741,9 +742,15 @@ if (typeof initSqlJs === 'undefined') {
     $('examBtn').onclick = startExam;
     $('exportBtn').onclick = () => go(PROJECT.items[PROJECT.items.length - 1].id);
     $('roadmapBtn').onclick = renderDash; $('home').onclick = renderDash;
-    const setSidebar = (c, save) => { $('sidebar').classList.toggle('collapsed', c); $('sbToggle').setAttribute('aria-expanded', String(!c)); $('sbToggle').setAttribute('aria-label', c ? 'Expandir barra lateral' : 'Recolher barra lateral'); if (save) try { localStorage.setItem('sqlquest-sidebar', c ? '1' : '0'); } catch (e) {} };
+    const sbMobile = matchMedia('(max-width:1000px)');   // mesmo corte do CSS; no celular a barra não grava o estado
+    const setSidebar = (c, save) => { $('sidebar').classList.toggle('collapsed', c); $('sbToggle').setAttribute('aria-expanded', String(!c)); $('sbToggle').setAttribute('aria-label', c ? 'Expandir barra lateral' : 'Recolher barra lateral'); if (save && !sbMobile.matches) try { localStorage.setItem('sqlquest-sidebar', c ? '1' : '0'); } catch (e) {} };
     $('sbToggle').onclick = e => { e.stopPropagation(); setSidebar(!$('sidebar').classList.contains('collapsed'), true); };   // stopPropagation: o clique não vai ao h1 (roadmap)
-    setSidebar((() => { try { return localStorage.getItem('sqlquest-sidebar') === '1'; } catch (e) { return false; } })(), false);
+    setSidebar(sbMobile.matches || (() => { try { return localStorage.getItem('sqlquest-sidebar') === '1'; } catch (e) { return false; } })(), false);
+    $('sbScrim').onclick = () => setSidebar(true, false);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sbMobile.matches) setSidebar(true, false); });
+    $('sidebar').addEventListener('click', e => { if (sbMobile.matches && e.target.closest('button.nav,#roadmapBtn,#examBtn,#exportBtn,#reset,#home')) setSidebar(true, false); });   // no celular, escolher um item fecha a barra
+    $('railPh').onclick = e => { const b = e.target.closest('button'); if (!b) return; openTracks.add(b.dataset.t); renderNav(); setSidebar(false, true); };
+    $('acct').addEventListener('click', e => { if (e.target.closest('#avBtn') && $('sidebar').classList.contains('collapsed')) setSidebar(false, true); });
     $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); if (CLOUD_UID) { /* convidado fora, senão a junção traria tudo de volta */ try { localStorage.removeItem('sqlquest2'); localStorage.removeItem('sqlquest2_drafts'); } catch (e) {} Cloud.reset(CLOUD_UID).then(ok => { if (!ok) toast('Sem conexão: progresso local zerado, a nuvem será apagada ao reconectar.'); }); } } };
     renderNav(); restoreScreen();   // tela inicial: a em que estava antes do F5 (roadmap se não houver)
     syncCloud();

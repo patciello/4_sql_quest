@@ -29,7 +29,7 @@ function firebaseHint(code) {
 function renderAccount() {
   const u = Auth.current(), guest = Auth.isGuest();
   const initial = (guest ? '?' : (u.name || u.email || '?').charAt(0)).toUpperCase();
-  $('acct').innerHTML = `<div class="av" aria-hidden="true">${esc(initial)}</div>
+  $('acct').innerHTML = `<button class="av" id="avBtn" type="button" title="${guest ? 'Entrar' : 'Conta'}" aria-label="${guest ? 'Entrar' : 'Conta'}">${esc(initial)}</button>
     <div class="who"><b title="${esc(u.name)}">${esc(u.name)}</b><small title="${esc(u.email || '')}">${guest ? 'Progresso só neste navegador' : esc(u.email || 'Conta Google')}</small></div>
     <button class="b sm" id="acctBtn" type="button">${guest ? 'Entrar' : 'Sair'}</button>`;
   $('acctBtn').onclick = guest ? () => renderLogin() : () => Auth.signOut();
