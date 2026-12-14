@@ -55,6 +55,13 @@ aside.collapsed>button.b{width:40px;height:40px;min-height:40px;margin:0;padding
 aside:not(.collapsed) #reset .i{display:none}
 #railPh{display:none}
 aside.collapsed #railPh{display:flex;flex-direction:column;align-items:center;gap:6px}
+@media (min-width:1001px) and (prefers-reduced-motion:no-preference){
+aside{transition:width .25s cubic-bezier(.23,1,.32,1),padding .25s cubic-bezier(.23,1,.32,1);overflow-x:hidden}
+aside:not(.collapsed)>*{min-width:263px;animation:sbfade .25s ease-out}
+aside.collapsed>*{animation:sbfade .25s ease-out}
+@keyframes sbfade{from{opacity:0}}
+}
+@media (min-width:1001px){aside.collapsed{align-items:flex-start;padding-left:12px}}
 .rp{width:40px;height:40px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--text2);font:600 14px/1 var(--sans);cursor:pointer;padding:0}
 .rp.on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
 @media (hover:hover) and (pointer:fine){.rp:hover{background:var(--surface2);color:var(--text)}}
