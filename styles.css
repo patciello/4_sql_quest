@@ -327,14 +327,18 @@ td.lab-hc{box-shadow:inset 0 0 0 1px var(--lime-line);color:var(--lime)}
 .lab-legend{margin:6px 0 16px}
 
 /* ───────── player flutuante ───────── */
-.vfloat{position:fixed;right:16px;bottom:16px;z-index:20;width:320px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:8px}
+.vfloat{position:fixed;right:16px;bottom:16px;z-index:20;width:var(--vw);background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:8px}
 .vfloat.min{width:auto}
 .vfloat.min #vbody,.vfloat.min #vtitle{display:none}
 .vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
-.vhead span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
+.vhead span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
+/* largura: preferência (ou padrão) limitada a 80% da tela; mínimo 280px sem passar da tela */
+body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),min(280px,100vw - 32px))}
+#vsize{flex:none;width:32px;height:32px;padding:0;border:1px solid var(--line2);border-radius:8px;background:none;color:inherit;font-size:16px;cursor:nwse-resize;touch-action:none}
+.vfloat.min #vsize{display:none}
 .vfloat video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;margin-top:8px;background:#000}
 .vfloat.min .vhead::before{content:"Vídeo";padding-left:6px}
-@media (min-width:1001px){body.vopen main{max-width:1808px;padding-right:352px}}
-@media (max-width:1000px){body.vopen main{padding-bottom:260px}}
+@media (min-width:1001px){body.vopen main{max-width:calc(1488px + min(var(--vw),480px));padding-right:calc(min(var(--vw),480px) + 32px)}}
+@media (max-width:1000px){body.vopen main{padding-bottom:calc(var(--vw)*9/16 + 80px)}}
 /* minimizado: folga no fim da página para o botão "Próxima" passar por cima da pílula */
 #lessonView:has(.vfloat.min:not(.hidden)){padding-bottom:40px}

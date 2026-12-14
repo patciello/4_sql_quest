@@ -264,6 +264,29 @@ function renderVideo(v) {
   if (v) $('vbody').firstChild.onerror = () => { $('vfloat').classList.add('hidden'); document.body.classList.remove('vopen'); };
   setVideoMin(vmin);
 }
+const VW_KEY = 'sqlquest-vw';
+function setVideoWidth(w) { document.body.style.setProperty('--vpw', w + 'px'); }
+function saveVideoWidth() {
+  const w = $('vfloat').offsetWidth;  // já com os limites do CSS
+  setVideoWidth(w); try { localStorage.setItem(VW_KEY, w); } catch (e) {}
+  if (cm) cm.refresh();
+}
+try { const w = parseInt(localStorage.getItem(VW_KEY), 10); if (w > 0) setVideoWidth(w); } catch (e) {}
+$('vsize').onpointerdown = e => {
+  if (e.button) return;
+  e.preventDefault();
+  const h = e.currentTarget, x = e.clientX, y = e.clientY, w = $('vfloat').offsetWidth;
+  h.setPointerCapture(e.pointerId);
+  let moved = false;
+  h.onpointermove = m => { moved = true; const dx = x - m.clientX, dy = (y - m.clientY) * 16 / 9; setVideoWidth(w + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); };
+  h.onlostpointercapture = () => { h.onpointermove = h.onlostpointercapture = null; if (moved) saveVideoWidth(); };  // clique sem arrastar não fixa a largura
+};
+$('vsize').onkeydown = e => {
+  const d = {ArrowLeft: 20, ArrowUp: 20, ArrowRight: -20, ArrowDown: -20}[e.key];
+  if (!d) return;
+  e.preventDefault();
+  setVideoWidth($('vfloat').offsetWidth + d); saveVideoWidth();
+};
 $('vmin').onclick = () => { setVideoMin(!vmin); try { localStorage.setItem(VMIN_KEY, vmin ? '1' : '0'); } catch (e) {} };
 
 function setBadge() {
