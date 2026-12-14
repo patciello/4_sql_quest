@@ -41,8 +41,19 @@ const Cloud = (() => {
   const atKey = uid => 'sqlquest_sync_at:' + uid;
   const pendKey = uid => 'sqlquest_reset_pending:' + uid;  // apagar da nuvem falhou: refaz antes da próxima junção
 
+  let notify = () => {};  // recebe {at} (gravou) ou {err} (código do Firebase, ou app/… quando é o app que desiste)
+  /* offline ou bloqueado, o Firestore fica pendente sem erro: avisa depois de 10 s */
+  const watched = async fn => {
+    const t = setTimeout(() => notify({err: 'app/sem-resposta'}), 10000);
+    try { return await fn(); }
+    catch (e) { console.warn('Cloud:', e); notify({err: e.code || e.message || String(e)}); throw e; }
+    finally { clearTimeout(t); }
+  };
+  const isUser = (u, uid) => { if (u && u.uid === uid) return true; notify({err: u ? 'app/conta-diferente' : 'app/sem-usuario'}); return false; };
+
   return {
     enabled: on,
+    onStatus(fn) { notify = fn; },
     /* popup do Firebase; SÍNCRONO (sem await antes) para valer como gesto do usuário e não ser bloqueado.
        Devolve null se o SDK ainda não carregou (é pré-carregado abaixo); aí vale o caminho do GIS. */
     popup() {
@@ -67,7 +78,9 @@ const Cloud = (() => {
     /* lê a nuvem e junta com o local (conta + convidado) dentro de state/drafts; devolve true se algo mudou */
     async pull(uid, state, drafts, guest) {
       if (!on) return false;
-      const u = await user(); if (!u || u.uid !== uid) return false;
+      ready = null;  // ao reler (volta à aba), não grava por cima da nuvem antes de juntar
+      return watched(async () => {
+      const u = await user(); if (!isUser(u, uid)) return false;
       const f = await load();
       if (localStorage.getItem(pendKey(uid))) { await f.fs.deleteDoc(f.fs.doc(f.D, 'users', uid)); localStorage.removeItem(pendKey(uid)); }
       const snap = await f.fs.getDoc(f.fs.doc(f.D, 'users', uid));
@@ -80,6 +93,7 @@ const Cloud = (() => {
       Object.assign(drafts, mergeProgress(mergeProgress(nD || {}, oD || {}), guest.drafts || {}));
       ready = uid;
       return before !== JSON.stringify([state, drafts]);
+      });
     },
 
     /* Reiniciar: apaga users/{uid}; devolve false (e marca pendente) se offline/falhou. Cancela o push agendado. */
@@ -101,13 +115,14 @@ const Cloud = (() => {
       if (!on) return;
       try { localStorage.setItem(atKey(uid), String(Date.now())); } catch (e) {}
       clearTimeout(timer);
-      timer = setTimeout(async () => {
-        try {
-          if (ready !== uid) return;
-          const u = await user(); if (!u || u.uid !== uid) return;
+      timer = setTimeout(() => {
+        if (ready !== uid) return;  // a junção ainda não terminou ou falhou (o pull já avisou)
+        watched(async () => {
+          const u = await user(); if (!isUser(u, uid)) return;
           const f = await load();
           await f.fs.setDoc(f.fs.doc(f.D, 'users', uid), {state, drafts, updatedAt: f.fs.serverTimestamp()});
-        } catch (e) { console.warn('Cloud:', e); }
+          notify({at: Date.now()});
+        }).catch(() => {});
       }, 2000);
     }
   };

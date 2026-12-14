@@ -25,7 +25,7 @@ const drafts = (() => { try { return JSON.parse(localStorage.getItem(DRAFTS_KEY)
 /* conta do Firebase (id 'fb_<uid>'): o progresso também vai para a nuvem (cloud.js) */
 const CLOUD_UID = Auth.current().id.startsWith('fb_') ? Auth.current().id.slice(3) : null;
 const saveDrafts = () => { try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch (e) {} if (CLOUD_UID) Cloud.push(CLOUD_UID, state, drafts); };
-const keepDraft = () => { if (cur && cm && cur.kind !== 'quiz' && cur.kind !== 'export') { drafts[cur.id] = cm.getValue(); saveDrafts(); } };
+const keepDraft = () => { if (cur && cm && cur.kind !== 'quiz' && cur.kind !== 'export') { if (cm.isClean()) return; drafts[cur.id] = cm.getValue(); cm.markClean(); saveDrafts(); } };  // só o que foi editado conta como mais novo
 addEventListener('beforeunload', keepDraft);
 if (!ITEMS.some(i => i.id === state.current)) state.current = ITEMS[0].id;
 const attempt = id => { state.stats.attempts[id] = (state.stats.attempts[id] || 0) + 1; };
@@ -33,15 +33,27 @@ const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)
 /* tela atual para o F5: sessionStorage vale só nesta aba (duas abas não se misturam) */
 const setView = v => { try { sessionStorage.setItem('sqlquest-view', JSON.stringify(v)); } catch (e) {} };
 const getView = () => { try { return JSON.parse(sessionStorage.getItem('sqlquest-view')) || {}; } catch (e) { return {}; } };
-/* junta nuvem + local da conta + local de convidado; offline falha calada e tenta de novo ao voltar a conexão */
+/* progresso que só existe neste navegador: convidado e logins sem nuvem (g_ = Google antes do Firebase; perfis de e-mail podem ser de outra pessoa) */
+const localOnlyKeys = p => [p, ...Object.keys(localStorage).filter(k => k.startsWith(p + ':g_'))];
+/* junta nuvem + local da conta + local sem nuvem; tenta de novo ao voltar a conexão ou a aba */
 const syncCloud = () => {
   if (!CLOUD_UID) return;
   const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
-  Cloud.pull(CLOUD_UID, state, drafts, {state: read('sqlquest2'), drafts: read('sqlquest2_drafts')})
-    .then(changed => { save(); if (changed) { saveDrafts(); renderNav(); if (!cur && !exam) renderDash(); } })
-    .catch(e => console.warn('Cloud:', e));
+  const item = cur, text = cm?.getValue(), draft = item && drafts[item.id];
+  const local = (p, merge) => localOnlyKeys(p).reduce((all, k) => merge(all, read(k)), {});
+  Cloud.pull(CLOUD_UID, state, drafts, {state: local('sqlquest2', mergeState), drafts: local('sqlquest2_drafts', mergeProgress)})
+    .then(changed => {
+      /* editor intocado recebe o rascunho da nuvem; senão o keepDraft gravaria o antigo por cima */
+      if (item && cur === item && cm.getValue() === text && drafts[item.id] !== draft) { cm.setValue(drafts[item.id]); cm.markClean(); }
+      save();
+      if (!changed) return;
+      saveDrafts(); renderNav(); if (cur) setBadge();
+      if (!exam && $('roadmapBtn').classList.contains('on')) renderDash();
+    })
+    .catch(() => {});  // o aviso na tela vem de Cloud.onStatus
 };
 addEventListener('online', syncCloud);
+document.addEventListener('visibilitychange', () => document.hidden ? keepDraft() : syncCloud());  // guarda o digitado ao sair; traz a outra máquina ao voltar
 // Painel flutuante "Amostra" (esquema + dados). Delegação no documento: o botão é estático e o painel sobrevive às trocas de lição.
 const setAmostra = open => {
   const p = document.getElementById('amostraPanel'), b = document.getElementById('amostra');
@@ -205,7 +217,8 @@ function renderSchema(item) {
 function go(id) {
   keepDraft(); stopExam();
   showLesson();
-  state.current = id; save(); setView({v: 'aula', id}); cur = ITEMS.find(i => i.id === id);
+  if (state.current !== id) { state.current = id; save(); }  // reabrir no F5 não marca o local como mais novo que a nuvem
+  setView({v: 'aula', id}); cur = ITEMS.find(i => i.id === id);
   setPassed(false);
   const i = ITEMS.indexOf(cur);
   const ph = PHASE_OF[cur.track.id];
@@ -231,7 +244,7 @@ function go(id) {
   $('lockmsg').classList.toggle('hidden', !lk);
   $('run').disabled = lk;
   if (isCode) {
-    cm.setValue(drafts[id] ?? (state.project[id] && cur.project ? state.project[id] : cur.starter || '')); cm.clearHistory();
+    cm.setValue(drafts[id] ?? (state.project[id] && cur.project ? state.project[id] : cur.starter || '')); cm.clearHistory(); cm.markClean();
     setTimeout(() => cm.refresh(), 0);
   }
   if (cur.kind === 'quiz') renderQuiz();
@@ -340,9 +353,10 @@ function setBadge() {
   $('badge').className = 'badge' + (d ? ' ok' : '');
 }
 
-function toast(msg) {
-  $('toast').innerHTML = ic('check-circle', 18) + ' ' + esc(msg); $('toast').classList.add('show');
-  setTimeout(() => $('toast').classList.remove('show'), 2500);
+let toastTimer;
+function toast(msg, icon = 'check-circle', ms = 2500) {
+  $('toast').innerHTML = ic(icon, 18) + ' ' + esc(msg); $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms);
 }
 function complete(item) {
   if (isDone(item.id)) return false;
@@ -714,6 +728,8 @@ if (typeof initSqlJs === 'undefined') {
     Store.init(SQL, Auth.current());               // histórico em SQL (db/schema.js)
     Auth.onChange(() => location.reload());        // trocou de usuário: recarrega com o progresso dele
     renderAccount(); hydrateIcons(document);
+    Cloud.onStatus(cloudStatus);
+    if (Cloud.enabled && !CLOUD_UID && !Auth.isGuest()) cloudStatus({err: 'app/sem-login-na-nuvem'});
     cm =CodeMirror.fromTextArea($('editor'), {mode: 'text/x-sql', theme: 'material-darker', lineNumbers: true, matchBrackets: true,
       autoCloseBrackets: true, indentWithTabs: false, tabSize: 2, indentUnit: 2, lineWrapping: true,
       extraKeys: {'Ctrl-Enter': execute, 'Cmd-Enter': execute, Tab: c => c.execCommand('insertSoftTab')}});
@@ -751,7 +767,7 @@ if (typeof initSqlJs === 'undefined') {
     $('sidebar').addEventListener('click', e => { if (sbMobile.matches && e.target.closest('button.nav,#roadmapBtn,#examBtn,#exportBtn,#reset,#home')) setSidebar(true, false); });   // no celular, escolher um item fecha a barra
     $('railPh').onclick = e => { const b = e.target.closest('button'); if (!b) return; openTracks.add(b.dataset.t); renderNav(); setSidebar(false, true); };
     $('acct').addEventListener('click', e => { if (e.target.closest('#avBtn') && $('sidebar').classList.contains('collapsed')) setSidebar(false, true); });
-    $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); if (CLOUD_UID) { /* convidado fora, senão a junção traria tudo de volta */ try { localStorage.removeItem('sqlquest2'); localStorage.removeItem('sqlquest2_drafts'); } catch (e) {} Cloud.reset(CLOUD_UID).then(ok => { if (!ok) toast('Sem conexão: progresso local zerado, a nuvem será apagada ao reconectar.'); }); } } };
+    $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); if (CLOUD_UID) { /* convidado fora, senão a junção traria tudo de volta */ try { [...localOnlyKeys('sqlquest2'), ...localOnlyKeys('sqlquest2_drafts')].forEach(k => localStorage.removeItem(k)); } catch (e) {} Cloud.reset(CLOUD_UID).then(ok => { if (!ok) toast('Sem conexão: progresso local zerado, a nuvem será apagada ao reconectar.'); }); } } };
     renderNav(); restoreScreen();   // tela inicial: a em que estava antes do F5 (roadmap se não houver)
     syncCloud();
     const goto = new URLSearchParams(location.search).get('go');   // atalho do PWA (?go=exam)

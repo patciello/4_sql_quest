@@ -26,6 +26,28 @@ function firebaseHint(code) {
   return ` (${code})${fix ? ' ' + fix : ''}`;
 }
 
+/* aviso da nuvem no cartão da conta; códigos app/… são do app, os demais são do Firebase */
+let cloudNote = null;
+const RELOGIN = 'Clique em Sair e entre com Google de novo.';
+const CLOUD_FIX = {
+  'app/sem-login-na-nuvem': RELOGIN, 'app/sem-usuario': RELOGIN, 'app/conta-diferente': RELOGIN,
+  'app/sem-resposta': 'Verifique a internet ou o bloqueador de anúncios.', unavailable: 'Verifique a internet ou o bloqueador de anúncios.',
+  'permission-denied': 'Confira as regras no Console do Firestore.', 'resource-exhausted': 'Cota do Firestore esgotada.'
+};
+function paintCloud() {
+  const el = $('acct').querySelector('small');
+  if (!el || !cloudNote) return;
+  const {err, at} = cloudNote;
+  el.textContent = err ? `Nuvem não salvou (${err}). ${CLOUD_FIX[err] || ''}`.trim() : `Salvo na nuvem às ${new Date(at).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
+  el.title = `${Auth.current().email || ''} · ${el.textContent}`;
+  el.classList.toggle('err', !!err);
+}
+function cloudStatus(note) {
+  const was = cloudNote?.err;
+  cloudNote = note; paintCloud();
+  if (note.err && note.err !== was && !Auth.current().id.startsWith('e_')) toast(`Nuvem não salvou: ${note.err}`, 'alert', 10000);  // o cartão some com a barra recolhida
+}
+
 function renderAccount() {
   const u = Auth.current(), guest = Auth.isGuest();
   const initial = (guest ? '?' : (u.name || u.email || '?').charAt(0)).toUpperCase();
@@ -33,6 +55,7 @@ function renderAccount() {
     <div class="who"><b title="${esc(u.name)}">${esc(u.name)}</b><small title="${esc(u.email || '')}">${guest ? 'Progresso só neste navegador' : esc(u.email || 'Conta Google')}</small></div>
     <button class="b sm" id="acctBtn" type="button">${guest ? 'Entrar' : 'Sair'}</button>`;
   $('acctBtn').onclick = guest ? () => renderLogin() : () => Auth.signOut();
+  paintCloud();
 }
 
 function renderLogin() {
