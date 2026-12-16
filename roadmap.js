@@ -33,7 +33,7 @@ const phaseItems = p => phaseTracks(p).flatMap(t => t.items);
     {id: 'f2', n: 2, icon: '🔗', title: 'Juntar e resumir', goal: 'JOINs, NULLs, expressões, GROUP BY e HAVING.', tracks: [by.intermediario, sbb, by.xb, by.xq]},
     {id: 'f3', n: 3, icon: '✏️', title: 'Alterar dados e estruturas', goal: 'INSERT, UPDATE, DELETE, CREATE, ALTER e DROP.', tracks: [sbc, by.xc]},
     {id: 'f4', n: 4, icon: '🚀', title: 'SQL avançado', goal: 'Window functions, subqueries e operadores de conjunto.', tracks: [by.avancado, sbd, by.xd]},
-    {id: 'f5', n: 5, icon: '🏆', title: 'Preparação para o exame Oracle 1Z0-071', final: true,
+    {id: 'f5', n: 5, icon: '🏆', title: 'Preparação para o exame Oracle 1Z0-071', short: 'Exame Oracle', final: true,
      goal: 'Domínios do exame Oracle SQL (1Z0-071) com simulado, e o projeto BiblioTech — do esquema à entrega de um banco real exportável.',
      lanes: [{id: 'cert', icon: '🎓', title: 'Preparação para o exame Oracle 1Z0-071', tracks: dts}, {id: 'proj', icon: '📚', title: 'Projeto real: BiblioTech', tracks: [by.proj]}]}
   );

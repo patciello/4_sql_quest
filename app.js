@@ -176,7 +176,7 @@ function renderNav() {
     const items = phaseItems(p), d = items.filter(i => isDone(i.id)).length;
     const open = openTracks.has(p.id) || (cur && PHASE_OF[cur.track.id] === p);
     const inner = p.lanes ? p.lanes.map(l => `<div class="lane-t">${l.icon} ${esc(l.title)}</div>` + l.tracks.map(trackHtml).join('')).join('') : p.tracks.map(trackHtml).join('');
-    return `<details class="ph" data-t="${p.id}" ${open ? 'open' : ''}><summary><span class="phn">${d === items.length ? ic('check', 13) : p.n}</span><span class="pht">${icoOf(p.icon)}<span class="tx">${esc(p.title)}</span></span><span class="n">${d}/${items.length}</span></summary>
+    return `<details class="ph" data-t="${p.id}" ${open ? 'open' : ''}><summary><span class="phn">${d === items.length ? ic('check', 13) : p.n}</span><span class="pht">${icoOf(p.icon)}<span class="tx">${esc(p.short || p.title)}</span></span><span class="n">${d}/${items.length}</span></summary>
       <div class="bar sm"><i style="width:${Math.round(d / items.length * 100)}%"></i></div>${inner}</details>`;
   }).join('');
   $('railPh').innerHTML = PHASES.map(p => `<button class="rp ${cur && PHASE_OF[cur.track.id] === p ? 'on' : ''}" data-t="${p.id}" title="Fase ${p.n}: ${esc(p.title)}" aria-label="Fase ${p.n}: ${esc(p.title)}">${p.n}</button>`).join('');
