@@ -70,7 +70,7 @@ function renderDash() {
       <div class="meta">${phaseStats(items)}</div></div>${ring(pc)}</div>${body}</div></section>`;
   }).join('');
 
-  showPanel(`<header><div><h2>Do SELECT à <mark class="mk">certificação</mark></h2><p class="lede">${m.total} itens em ${PHASES.length} fases, ${m.remaining ? '~' + fmtMin(m.remaining) + ' de estudo restantes, ' : ''}cada um com explicação passo a passo e correção automática.</p></div></header>
+  showPanel(`<header><div><h2>Aprenda SQL <mark class="mk">resolvendo problemas</mark></h2><p class="lede">${m.total} itens em ${PHASES.length} fases, ${m.remaining ? '~' + fmtMin(m.remaining) + ' de estudo restantes, ' : ''}cada um com explicação passo a passo e correção automática.</p></div></header>
     <div class="kpis">
       <div class="kpi"><b>${m.done}<span class="of"> / ${m.total}</span></b><small>itens concluídos</small><div class="bar sm"><i style="width:${m.pct}%"></i></div></div>
       <div class="kpi"><b>${m.streak} dia${m.streak === 1 ? '' : 's'}</b><small>sequência de estudo</small></div>
