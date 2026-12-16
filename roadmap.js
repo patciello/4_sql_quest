@@ -35,7 +35,7 @@ const phaseItems = p => phaseTracks(p).flatMap(t => t.items);
     {id: 'f4', n: 4, icon: '🚀', title: 'SQL avançado', goal: 'Window functions, subqueries e operadores de conjunto.', tracks: [by.avancado, sbd, by.xd]},
     {id: 'f5', n: 5, icon: '🏆', title: 'Certificação Oracle + Projeto real', final: true,
      goal: 'Domínios do exame Oracle SQL (1Z0-071) com simulado, e o projeto BiblioTech — do esquema à entrega de um banco real exportável.',
-     lanes: [{id: 'cert', icon: '🎓', title: 'Certificação Oracle SQL (1Z0-071)', tracks: dts}, {id: 'proj', icon: '📚', title: 'Projeto real: BiblioTech', tracks: [by.proj]}]}
+     lanes: [{id: 'cert', icon: '🎓', title: 'Preparação para o exame Oracle 1Z0-071', tracks: dts}, {id: 'proj', icon: '📚', title: 'Projeto real: BiblioTech', tracks: [by.proj]}]}
   );
   PHASES.forEach(p => phaseTracks(p).forEach(t => { PHASE_OF[t.id] = p; }));
 

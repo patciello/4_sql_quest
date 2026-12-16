@@ -60,7 +60,7 @@ function renderDash() {
           <div class="gauge"><div><b>${m.readiness}%</b><small>prontidão</small></div><div class="hint">${m.best === null ? 'Faça um simulado para completar o indicador.' : `Melhor simulado: <b>${m.best}%</b> · conteúdo: ${m.certPct}%`}</div></div>
           <div class="doms">${certTracks.map(t => { const dd = t.items.filter(i => isDone(i.id)).length; return `<div class="dom-row"><span>${icoOf(t.icon)}<span class="tx">${esc(t.title)}</span></span><div class="bar sm"><i style="width:${pctOf(dd, t.items.length)}%"></i></div><span class="n">${dd}/${t.items.length}</span></div>`; }).join('')}</div>
           <div class="row" style="margin-top:10px"><button class="b p sm" id="simBtn2">${ic('file', 16)} Fazer simulado</button></div>
-          <details class="s"><summary>Todos os exercícios da certificação</summary>${certTracks.map(trackRow).join('')}</details></div>
+          <details class="s"><summary>Todos os exercícios de preparação para a certificação</summary>${certTracks.map(trackRow).join('')}</details></div>
         <div class="lane proj"><h4>${icoOf(p.lanes[1].icon)} ${esc(p.lanes[1].title)}</h4>
           ${projTracks.map(trackRow).join('')}
           <div class="row" style="margin-top:10px"><button class="b sm" id="expBtn2">${ic('package', 16)} Exportar projeto</button></div></div></div>`;
@@ -74,7 +74,7 @@ function renderDash() {
     <div class="kpis">
       <div class="kpi"><b>${m.done}<span class="of"> / ${m.total}</span></b><small>itens concluídos</small><div class="bar sm"><i style="width:${m.pct}%"></i></div></div>
       <div class="kpi"><b>${m.streak} dia${m.streak === 1 ? '' : 's'}</b><small>sequência de estudo</small></div>
-      <div class="kpi"><b>${m.readiness}%</b><small>prontidão p/ certificação</small></div>
+      <div class="kpi"><b>${m.readiness}%</b><small>preparo para o exame</small></div>
     </div>
     <div class="dashrow">
       <div class="card next">${m.next ? `<h3>${esc(m.next.title)}</h3><div class="hint">${icoOf(m.next.track.icon)} ${esc(m.next.track.title)} · Fase ${PHASE_OF[m.next.track.id].n}</div><div class="row" style="margin-top:10px"><button class="b p" id="goNext2">${ic('play', 14)} ${m.done ? 'Continuar' : 'Começar'}</button></div>` : '<h3>Tudo concluído</h3>'}</div>

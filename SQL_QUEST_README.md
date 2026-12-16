@@ -2,7 +2,7 @@
 
 > **Status: em desenvolvimento progressivo.** O projeto cresce por etapas: novas lições, fases e recursos entram aos poucos, e partes ainda são protótipo. Veja a seção [Limitações atuais](#limitações-atuais) antes de confiar em algum recurso.
 
-Plataforma gratuita para aprender SQL do zero, com teoria, esquema visual, editor com validação automática, simulado de certificação Oracle e um projeto prático (BiblioTech).
+Plataforma gratuita para aprender SQL do zero, com teoria, esquema visual, editor com validação automática, simulado preparatório para o exame Oracle e um projeto prático (BiblioTech).
 
 ## Como usar
 
