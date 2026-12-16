@@ -23,7 +23,7 @@ Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um se
   2. **Juntar e resumir**: JOINs, NULLs, GROUP BY e HAVING.
   3. **Alterar dados e estruturas**: INSERT, UPDATE, DELETE, CREATE, ALTER e DROP.
   4. **SQL avançado**: window functions, subqueries e operadores de conjunto.
-  5. **Certificação Oracle + Projeto real**: domínios do exame Oracle SQL (1Z0-071) e o projeto BiblioTech.
+  5. **Preparação para o exame Oracle + Projeto real**: domínios do exame Oracle SQL (1Z0-071) e o projeto BiblioTech.
 - **Lab visual**: recolhido dentro de cada exercício das fases 2 a 4 (tabelas calculadas no mesmo banco do exercício) e das lições da fase 1; mostra a consulta rodando etapa por etapa.
 - **Treino extra (68 itens)**: 16 exercícios de consultas básicas, 17 de JOIN/NULL/agregações, 9 de INSERT/UPDATE/DELETE/DDL, 16 de subqueries/CASE/conjuntos/janelas e um quiz de 10 pegadinhas de lógica SQL, distribuídos nas fases 1 a 4.
 - **Lições com conceito, esquema visual e amostra dos dados**, seguidas de um desafio no editor SQL.
