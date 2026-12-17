@@ -260,4 +260,176 @@ const XQ = {id: 'xq', group: 'Treino extra', icon: '🧠', title: 'Quiz: lógica
    'Com um NULL na lista, <code>x NOT IN (...)</code> nunca é verdadeiro (vira "desconhecido"). Prefira <code>NOT EXISTS</code> ou filtre <code>WHERE y IS NOT NULL</code> na subquery.')
 ]};
 
-TRACKS.push(XA, XB, XC, XD, XQ);
+/* ───────── Fase 4 · reforço: Window Functions (wf01–wf11, junto de 'window-rank') e CTEs (cte01–cte08) ─────────
+   XW = exercício de consulta com teoria própria; o título diz o que o exercício ensina.
+   Cada teoria termina com uma linha "Oracle / Postgres" quando o dialeto muda algo. */
+const XW = (id, title, dataset, tables, theory, challenge, solution, hints, o = {}) => ({...X(id, title, dataset, tables, '', challenge, solution, hints, o), theory});
+const DIF = t => `<p class="dif"><b>Oracle × Postgres:</b> ${t}</p>`;
+
+T_AVANC.items.unshift(
+ XW('wf01', 'OVER () vazio: o total em cada linha', 'loja', ['produtos'],
+  `<p>Uma <strong>window function</strong> calcula sobre um conjunto de linhas (a <em>janela</em>) sem juntá-las. Com <code>OVER ()</code> vazio, a janela é a tabela inteira: o mesmo número aparece em todas as linhas.</p>
+<pre>SELECT nome, preco, COUNT(*) OVER () AS linhas
+FROM produtos;</pre><p>Compare com <code>GROUP BY</code>, que devolveria uma linha só.</p>` + DIF('o <code>OVER ()</code> funciona igual nos dois (e no SQLite).'),
+  'Mostre <code>nome</code>, <code>preco</code> e <code>total_geral</code>: a soma dos preços de <b>todos</b> os produtos, repetida em cada linha.',
+  'SELECT nome, preco, SUM(preco) OVER () AS total_geral FROM produtos',
+  ['SUM(preco) OVER () não precisa de GROUP BY.', 'Cada linha continua aparecendo: são 7 produtos, 7 linhas.']),
+ XW('wf02', 'PARTITION BY: um grupo, sem colapsar', 'rh', ['funcionarios'],
+  `<p><code>PARTITION BY</code> divide a janela em grupos. A função roda dentro de cada grupo e todas as linhas continuam na resposta.</p>
+<pre>SELECT nome, departamento_id,
+  AVG(salario) OVER (PARTITION BY departamento_id) AS media_dep
+FROM funcionarios;</pre><p>O <code>WHERE</code> roda <em>antes</em> da janela: as linhas filtradas nem entram no cálculo.</p>` + DIF('igual nos dois. No Oracle, <code>NULL</code> forma o seu próprio grupo na partição, como no Postgres.'),
+  'Dos funcionários dos departamentos <b>10 e 30</b>, mostre <code>nome</code>, <code>salario</code> e <code>diferenca</code>: quanto falta para o <b>maior salário do próprio departamento</b>.',
+  'SELECT nome, salario, MAX(salario) OVER (PARTITION BY departamento_id) - salario AS diferenca FROM funcionarios WHERE departamento_id IN (10, 30)',
+  ['MAX(salario) OVER (PARTITION BY departamento_id) é o maior do grupo.', 'Subtraia o salário da própria linha.']),
+ XW('wf03', 'ROW_NUMBER: numerar dentro do grupo', 'loja', ['pedidos'],
+  `<p><code>ROW_NUMBER()</code> numera as linhas 1, 2, 3... segundo o <code>ORDER BY</code> dentro do <code>OVER</code>. Nunca repete número; com <code>PARTITION BY</code> a contagem recomeça em cada grupo.</p>
+<pre>ROW_NUMBER() OVER (PARTITION BY grupo ORDER BY data)</pre>` + DIF('igual nos dois. O <code>ORDER BY</code> dentro do <code>OVER</code> não ordena a resposta final: para isso, use um <code>ORDER BY</code> no fim.'),
+  'Numere os pedidos de cada cliente do mais antigo para o mais novo. Colunas: <code>cliente_id</code>, <code>pedido_id</code>, <code>data</code>, <code>n</code>.',
+  'SELECT cliente_id, id AS pedido_id, data, ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY data) AS n FROM pedidos',
+  ['PARTITION BY cliente_id para recomeçar a cada cliente.', 'ORDER BY data dentro do OVER.']),
+ XW('wf04', 'RANK e DENSE_RANK: o que muda no empate', 'rh', ['funcionarios'],
+  `<p>Os dois dão a mesma posição a empatados. A diferença está no número seguinte: <code>RANK</code> <b>pula</b> (1, 1, 3) e <code>DENSE_RANK</code> <b>não pula</b> (1, 1, 2).</p>
+<pre>RANK()       OVER (ORDER BY salario)
+DENSE_RANK() OVER (ORDER BY salario)</pre>` + DIF('o Oracle também tem <code>RANK</code> e <code>DENSE_RANK</code> com a mesma regra; no Oracle, <code>NULL</code> fica por último em ordem crescente (<code>NULLS LAST</code> é o padrão), e no Postgres também.'),
+  'No departamento <b>20</b>, ordene pelo <b>menor salário</b> e mostre <code>nome</code>, <code>salario</code>, <code>pos_rank</code> (RANK) e <code>pos_denso</code> (DENSE_RANK).',
+  'SELECT nome, salario, RANK() OVER (ORDER BY salario) AS pos_rank, DENSE_RANK() OVER (ORDER BY salario) AS pos_denso FROM funcionarios WHERE departamento_id = 20',
+  ['Dois funcionários ganham 6000: eles empatam.', 'Duas colunas calculadas, uma com cada função.']),
+ XW('wf05', 'Soma acumulada com ORDER BY no OVER', 'rh', ['funcionarios'],
+  `<p>Com <code>ORDER BY</code> dentro do <code>OVER</code>, funções como <code>SUM</code> viram <b>acumuladas</b>: cada linha soma ela e todas as anteriores.</p>
+<pre>SUM(valor) OVER (ORDER BY data)</pre><p>Atenção: o padrão é <code>RANGE</code>, então linhas <em>empatadas</em> no <code>ORDER BY</code> entram juntas na mesma soma.</p>` + DIF('igual nos dois (o quadro padrão é <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>).'),
+  'No departamento <b>20</b>, em ordem de admissão, mostre <code>nome</code>, <code>admissao</code>, <code>salario</code> e <code>folha_acumulada</code> (soma corrida dos salários). Ordene por admissão.',
+  'SELECT nome, admissao, salario, SUM(salario) OVER (ORDER BY admissao) AS folha_acumulada FROM funcionarios WHERE departamento_id = 20 ORDER BY admissao',
+  ['SUM(salario) OVER (ORDER BY admissao).', 'Termine com ORDER BY admissao para a resposta sair na ordem.'], {ordered: true}),
+ XW('wf06', 'Média móvel com ROWS BETWEEN', 'rh', ['funcionarios'],
+  `<p>O <strong>quadro</strong> (<em>frame</em>) escolhe quais linhas da janela entram na conta. <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> pega a linha atual e as 2 anteriores: uma <b>média móvel</b> de 3.</p>
+<pre>AVG(x) OVER (ORDER BY data
+  ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</pre><p>No começo sobram menos de 3 linhas, e a média usa só as que existem.</p>` + DIF('igual nos dois. No Oracle e no Postgres, <code>RANGE</code> também aceita intervalo de datas (Oracle: <code>INTERVAL \'7\' DAY</code>; Postgres: <code>INTERVAL \'7 days\'</code>).'),
+  'Em ordem de admissão (todos os funcionários), mostre <code>nome</code>, <code>admissao</code>, <code>salario</code> e <code>media_3</code>: média do salário da linha e das <b>2 anteriores</b>. Ordene por admissão.',
+  'SELECT nome, admissao, salario, AVG(salario) OVER (ORDER BY admissao ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS media_3 FROM funcionarios ORDER BY admissao',
+  ['O quadro é ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.', 'O ORDER BY de dentro do OVER define quem é "anterior".'], {ordered: true}),
+ XW('wf07', 'LAG e LEAD: olhar a linha vizinha', 'loja', ['pedidos'],
+  `<p><code>LAG(col)</code> traz o valor da linha <b>anterior</b> na ordem da janela; <code>LEAD(col)</code>, o da <b>próxima</b>. Sem vizinha, o resultado é <code>NULL</code> (ou o 3º argumento: <code>LAG(col, 1, 0)</code>).</p>
+<pre>LAG(data)  OVER (PARTITION BY cliente_id ORDER BY data)
+LEAD(data) OVER (PARTITION BY cliente_id ORDER BY data)</pre>` + DIF('igual nos dois, inclusive o deslocamento e o valor padrão.'),
+  'Para cada pedido, mostre <code>cliente_id</code>, <code>pedido_id</code>, <code>data</code>, <code>anterior</code> (data do pedido anterior <b>do mesmo cliente</b>) e <code>proximo</code> (data do próximo).',
+  'SELECT cliente_id, id AS pedido_id, data, LAG(data) OVER (PARTITION BY cliente_id ORDER BY data) AS anterior, LEAD(data) OVER (PARTITION BY cliente_id ORDER BY data) AS proximo FROM pedidos',
+  ['Repita PARTITION BY cliente_id ORDER BY data nas duas funções.', 'O primeiro pedido do cliente não tem anterior: NULL.']),
+ XW('wf08', 'Percentual do total e do grupo', 'loja', ['produtos'],
+  `<p>Misturar o valor da linha com um total da janela dá <b>participação</b>: <code>valor * 100.0 / SUM(valor) OVER ()</code>. Com <code>PARTITION BY</code> o total passa a ser o do grupo.</p>
+<pre>preco * 100.0 / SUM(preco) OVER (PARTITION BY categoria)</pre><p>O <code>100.0</code> evita divisão inteira (<code>1/2</code> daria 0).</p>` + DIF('no Oracle e no Postgres, <code>ROUND(x, 1)</code> funciona igual; no Postgres, <code>ROUND(x, n)</code> exige <code>numeric</code> (se a coluna for <code>double precision</code>, use <code>::numeric</code>). Inteiro ÷ inteiro dá decimal no Oracle, mas trunca no Postgres e no SQLite: o <code>100.0</code> resolve.'),
+  'Mostre <code>nome</code>, <code>categoria</code>, <code>preco</code> e <code>pct_categoria</code>: o percentual do preço dentro da <b>soma da sua categoria</b>, com 1 casa decimal.',
+  'SELECT nome, categoria, preco, ROUND(preco * 100.0 / SUM(preco) OVER (PARTITION BY categoria), 1) AS pct_categoria FROM produtos',
+  ['SUM(preco) OVER (PARTITION BY categoria) é o total da categoria.', 'Multiplique por 100.0 e use ROUND(..., 1).']),
+ XW('wf09', 'NTILE: dividir em faixas iguais', 'rh', ['funcionarios'],
+  `<p><code>NTILE(n)</code> reparte as linhas, na ordem da janela, em <code>n</code> faixas do mesmo tamanho (a primeira recebe o resto). Serve para quartis, decis, "top 25%".</p>
+<pre>NTILE(4) OVER (ORDER BY salario DESC)</pre><p>Com empate no valor, desempate pelo <code>id</code> para a divisão ser sempre a mesma.</p>` + DIF('igual nos dois. Se as linhas não dividem por igual, as primeiras faixas ganham uma linha a mais em ambos.'),
+  'Divida os 14 funcionários em <b>4 faixas</b> por salário, do maior para o menor (desempate por <code>id</code>). Colunas: <code>nome</code>, <code>salario</code>, <code>quartil</code> (1 = maiores salários).',
+  'SELECT nome, salario, NTILE(4) OVER (ORDER BY salario DESC, id) AS quartil FROM funcionarios',
+  ['NTILE(4) OVER (ORDER BY salario DESC, id).', '14 linhas em 4 faixas: duas faixas de 4 e duas de 3.']),
+ XW('wf10', 'FIRST_VALUE e LAST_VALUE por grupo', 'rh', ['funcionarios'],
+  `<p><code>FIRST_VALUE</code> e <code>LAST_VALUE</code> devolvem o valor da primeira e da última linha do quadro. Cuidado: o quadro padrão termina na <em>linha atual</em>, então <code>LAST_VALUE</code> sem ajuste devolve a própria linha. Para pegar a última do grupo, amplie o quadro:</p>
+<pre>LAST_VALUE(nome) OVER (PARTITION BY dep ORDER BY admissao
+  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)</pre>` + DIF('o Oracle aceita <code>IGNORE NULLS</code> em <code>FIRST_VALUE</code>/<code>LAST_VALUE</code>; o Postgres não. A cláusula <code>WINDOW w AS (...)</code> para nomear a janela existe no Postgres e no SQLite, mas não no Oracle.'),
+  'Para os departamentos <b>10 e 30</b>, mostre <code>nome</code>, <code>departamento_id</code>, <code>mais_antigo</code> (nome de quem foi admitido primeiro no departamento) e <code>mais_recente</code> (o último admitido).',
+  'SELECT nome, departamento_id, FIRST_VALUE(nome) OVER (PARTITION BY departamento_id ORDER BY admissao ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS mais_antigo, LAST_VALUE(nome) OVER (PARTITION BY departamento_id ORDER BY admissao ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS mais_recente FROM funcionarios WHERE departamento_id IN (10, 30)',
+  ['As duas funções usam PARTITION BY departamento_id ORDER BY admissao.', 'Para LAST_VALUE funcionar, use ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING.'],
+  {starter: 'SELECT nome, departamento_id,\n  FIRST_VALUE(nome) OVER (...) AS mais_antigo,\n  LAST_VALUE(nome) OVER (...) AS mais_recente\nFROM funcionarios\nWHERE '})
+);
+T_AVANC.items.push(
+ XW('wf11', 'Top N por grupo com ROW_NUMBER', 'rh', ['funcionarios'],
+  `<p>O <code>WHERE</code> não enxerga o resultado de uma window function na mesma consulta. Para "os N primeiros de cada grupo": numere com <code>ROW_NUMBER</code> numa subconsulta (ou CTE) e filtre por fora.</p>
+<pre>SELECT * FROM (
+  SELECT ..., ROW_NUMBER() OVER (PARTITION BY g ORDER BY x DESC) AS n
+  FROM t) AS q
+WHERE n &lt;= 2;</pre><p>Com <code>ROW_NUMBER</code> o corte é exato; com <code>RANK</code> empatados podem passar de N.</p>` + DIF('o Postgres exige um <b>alias</b> na subconsulta do <code>FROM</code> (<code>AS q</code>); o SQLite e o Oracle aceitam sem. O Oracle também tem <code>FETCH FIRST n ROWS ONLY</code> para o top N geral, mas não por grupo.'),
+  'Mostre os <b>2 maiores salários de cada departamento</b> (ignore quem não tem departamento). Colunas: <code>departamento_id</code>, <code>nome</code>, <code>salario</code>.',
+  'SELECT departamento_id, nome, salario FROM (SELECT departamento_id, nome, salario, ROW_NUMBER() OVER (PARTITION BY departamento_id ORDER BY salario DESC, id) AS n FROM funcionarios WHERE departamento_id IS NOT NULL) AS q WHERE n <= 2',
+  ['Numere com ROW_NUMBER() OVER (PARTITION BY departamento_id ORDER BY salario DESC).', 'Coloque numa subconsulta e filtre WHERE n <= 2 por fora.'],
+  {starter: 'SELECT departamento_id, nome, salario\nFROM (\n  SELECT departamento_id, nome, salario,\n         ROW_NUMBER() OVER (...) AS n\n  FROM funcionarios\n  WHERE departamento_id IS NOT NULL\n) AS q\nWHERE '})
+);
+
+const CTE = {id: 'cte', group: 'Fundamentos', icon: '🧩', title: 'CTEs', tables: XT_LOJA, items: [
+ XW('cte01', 'WITH: dar nome a uma consulta', 'loja', ['produtos'],
+  `<p>Uma <strong>CTE</strong> (<em>Common Table Expression</em>) é uma consulta com nome, escrita antes da consulta principal e usada como se fosse uma tabela.</p>
+<pre>WITH caros AS (
+  SELECT * FROM produtos WHERE preco &gt;= 700
+)
+SELECT categoria, COUNT(*) FROM caros GROUP BY categoria;</pre><p>Ela só existe durante aquele comando.</p>` + DIF('o Oracle (desde a 9i) chama de <i>subquery factoring</i>; a sintaxe é a mesma. O Postgres aceita <code>WITH</code> também antes de <code>INSERT</code>, <code>UPDATE</code> e <code>DELETE</code>; no Oracle a CTE fica dentro de um <code>SELECT</code> (ex.: <code>INSERT INTO t WITH ... SELECT ...</code>).'),
+  'Crie uma CTE <code>caros</code> com os produtos de <b>preço a partir de 700</b> e, por fora, conte quantos há em cada <code>categoria</code>: colunas <code>categoria</code> e <code>qtd</code>.',
+  'WITH caros AS (SELECT nome, categoria, preco FROM produtos WHERE preco >= 700) SELECT categoria, COUNT(*) AS qtd FROM caros GROUP BY categoria',
+  ['WITH caros AS ( SELECT ... WHERE preco >= 700 ).', 'A consulta de fora lê FROM caros e agrupa por categoria.'],
+  {starter: 'WITH caros AS (\n  SELECT \n)\nSELECT categoria, COUNT(*) AS qtd\nFROM caros\nGROUP BY '}),
+ XW('cte02', 'Várias CTEs encadeadas', 'loja', XT_LOJA,
+  `<p>Separe por vírgula várias CTEs: cada uma pode usar as que vieram antes. O problema vira uma sequência de passos pequenos, lidos de cima para baixo.</p>
+<pre>WITH passo1 AS (...),
+     passo2 AS (SELECT ... FROM passo1 ...)
+SELECT ... FROM passo2;</pre><p>Só um <code>WITH</code> no começo; as demais CTEs entram depois de vírgula.</p>` + DIF('igual nos dois. No Oracle, uma CTE só enxerga as anteriores (e a si mesma, se recursiva).'),
+  'Ignore pedidos <b>cancelados</b>. Passo 1: total de cada pedido. Passo 2: por cliente, nº de pedidos e total gasto. Mostre só clientes com <b>2 ou mais</b> pedidos: <code>nome</code>, <code>pedidos</code>, <code>total_gasto</code> e <code>ticket_medio</code> (total ÷ pedidos, 2 casas).',
+  "WITH total_pedido AS (SELECT pe.id AS pedido_id, pe.cliente_id, SUM(pr.preco * i.quantidade) AS total FROM pedidos pe JOIN itens_pedido i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status <> 'cancelado' GROUP BY pe.id, pe.cliente_id), por_cliente AS (SELECT cliente_id, COUNT(*) AS pedidos, SUM(total) AS total_gasto FROM total_pedido GROUP BY cliente_id) SELECT c.nome, pc.pedidos, pc.total_gasto, ROUND(pc.total_gasto * 1.0 / pc.pedidos, 2) AS ticket_medio FROM por_cliente pc JOIN clientes c ON c.id = pc.cliente_id WHERE pc.pedidos >= 2",
+  ['Primeira CTE: total por pedido (preco × quantidade), sem os cancelados.', 'Segunda CTE: agrupe a primeira por cliente_id. Por fim, junte com clientes.'],
+  {starter: 'WITH total_pedido AS (\n  SELECT \n),\npor_cliente AS (\n  SELECT \n)\nSELECT c.nome, \nFROM por_cliente pc\nJOIN clientes c ON \nWHERE '}),
+ XW('cte03', 'CTE no lugar da subconsulta repetida', 'rh', ['funcionarios'],
+  `<p>Quando a mesma subconsulta aparece duas vezes (por exemplo, a média no <code>SELECT</code> e no <code>WHERE</code>), calcule uma vez numa CTE e junte com <code>CROSS JOIN</code>. O texto fica mais curto e há um só lugar para corrigir.</p>
+<pre>WITH media AS (SELECT AVG(salario) AS m FROM funcionarios)
+SELECT f.nome, f.salario - media.m
+FROM funcionarios f CROSS JOIN media
+WHERE f.salario &gt; media.m;</pre>` + DIF('o Oracle também aceita <code>CROSS JOIN</code>; no Postgres 12 em diante a CTE simples é "expandida" como subconsulta, então não custa mais caro.'),
+  'Calcule a <b>média geral de salário</b> numa CTE. Liste quem ganha <b>acima dela</b>: <code>nome</code>, <code>salario</code> e <code>acima_da_media</code> (diferença, 2 casas).',
+  'WITH media AS (SELECT AVG(salario) AS m FROM funcionarios) SELECT f.nome, f.salario, ROUND(f.salario - media.m, 2) AS acima_da_media FROM funcionarios f CROSS JOIN media WHERE f.salario > media.m',
+  ['A CTE devolve uma linha só, com a média.', 'Junte com CROSS JOIN media e use media.m no SELECT e no WHERE.']),
+ XW('cte04', 'CTE + window function: filtrar o ranking', 'rh', ['funcionarios'],
+  `<p>CTE e window function se completam: a CTE calcula a posição e a consulta de fora filtra por ela, sem subconsulta aninhada.</p>
+<pre>WITH r AS (
+  SELECT ..., DENSE_RANK() OVER (PARTITION BY g ORDER BY x DESC) AS pos
+  FROM t)
+SELECT ... FROM r WHERE pos = 2;</pre><p><code>DENSE_RANK</code> garante que o 2º lugar existe mesmo com empate no 1º.</p>` + DIF('igual nos dois: o filtro por janela só pode ficar fora da consulta que a calcula, em ambos.'),
+  'Mostre o <b>segundo maior salário</b> de cada departamento (ignore quem não tem departamento): <code>departamento_id</code>, <code>nome</code>, <code>salario</code>.',
+  'WITH r AS (SELECT departamento_id, nome, salario, DENSE_RANK() OVER (PARTITION BY departamento_id ORDER BY salario DESC) AS pos FROM funcionarios WHERE departamento_id IS NOT NULL) SELECT departamento_id, nome, salario FROM r WHERE pos = 2',
+  ['DENSE_RANK() OVER (PARTITION BY departamento_id ORDER BY salario DESC) dentro da CTE.', 'Fora da CTE, filtre WHERE pos = 2.']),
+ XW('cte05', 'CTE recursiva: gerar uma sequência', 'vazio', [],
+  `<p>Uma CTE <strong>recursiva</strong> chama a si mesma: uma parte <em>âncora</em> (ponto de partida), <code>UNION ALL</code> e uma parte <em>recursiva</em> que lê a própria CTE. Ela termina quando a parte recursiva não devolve mais linhas, por isso precisa de uma condição de parada.</p>
+<pre>WITH RECURSIVE n(i) AS (
+  SELECT 1
+  UNION ALL
+  SELECT i + 1 FROM n WHERE i &lt; 5
+)
+SELECT i FROM n;</pre>` + DIF('o <b>Postgres</b> exige a palavra <code>RECURSIVE</code>; o <b>Oracle</b> (11gR2+) <b>não</b> aceita <code>RECURSIVE</code>: escreve <code>WITH n(i) AS (...)</code>, com a lista de colunas obrigatória.'),
+  'Gere os números de <b>1 a 10</b> e o quadrado de cada um. Colunas: <code>i</code> e <code>quadrado</code>.',
+  'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 10) SELECT i, i * i AS quadrado FROM n',
+  ['Âncora: SELECT 1. Parte recursiva: SELECT i + 1 FROM n WHERE i < 10.', 'Na consulta final, calcule i * i AS quadrado.'],
+  {starter: 'WITH RECURSIVE n(i) AS (\n  SELECT 1\n  UNION ALL\n  SELECT \n)\nSELECT i, '}),
+ XW('cte06', 'CTE recursiva: percorrer uma hierarquia', 'rh', ['funcionarios'],
+  `<p>A recursão brilha em árvores: cada funcionário aponta para o gerente (<code>gerente_id</code>). A âncora pega o topo (sem gerente) e a parte recursiva desce um nível por vez, juntando a CTE com a tabela.</p>
+<pre>WITH RECURSIVE org(id, nome, nivel) AS (
+  SELECT id, nome, 1 FROM funcionarios WHERE gerente_id IS NULL
+  UNION ALL
+  SELECT f.id, f.nome, o.nivel + 1
+  FROM funcionarios f JOIN org o ON f.gerente_id = o.id
+)
+SELECT nome, nivel FROM org;</pre>` + DIF('o Oracle tem também <code>CONNECT BY PRIOR</code> com <code>LEVEL</code> (só dele); a CTE recursiva do Postgres e do SQLite funciona no Oracle sem a palavra <code>RECURSIVE</code>.'),
+  'Mostre a hierarquia: <code>nome</code> e <code>nivel</code> de cada funcionário (a diretora é o nível <b>1</b>; quem responde a ela, 2; e assim por diante). Ordene por <code>nivel</code> e <code>nome</code>.',
+  'WITH RECURSIVE org(id, nome, nivel) AS (SELECT id, nome, 1 FROM funcionarios WHERE gerente_id IS NULL UNION ALL SELECT f.id, f.nome, o.nivel + 1 FROM funcionarios f JOIN org o ON f.gerente_id = o.id) SELECT nome, nivel FROM org ORDER BY nivel, nome',
+  ['Âncora: quem tem gerente_id IS NULL, com nivel 1.', 'Parte recursiva: junte funcionarios com org por f.gerente_id = o.id e some 1 ao nivel.'],
+  {ordered: true, starter: 'WITH RECURSIVE org(id, nome, nivel) AS (\n  SELECT \n  UNION ALL\n  SELECT \n)\nSELECT nome, nivel FROM org\nORDER BY '}),
+ XW('cte07', 'CTE com LEFT JOIN: manter quem tem zero', 'loja', ['clientes', 'pedidos'],
+  `<p>Uma CTE agregada pode ser tratada como tabela em qualquer <code>JOIN</code>. Com <code>LEFT JOIN</code>, quem não aparece na CTE fica com <code>NULL</code>, que <code>COALESCE</code> troca por 0.</p>
+<pre>WITH qtd AS (SELECT cliente_id, COUNT(*) AS n FROM pedidos GROUP BY cliente_id)
+SELECT c.nome, COALESCE(q.n, 0)
+FROM clientes c LEFT JOIN qtd q ON q.cliente_id = c.id;</pre>` + DIF('no Oracle, use <code>NVL(q.n, 0)</code> ou <code>COALESCE</code> (as duas funcionam).'),
+  'Mostre todos os clientes com a quantidade de pedidos, <b>incluindo quem não fez nenhum</b> (0): <code>nome</code> e <code>pedidos</code>.',
+  'WITH qtd AS (SELECT cliente_id, COUNT(*) AS n FROM pedidos GROUP BY cliente_id) SELECT c.nome, COALESCE(q.n, 0) AS pedidos FROM clientes c LEFT JOIN qtd q ON q.cliente_id = c.id',
+  ['A CTE conta pedidos por cliente_id.', 'LEFT JOIN a partir de clientes e COALESCE(q.n, 0).']),
+ XW('cte08', 'Reaproveitar a CTE: quando vale mais que subconsulta', 'loja', XT_LOJA,
+  `<p><b>CTE ou subconsulta?</b> A subconsulta serve quando o resultado é usado <em>uma vez</em>, num ponto só. A CTE vale a pena quando você usa o mesmo resultado <em>mais de uma vez</em>, quer dar um nome que explique o passo ou precisa de recursão.</p>
+<pre>WITH cat AS (...)
+SELECT categoria, receita,
+  receita * 100.0 / (SELECT SUM(receita) FROM cat)
+FROM cat;   -- cat usada duas vezes</pre><p>Para uso único, a subconsulta é igualmente boa; o desempenho costuma ser o mesmo.</p>` + DIF('no Postgres 12+ e no Oracle, o otimizador pode expandir a CTE como subconsulta; no Postgres você pode forçar com <code>AS MATERIALIZED</code> / <code>NOT MATERIALIZED</code>, e no Oracle com a dica <code>/*+ MATERIALIZE */</code>.'),
+  "Só com pedidos <b>'entregue'</b>, calcule a receita (preço × quantidade) de cada categoria numa CTE e mostre <code>categoria</code>, <code>receita</code> e <code>pct</code> (percentual da receita total, 1 casa decimal), usando a CTE <b>duas vezes</b>.",
+  "WITH cat AS (SELECT p.categoria, SUM(p.preco * i.quantidade) AS receita FROM itens_pedido i JOIN produtos p ON p.id = i.produto_id JOIN pedidos pe ON pe.id = i.pedido_id WHERE pe.status = 'entregue' GROUP BY p.categoria) SELECT categoria, receita, ROUND(receita * 100.0 / (SELECT SUM(receita) FROM cat), 1) AS pct FROM cat",
+  ['A CTE agrupa por p.categoria, juntando itens_pedido, produtos e pedidos.', 'O total geral é (SELECT SUM(receita) FROM cat), na própria consulta final.'],
+  {starter: 'WITH cat AS (\n  SELECT \n)\nSELECT categoria, receita,\n       ROUND(\n)\nFROM cat'})
+]};
+
+TRACKS.push(XA, XB, XC, XD, XQ, CTE);

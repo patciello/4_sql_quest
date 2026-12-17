@@ -366,6 +366,71 @@ xd16: ['cinema', 'SELECT funcao, nome, anos_casa\nFROM (SELECT funcao, nome, ano
   [4, 'só o 1º', 'Filtrar r = 1 por fora devolve a linha inteira do maior, não só o número.', ['resultado', 'SELECT funcao, nome, anos_casa FROM (SELECT funcao, nome, anos_casa, RANK() OVER (PARTITION BY funcao ORDER BY anos_casa DESC) AS r FROM equipe) WHERE r = 1']]]]
 };
 
+/* fase 4, reforço: Window Functions (wf01–wf11) e CTEs (cte01–cte08). R = mesma consulta mostrada, em uma linha */
+const labR = (sql, hc) => ['resultado', sql.replace(/\s*\n\s*/g, ' '), hc];
+const labPart = (cols, tab, where, key) => [`partições`, `SELECT ${cols}${labG(key)} FROM ${tab}${where ? ' WHERE ' + where : ''} ORDER BY ${key}, id`, [0]];
+const LAB_WF = {
+wf01: ['loja', "SELECT nome, preco,\n  AVG(preco) OVER () AS media\nFROM produtos\nWHERE categoria = 'Periféricos'", [
+  [3, 'WHERE primeiro', 'A janela só enxerga as linhas que passaram pelo WHERE.', ['periféricos', "SELECT nome, preco FROM produtos WHERE categoria = 'Periféricos'", [1]]],
+  [1, 'OVER () vazio', 'Uma janela com todas as linhas: a mesma média em cada uma, e nenhuma some.', labR("SELECT nome, preco,\n  AVG(preco) OVER () AS media\nFROM produtos\nWHERE categoria = 'Periféricos'", [2])]]],
+wf02: ['rh', 'SELECT nome, salario,\n  MIN(salario) OVER (PARTITION BY departamento_id) AS menor_do_dep\nFROM funcionarios\nWHERE departamento_id IN (20, 40)', [
+  [1, 'PARTITION BY', 'Cada departamento é uma janela (uma cor).', labPart('nome, departamento_id, salario', 'funcionarios', 'departamento_id IN (20, 40)', 'departamento_id')],
+  [1, 'MIN por grupo', 'O menor salário do grupo aparece em todas as linhas dele.', labR('SELECT nome, salario,\n  MIN(salario) OVER (PARTITION BY departamento_id) AS menor_do_dep\nFROM funcionarios\nWHERE departamento_id IN (20, 40)', [2])]]],
+wf03: ['loja', 'SELECT cliente_id, data,\n  ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY id DESC) AS recente\nFROM pedidos', [
+  [1, 'PARTITION BY', 'Os pedidos de cada cliente formam um grupo.', labPart('cliente_id, id', 'pedidos', '', 'cliente_id')],
+  [1, 'ROW_NUMBER', 'Numera 1, 2, 3... dentro do grupo, aqui do pedido de id maior para o menor.', labR('SELECT cliente_id, data,\n  ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY id DESC) AS recente\nFROM pedidos', [2])]]],
+wf04: ['rh', 'SELECT nome, salario,\n  RANK() OVER (ORDER BY salario DESC) AS rk,\n  DENSE_RANK() OVER (ORDER BY salario DESC) AS dn\nFROM funcionarios\nWHERE salario >= 4500', [
+  [1, 'RANK', 'Os dois de 6000 empatam em 6 e o próximo pula para 8.', labR('SELECT nome, salario,\n  RANK() OVER (ORDER BY salario DESC) AS rk,\n  DENSE_RANK() OVER (ORDER BY salario DESC) AS dn\nFROM funcionarios\nWHERE salario >= 4500', [2, 3])],
+  [2, 'DENSE_RANK', 'Sem pular: depois do empate em 6 vem o 7.', ['empate', 'SELECT nome, salario, RANK() OVER (ORDER BY salario DESC) AS rk, DENSE_RANK() OVER (ORDER BY salario DESC) AS dn FROM funcionarios WHERE salario >= 4500', [3]]]]],
+wf05: ['rh', 'SELECT nome, admissao, salario,\n  SUM(salario) OVER (ORDER BY admissao) AS acumulado\nFROM funcionarios\nWHERE departamento_id = 10\nORDER BY admissao', [
+  [3, 'a ordem da janela', 'As linhas na ordem do ORDER BY de dentro do OVER.', ['depto 10', 'SELECT nome, admissao, salario FROM funcionarios WHERE departamento_id = 10 ORDER BY admissao', [2]]],
+  [1, 'soma acumulada', 'Cada linha soma ela e todas as de cima.', labR('SELECT nome, admissao, salario,\n  SUM(salario) OVER (ORDER BY admissao) AS acumulado\nFROM funcionarios\nWHERE departamento_id = 10\nORDER BY admissao', [3])]]],
+wf06: ['rh', 'SELECT nome, salario,\n  AVG(salario) OVER (ORDER BY admissao\n    ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS media_2\nFROM funcionarios\nWHERE departamento_id = 20\nORDER BY admissao', [
+  [2, 'o quadro anda', 'Cada linha olha a anterior e ela mesma. A primeira só tem ela.', labR('SELECT nome, salario,\n  AVG(salario) OVER (ORDER BY admissao\n    ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS media_2\nFROM funcionarios\nWHERE departamento_id = 20\nORDER BY admissao', [1, 2])]]],
+wf07: ['loja', "SELECT id, cliente_id, data,\n  LAG(data, 1, 'nenhum') OVER (PARTITION BY cliente_id ORDER BY data) AS antes\nFROM pedidos", [
+  [1, 'PARTITION BY', 'Os pedidos de cada cliente.', labPart('cliente_id, id, data', 'pedidos', '', 'cliente_id')],
+  [1, 'LAG com padrão', "O 3º argumento troca o NULL do primeiro pedido de cada cliente por 'nenhum'.", labR("SELECT id, cliente_id, data,\n  LAG(data, 1, 'nenhum') OVER (PARTITION BY cliente_id ORDER BY data) AS antes\nFROM pedidos", [3])]]],
+wf08: ['loja', 'SELECT nome, preco,\n  ROUND(preco * 100.0 / SUM(preco) OVER (), 1) AS pct\nFROM produtos', [
+  [1, 'o total', 'A janela vazia soma todos os preços.', ['total', 'SELECT SUM(preco) AS total FROM produtos']],
+  [1, 'preço ÷ total', 'Cada preço dividido pelo total; os percentuais somam 100.', labR('SELECT nome, preco,\n  ROUND(preco * 100.0 / SUM(preco) OVER (), 1) AS pct\nFROM produtos', [2])]]],
+wf09: ['rh', 'SELECT nome, salario,\n  NTILE(3) OVER (ORDER BY salario DESC, id) AS faixa\nFROM funcionarios\nWHERE departamento_id = 20', [
+  [1, 'NTILE(3)', '5 linhas em 3 faixas: 2, 2 e 1. As primeiras faixas ficam com a sobra.', labR('SELECT nome, salario,\n  NTILE(3) OVER (ORDER BY salario DESC, id) AS faixa\nFROM funcionarios\nWHERE departamento_id = 20', [2])]]],
+wf10: ['rh', 'SELECT nome, departamento_id,\n  FIRST_VALUE(nome) OVER (PARTITION BY departamento_id\n    ORDER BY salario DESC) AS maior_salario\nFROM funcionarios\nWHERE departamento_id IN (10, 40)', [
+  [1, 'FIRST_VALUE', 'O nome da primeira linha de cada grupo, na ordem pedida (maior salário). Para LAST_VALUE, amplie o quadro com ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING.', labR('SELECT nome, departamento_id,\n  FIRST_VALUE(nome) OVER (PARTITION BY departamento_id\n    ORDER BY salario DESC) AS maior_salario\nFROM funcionarios\nWHERE departamento_id IN (10, 40)', [2])]]],
+wf11: ['rh', 'SELECT departamento_id, nome, salario\nFROM (SELECT departamento_id, nome, salario,\n  ROW_NUMBER() OVER (PARTITION BY departamento_id ORDER BY salario) AS n\n  FROM funcionarios WHERE departamento_id IS NOT NULL) AS q\nWHERE n = 1', [
+  [2, 'numerar', 'ROW_NUMBER do menor salário para o maior, em cada departamento.', ['com número', `SELECT departamento_id, nome, salario, ROW_NUMBER() OVER (PARTITION BY departamento_id ORDER BY salario) AS n${labG('departamento_id')} FROM funcionarios WHERE departamento_id IS NOT NULL ORDER BY departamento_id, n`, [3]]],
+  [4, 'filtro por fora', 'O WHERE n = 1 fica na consulta de fora e guarda o menor de cada departamento.', labR('SELECT departamento_id, nome, salario\nFROM (SELECT departamento_id, nome, salario,\n  ROW_NUMBER() OVER (PARTITION BY departamento_id ORDER BY salario) AS n\n  FROM funcionarios WHERE departamento_id IS NOT NULL) AS q\nWHERE n = 1')]]],
+cte01: ['loja', 'WITH baratos AS (\n  SELECT nome, categoria FROM produtos\n  WHERE preco < 200)\nSELECT categoria, COUNT(*) AS qtd\nFROM baratos\nGROUP BY categoria', [
+  [0, 'WITH', 'A CTE baratos é uma tabela com nome, que só vale neste comando.', ['baratos', 'SELECT nome, categoria FROM produtos WHERE preco < 200', [1]]],
+  [4, 'consulta de fora', 'Lê baratos como se fosse uma tabela e agrupa.', labR('WITH baratos AS (\n  SELECT nome, categoria FROM produtos\n  WHERE preco < 200)\nSELECT categoria, COUNT(*) AS qtd\nFROM baratos\nGROUP BY categoria')]]],
+cte02: ['loja', 'WITH por_pedido AS (\n  SELECT pedido_id, SUM(quantidade) AS itens\n  FROM itens_pedido GROUP BY pedido_id),\nmaiores AS (\n  SELECT pedido_id FROM por_pedido WHERE itens >= 2)\nSELECT p.id, p.data\nFROM pedidos p JOIN maiores m ON m.pedido_id = p.id', [
+  [0, '1ª CTE', 'Soma os itens de cada pedido.', ['por_pedido', 'SELECT pedido_id, SUM(quantidade) AS itens FROM itens_pedido GROUP BY pedido_id', [1]]],
+  [3, '2ª CTE lê a 1ª', 'maiores usa por_pedido: fica quem tem 2 itens ou mais.', ['maiores', 'SELECT pedido_id FROM (SELECT pedido_id, SUM(quantidade) AS itens FROM itens_pedido GROUP BY pedido_id) WHERE itens >= 2', [0]]],
+  [6, 'consulta final', 'Junta maiores com pedidos.', labR('WITH por_pedido AS (\n  SELECT pedido_id, SUM(quantidade) AS itens\n  FROM itens_pedido GROUP BY pedido_id),\nmaiores AS (\n  SELECT pedido_id FROM por_pedido WHERE itens >= 2)\nSELECT p.id, p.data\nFROM pedidos p JOIN maiores m ON m.pedido_id = p.id')]]],
+cte03: ['rh', 'WITH media AS (\n  SELECT AVG(salario) AS m FROM funcionarios\n  WHERE departamento_id = 20)\nSELECT f.nome, f.salario\nFROM funcionarios f CROSS JOIN media\nWHERE f.salario < media.m AND f.departamento_id = 20', [
+  [0, 'a média, uma vez', 'A CTE tem uma linha só: a média do departamento 20.', ['media', 'SELECT AVG(salario) AS m FROM funcionarios WHERE departamento_id = 20']],
+  [4, 'CROSS JOIN', 'Cada funcionário ganha a média ao lado e pode ser comparado.', ['com a média', `SELECT f.nome, f.salario, m.m AS media${labK('f.salario < m.m')} FROM funcionarios f CROSS JOIN (SELECT AVG(salario) AS m FROM funcionarios WHERE departamento_id = 20) m WHERE f.departamento_id = 20`, [1]]],
+  [5, 'resultado', 'Só quem está abaixo da média.', labR('WITH media AS (\n  SELECT AVG(salario) AS m FROM funcionarios\n  WHERE departamento_id = 20)\nSELECT f.nome, f.salario\nFROM funcionarios f CROSS JOIN media\nWHERE f.salario < media.m AND f.departamento_id = 20')]]],
+cte04: ['rh', 'WITH r AS (\n  SELECT nome, salario,\n    RANK() OVER (ORDER BY salario) AS pos\n  FROM funcionarios WHERE departamento_id = 20)\nSELECT nome, salario FROM r WHERE pos = 1', [
+  [0, 'a CTE calcula a posição', 'Os dois de 6000 empatam em 1º (RANK repete a posição).', ['r', `SELECT nome, salario, RANK() OVER (ORDER BY salario) AS pos${labK('RANK() OVER (ORDER BY salario) = 1')} FROM funcionarios WHERE departamento_id = 20`, [2]]],
+  [4, 'filtro por fora', 'Com a posição pronta na CTE, o WHERE pos = 1 funciona.', labR('WITH r AS (\n  SELECT nome, salario,\n    RANK() OVER (ORDER BY salario) AS pos\n  FROM funcionarios WHERE departamento_id = 20)\nSELECT nome, salario FROM r WHERE pos = 1')]]],
+cte05: ['vazio', 'WITH RECURSIVE n(i) AS (\n  SELECT 5\n  UNION ALL\n  SELECT i + 5 FROM n WHERE i < 25)\nSELECT i FROM n', [
+  [1, 'âncora', 'O ponto de partida: uma linha com i = 5.', ['âncora', 'SELECT 5 AS i']],
+  [3, 'parte recursiva', 'Lê a própria CTE, soma 5 e repete. Para quando i < 25 deixa de valer.', ['1ª volta', 'SELECT 10 AS i']],
+  [4, 'resultado', 'A âncora e todas as voltas, empilhadas.', labR('WITH RECURSIVE n(i) AS (\n  SELECT 5\n  UNION ALL\n  SELECT i + 5 FROM n WHERE i < 25)\nSELECT i FROM n')]]],
+cte06: ['rh', 'WITH RECURSIVE chefia(id, nome, nivel) AS (\n  SELECT id, nome, 0 FROM funcionarios WHERE id = 2\n  UNION ALL\n  SELECT f.id, f.nome, c.nivel + 1\n  FROM funcionarios f JOIN chefia c ON f.gerente_id = c.id)\nSELECT nome, nivel FROM chefia', [
+  [1, 'âncora', 'Começa em João Pires (id 2), nível 0.', ['âncora', 'SELECT id, nome, 0 AS nivel FROM funcionarios WHERE id = 2']],
+  [4, 'desce um nível', 'Procura quem tem gerente_id igual ao id de quem já está na CTE.', ['quem responde ao João', 'SELECT id, nome, gerente_id FROM funcionarios WHERE gerente_id = 2', [2]]],
+  [5, 'resultado', 'A recursão para quando ninguém responde a mais ninguém.', labR('WITH RECURSIVE chefia(id, nome, nivel) AS (\n  SELECT id, nome, 0 FROM funcionarios WHERE id = 2\n  UNION ALL\n  SELECT f.id, f.nome, c.nivel + 1\n  FROM funcionarios f JOIN chefia c ON f.gerente_id = c.id)\nSELECT nome, nivel FROM chefia')]]],
+cte07: ['loja', 'WITH ped AS (\n  SELECT cliente_id, MAX(data) AS ultimo\n  FROM pedidos GROUP BY cliente_id)\nSELECT c.nome, p.ultimo\nFROM clientes c LEFT JOIN ped p ON p.cliente_id = c.id', [
+  [0, 'a CTE', 'A data do último pedido de cada cliente que tem pedido.', ['ped', 'SELECT cliente_id, MAX(data) AS ultimo FROM pedidos GROUP BY cliente_id', [1]]],
+  [4, 'LEFT JOIN', 'Quem não tem pedido continua na lista, com NULL.', ['resultado', `SELECT c.nome, p.ultimo${labW('p.ultimo IS NULL')} FROM clientes c LEFT JOIN (SELECT cliente_id, MAX(data) AS ultimo FROM pedidos GROUP BY cliente_id) p ON p.cliente_id = c.id`, [1]]]]],
+cte08: ['loja', 'WITH tot AS (\n  SELECT cliente_id, COUNT(*) AS n FROM pedidos GROUP BY cliente_id)\nSELECT cliente_id, n,\n  ROUND(n * 100.0 / (SELECT SUM(n) FROM tot), 1) AS pct\nFROM tot', [
+  [0, 'uma CTE, dois usos', 'tot serve de tabela na consulta de fora e de base para o total.', ['tot', 'SELECT cliente_id, COUNT(*) AS n FROM pedidos GROUP BY cliente_id', [1]], ['total', 'SELECT SUM(n) AS soma FROM (SELECT COUNT(*) AS n FROM pedidos GROUP BY cliente_id)']],
+  [3, 'percentual', 'Cada contagem dividida pelo total, calculado uma vez só.', labR('WITH tot AS (\n  SELECT cliente_id, COUNT(*) AS n FROM pedidos GROUP BY cliente_id)\nSELECT cliente_id, n,\n  ROUND(n * 100.0 / (SELECT SUM(n) FROM tot), 1) AS pct\nFROM tot', [1])]]]
+};
+Object.assign(LAB_EX, LAB_WF);
+
 /* roda as consultas do lab e devolve o mesmo formato dos labs fixos */
 function labQuery(ds, [label, query, hc, setup]) {
   const db = newDb(SEEDS[ds]);
