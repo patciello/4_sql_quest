@@ -432,4 +432,159 @@ FROM cat;   -- cat usada duas vezes</pre><p>Para uso único, a subconsulta é ig
   {starter: 'WITH cat AS (\n  SELECT \n)\nSELECT categoria, receita,\n       ROUND(\n)\nFROM cat'})
 ]};
 
-TRACKS.push(XA, XB, XC, XD, XQ, CTE);
+/* ───────── Fase 4 · Modelagem dimensional (dim01–dim10): star schema com uma loja de exemplo ─────────
+   Bancos próprios (SEEDS.dw*): vendas_brutas (tabela bruta) e, conforme o passo, dim_cliente, dim_produto, fato_vendas.
+   Chaves: *_sk = chave substituta (surrogate key). Cada passo parte do banco já montado pelo anterior. */
+const DW_RAW = `
+CREATE TABLE vendas_brutas (id INTEGER PRIMARY KEY, cliente TEXT NOT NULL, cidade TEXT NOT NULL, produto TEXT NOT NULL, categoria TEXT NOT NULL, data TEXT NOT NULL, valor REAL NOT NULL);
+INSERT INTO vendas_brutas VALUES (1,'Ana','Recife','Notebook','Eletrônicos','2025-01-10',3500),(2,'Bruno','São Paulo','Mouse','Periféricos','2025-01-15',80),(3,'Ana','Recife','Mouse','Periféricos','2025-02-03',80),(4,'Carla','Olinda','Teclado','Periféricos','2025-02-10',150),(5,'Bruno','São Paulo','Monitor','Eletrônicos','2025-02-20',1200),(6,'Ana','Recife','Monitor','Eletrônicos','2025-03-05',1200),(7,'Carla','Olinda','Notebook','Eletrônicos','2025-03-12',3500),(8,'Diego','Campinas','Teclado','Periféricos','2025-03-20',150),(9,'Bruno','São Paulo','Notebook','Eletrônicos','2025-03-28',3500),(10,'Diego','Campinas','Mouse','Periféricos','2025-04-02',80);`;
+const DW_DIMS = `
+CREATE TABLE dim_cliente (cliente_sk INTEGER PRIMARY KEY, cliente TEXT NOT NULL, cidade TEXT NOT NULL);
+INSERT INTO dim_cliente SELECT ROW_NUMBER() OVER (ORDER BY cliente), cliente, cidade FROM (SELECT DISTINCT cliente, cidade FROM vendas_brutas);
+CREATE TABLE dim_produto (produto_sk INTEGER PRIMARY KEY, produto TEXT NOT NULL, categoria TEXT NOT NULL);
+INSERT INTO dim_produto SELECT ROW_NUMBER() OVER (ORDER BY produto), produto, categoria FROM (SELECT DISTINCT produto, categoria FROM vendas_brutas);`;
+const DW_FATO = `
+CREATE TABLE fato_vendas (venda_id INTEGER PRIMARY KEY, cliente_sk INTEGER NOT NULL REFERENCES dim_cliente(cliente_sk), produto_sk INTEGER NOT NULL REFERENCES dim_produto(produto_sk), data TEXT NOT NULL, valor REAL NOT NULL);
+INSERT INTO fato_vendas SELECT v.id, c.cliente_sk, p.produto_sk, v.data, v.valor FROM vendas_brutas v JOIN dim_cliente c ON c.cliente = v.cliente AND c.cidade = v.cidade JOIN dim_produto p ON p.produto = v.produto AND p.categoria = v.categoria;`;
+const DW_SCD = `
+CREATE TABLE dim_cliente_scd (cliente_sk INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL, cliente TEXT NOT NULL, cidade TEXT NOT NULL, valido_de TEXT NOT NULL, valido_ate TEXT NOT NULL, atual INTEGER NOT NULL);
+INSERT INTO dim_cliente_scd VALUES (1,1,'Ana','Recife','2025-01-01','9999-12-31',1),(2,2,'Bruno','São Paulo','2025-01-01','9999-12-31',1),(3,3,'Carla','Olinda','2025-01-01','9999-12-31',1),(4,4,'Diego','Campinas','2025-01-01','9999-12-31',1);`;
+SEEDS.dw = DW_RAW;
+SEEDS.dw_dim = DW_RAW + DW_DIMS;
+SEEDS.dw_star = DW_RAW + DW_DIMS + DW_FATO + `
+CREATE TABLE entregas (id INTEGER PRIMARY KEY, venda_id INTEGER NOT NULL REFERENCES fato_vendas(venda_id), status TEXT NOT NULL);
+INSERT INTO entregas VALUES (1,1,'enviada'),(2,1,'entregue'),(3,2,'entregue'),(4,3,'enviada'),(5,3,'entregue'),(6,4,'entregue'),(7,5,'enviada'),(8,5,'enviada'),(9,5,'entregue'),(10,6,'entregue'),(11,7,'enviada'),(12,7,'entregue'),(13,8,'entregue'),(14,9,'entregue'),(15,10,'entregue');`;
+SEEDS.dw_scd = DW_RAW + DW_SCD;
+SEEDS.dw_scd2 = DW_RAW + DW_SCD + `
+UPDATE dim_cliente_scd SET valido_ate = '2025-02-28', atual = 0 WHERE cliente_sk = 1;
+INSERT INTO dim_cliente_scd VALUES (5,1,'Ana','Salvador','2025-03-01','9999-12-31',1);`;
+/* modelo com defeitos de propósito: sem PK/FK, para os dados ruins entrarem */
+SEEDS.dw_bad = DW_RAW + `
+CREATE TABLE dim_cliente (cliente_sk INTEGER, cliente TEXT, cidade TEXT);
+INSERT INTO dim_cliente SELECT ROW_NUMBER() OVER (ORDER BY cliente), cliente, cidade FROM (SELECT DISTINCT cliente, cidade FROM vendas_brutas);
+CREATE TABLE dim_produto (produto_sk INTEGER, produto TEXT, categoria TEXT);
+INSERT INTO dim_produto SELECT ROW_NUMBER() OVER (ORDER BY produto), produto, categoria FROM (SELECT DISTINCT produto, categoria FROM vendas_brutas);
+INSERT INTO dim_produto VALUES (1, 'Monitor', 'Eletrônicos');
+CREATE TABLE fato_vendas (venda_id INTEGER, cliente_sk INTEGER, produto_sk INTEGER, data TEXT, valor REAL);
+INSERT INTO fato_vendas SELECT v.id, c.cliente_sk, p.produto_sk, v.data, v.valor FROM vendas_brutas v JOIN dim_cliente c ON c.cliente = v.cliente JOIN (SELECT MIN(produto_sk) AS produto_sk, produto FROM dim_produto GROUP BY produto) p ON p.produto = v.produto;
+UPDATE fato_vendas SET cliente_sk = 99 WHERE venda_id IN (4, 6);
+UPDATE fato_vendas SET produto_sk = NULL WHERE venda_id = 8;
+UPDATE fato_vendas SET produto_sk = 77 WHERE venda_id = 9;`;
+const XWS = (id, title, dataset, tables, theory, challenge, solution, check, hints, o = {}) => ({...XS(id, title, dataset, tables, '', challenge, solution, check, hints, o), theory});
+
+const DIM = {id: 'dim', group: 'Fundamentos', icon: '⭐', title: 'Modelagem dimensional', tables: ['vendas_brutas'], items: [
+ XW('dim01', 'Fato x dimensão: o que repete e o que se soma', 'dw', ['vendas_brutas'],
+  `<p>Na modelagem dimensional, cada coluna de uma tabela bruta vira <b>fato</b> ou <b>dimensão</b>. O <strong>fato</strong> é o evento medido (uma venda) e traz <em>medidas</em> numéricas que se somam (<code>valor</code>). As <strong>dimensões</strong> descrevem o evento: quem (cliente, cidade), o quê (produto, categoria) e quando (data). Elas se <em>repetem</em> em muitas linhas, e por isso ganham tabela própria.</p>
+<pre>vendas_brutas
+  fato:      id, valor
+  dimensões: cliente, cidade | produto, categoria | data</pre><p>Teste prático: se o valor se repete muito e não faz sentido somar, é dimensão; se cada linha tem o seu e a soma tem significado, é medida.</p>` + DIF('o conceito é o mesmo nos dois (e no BigQuery). <code>COUNT(DISTINCT ...)</code> existe nos três; no Oracle, <code>COUNT(DISTINCT x)</code> ignora <code>NULL</code>, como no Postgres.'),
+  'Mostre numa linha: <code>linhas</code> (quantas vendas), <code>clientes</code>, <code>produtos</code> e <code>categorias</code> (valores distintos de cada) e <code>receita</code> (soma de <code>valor</code>). Compare: o que repete e o que soma?',
+  'SELECT COUNT(*) AS linhas, COUNT(DISTINCT cliente) AS clientes, COUNT(DISTINCT produto) AS produtos, COUNT(DISTINCT categoria) AS categorias, SUM(valor) AS receita FROM vendas_brutas',
+  ['COUNT(*) conta as linhas; COUNT(DISTINCT coluna) conta os valores diferentes.', 'São 10 vendas, mas só 4 clientes: cliente é dimensão. Já valor é a medida que se soma.']),
+ XWS('dim02', 'Criar dimensões com CREATE TABLE AS SELECT DISTINCT', 'dw', ['vendas_brutas'],
+  `<p>Para tirar as dimensões da tabela bruta, selecione só as colunas descritivas com <code>DISTINCT</code> (uma linha por cliente) e crie a tabela com <code>CREATE TABLE ... AS SELECT</code>. Cada linha ganha uma <strong>chave substituta</strong> (<em>surrogate key</em>): um número sem significado de negócio, gerado por você, que o fato usará no lugar do nome.</p>
+<pre>CREATE TABLE dim_categoria AS
+SELECT ROW_NUMBER() OVER (ORDER BY categoria)
+         AS categoria_sk, categoria
+FROM (SELECT DISTINCT categoria
+      FROM vendas_brutas);</pre><p>Atenção: <code>CREATE TABLE AS</code> não cria chave primária; em produção, acrescente-a depois.</p>` + DIF('o <b>Oracle</b> e o <b>Postgres</b> também têm <code>CREATE TABLE ... AS SELECT</code>. Para a chave substituta, o Oracle 12c+ usa <code>GENERATED AS IDENTITY</code> (ou <code>SEQUENCE</code>); o Postgres, <code>GENERATED ALWAYS AS IDENTITY</code> ou <code>SERIAL</code>. No <b>BigQuery</b> não há chave automática: usa-se <code>ROW_NUMBER()</code> ou um hash.'),
+  'Crie <code>dim_cliente</code> (<code>cliente_sk</code>, <code>cliente</code>, <code>cidade</code>) e <code>dim_produto</code> (<code>produto_sk</code>, <code>produto</code>, <code>categoria</code>) a partir de <code>vendas_brutas</code>, uma linha por cliente e por produto, numeradas de 1 em ordem alfabética (<code>ROW_NUMBER</code>).',
+  `CREATE TABLE dim_cliente AS SELECT ROW_NUMBER() OVER (ORDER BY cliente) AS cliente_sk, cliente, cidade FROM (SELECT DISTINCT cliente, cidade FROM vendas_brutas);
+CREATE TABLE dim_produto AS SELECT ROW_NUMBER() OVER (ORDER BY produto) AS produto_sk, produto, categoria FROM (SELECT DISTINCT produto, categoria FROM vendas_brutas);`,
+  "SELECT 'cliente' AS dim, cliente_sk AS sk, cliente AS nome, cidade AS detalhe FROM dim_cliente UNION ALL SELECT 'produto', produto_sk, produto, categoria FROM dim_produto ORDER BY 1, 2",
+  ['Subconsulta no FROM: SELECT DISTINCT cliente, cidade FROM vendas_brutas.', 'Por fora: ROW_NUMBER() OVER (ORDER BY cliente) AS cliente_sk. Faça o mesmo para produto.'],
+  {starter: 'CREATE TABLE dim_cliente AS\nSELECT ROW_NUMBER() OVER (ORDER BY cliente) AS cliente_sk, cliente, cidade\nFROM (SELECT DISTINCT cliente, cidade FROM vendas_brutas);\n\nCREATE TABLE dim_produto AS\n'}),
+ XWS('dim03', 'Tabela fato: INSERT ... SELECT com JOIN nas dimensões', 'dw_dim', ['vendas_brutas', 'dim_cliente', 'dim_produto'],
+  `<p>A tabela <strong>fato</strong> guarda só <em>chaves</em> das dimensões e as medidas. Para carregá-la, junte a tabela bruta às dimensões pelo valor natural (nome) e leve a chave substituta:</p>
+<pre>INSERT INTO fato_x (venda_id, produto_sk)
+SELECT v.id, p.produto_sk
+FROM vendas_brutas v
+JOIN dim_produto p
+  ON p.produto = v.produto;</pre><p>Com <code>REFERENCES dim(chave)</code> no fato, o banco recusa uma chave que não existe na dimensão.</p>` + DIF('igual no <b>Oracle</b> e no <b>Postgres</b> (<code>INSERT INTO ... SELECT</code>). No Oracle o tipo de texto seria <code>VARCHAR2</code> e a data, <code>DATE</code>; em bancos analíticos como o <b>BigQuery</b>, as chaves estrangeiras são só documentação e <b>não</b> são impostas.'),
+  'Crie <code>fato_vendas</code> (<code>venda_id</code> chave primária, <code>cliente_sk</code> e <code>produto_sk</code> obrigatórias e com chave estrangeira para as dimensões, <code>data</code> texto, <code>valor</code> número; nesta ordem) e carregue as 10 vendas com <code>INSERT ... SELECT</code>, juntando <code>vendas_brutas</code> a <code>dim_cliente</code> (por cliente e cidade) e <code>dim_produto</code> (por produto e categoria). Use <code>id</code> como <code>venda_id</code>.',
+  `CREATE TABLE fato_vendas (venda_id INTEGER PRIMARY KEY, cliente_sk INTEGER NOT NULL REFERENCES dim_cliente(cliente_sk), produto_sk INTEGER NOT NULL REFERENCES dim_produto(produto_sk), data TEXT NOT NULL, valor REAL NOT NULL);
+INSERT INTO fato_vendas SELECT v.id, c.cliente_sk, p.produto_sk, v.data, v.valor FROM vendas_brutas v JOIN dim_cliente c ON c.cliente = v.cliente AND c.cidade = v.cidade JOIN dim_produto p ON p.produto = v.produto AND p.categoria = v.categoria;`,
+  'SELECT venda_id, cliente_sk, produto_sk, data, valor FROM fato_vendas ORDER BY venda_id',
+  ['Primeiro o CREATE TABLE com as duas REFERENCES; depois o INSERT INTO fato_vendas SELECT ...', 'No SELECT: v.id, c.cliente_sk, p.produto_sk, v.data, v.valor, com dois JOINs.'],
+  {mustFail: ["INSERT INTO fato_vendas VALUES (99, 999, 1, '2025-05-01', 10);"], starter: 'CREATE TABLE fato_vendas (\n  \n);\n\nINSERT INTO fato_vendas\nSELECT \nFROM vendas_brutas v\nJOIN dim_cliente c ON \nJOIN dim_produto p ON '}),
+ XW('dim04', 'Consultar o star schema: fato + 2 dimensões', 'dw_star', ['fato_vendas', 'dim_cliente', 'dim_produto'],
+  `<p>No <strong>star schema</strong> (esquema estrela) o fato fica no centro e as dimensões em volta, ligadas por uma chave cada. Toda consulta tem o mesmo desenho: o fato, um <code>JOIN</code> por dimensão que você precisa, <code>GROUP BY</code> nos atributos das dimensões e <code>SUM</code> nas medidas.</p>
+<pre>SELECT d.atributo, SUM(f.valor)
+FROM fato f
+JOIN dim d ON d.sk = f.sk
+GROUP BY d.atributo;</pre><p>Só junte as dimensões usadas na pergunta.</p>` + DIF('a consulta é idêntica nos três (Oracle, Postgres, BigQuery). No Oracle, apelido de tabela não leva <code>AS</code> (<code>fato_vendas f</code>); no Postgres e BigQuery o <code>AS</code> é opcional.'),
+  'Mostre a <code>receita</code> (soma de <code>valor</code>) por <code>categoria</code> do produto e <code>cidade</code> do cliente. Ordene por <code>categoria</code> e <code>cidade</code>.',
+  'SELECT p.categoria, c.cidade, SUM(f.valor) AS receita FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk GROUP BY p.categoria, c.cidade ORDER BY p.categoria, c.cidade',
+  ['FROM fato_vendas f, com um JOIN para dim_produto e outro para dim_cliente.', 'GROUP BY p.categoria, c.cidade e SUM(f.valor).'],
+  {ordered: true, starter: 'SELECT p.categoria, c.cidade, \nFROM fato_vendas f\nJOIN dim_produto p ON \nJOIN dim_cliente c ON \nGROUP BY \nORDER BY '}),
+ XW('dim05', 'Dimensão data: calendário com CTE recursiva', 'vazio', [],
+  `<p>Quase todo modelo tem uma <strong>dimensão data</strong>: uma linha por dia, com ano, mês, trimestre e dia da semana já prontos. Assim o fato guarda só a data e as consultas agrupam por <code>trimestre</code> sem repetir cálculo. Dá para gerar o calendário com uma CTE recursiva:</p>
+<pre>WITH RECURSIVE d(data) AS (
+  SELECT '2025-03-28'
+  UNION ALL
+  SELECT date(data, '+1 day') FROM d WHERE data &lt; '2025-04-04'
+)
+SELECT data, strftime('%Y', data)
+FROM d;</pre><p>No SQLite, <code>strftime('%w', data)</code> dá o dia da semana (0 = domingo) e o trimestre sai de <code>(mês + 2) / 3</code>.</p>` + DIF('o <b>Postgres</b> tem <code>generate_series(data1, data2, interval \'1 day\')</code> e <code>EXTRACT(QUARTER FROM d)</code>; o <b>Oracle</b> usa <code>TO_CHAR(d, \'Q\')</code>, <code>TO_CHAR(d, \'D\')</code> e a recursão sem <code>RECURSIVE</code> (soma de dias: <code>d + 1</code>); o <b>BigQuery</b> tem <code>GENERATE_DATE_ARRAY</code>.'),
+  'Gere o calendário de <b>2025-03-28 a 2025-04-04</b> (8 dias) com <code>data</code>, <code>ano</code>, <code>mes</code>, <code>trimestre</code> e <code>dia_semana</code> (0 = domingo). Ano, mês, trimestre e dia da semana são <b>números inteiros</b>.',
+  "WITH RECURSIVE d(data) AS (SELECT '2025-03-28' UNION ALL SELECT date(data, '+1 day') FROM d WHERE data < '2025-04-04') SELECT data, CAST(strftime('%Y', data) AS INTEGER) AS ano, CAST(strftime('%m', data) AS INTEGER) AS mes, (CAST(strftime('%m', data) AS INTEGER) + 2) / 3 AS trimestre, CAST(strftime('%w', data) AS INTEGER) AS dia_semana FROM d",
+  ["Âncora: SELECT '2025-03-28'. Recursão: SELECT date(data, '+1 day') FROM d WHERE data < '2025-04-04'.", "Use CAST(strftime('%m', data) AS INTEGER) para o mês e (mês + 2) / 3 para o trimestre (divisão inteira)."],
+  {starter: "WITH RECURSIVE d(data) AS (\n  SELECT '2025-03-28'\n  UNION ALL\n  SELECT \n)\nSELECT data,\n       CAST(strftime('%Y', data) AS INTEGER) AS ano,\n       \nFROM d"}),
+ XW('dim06', 'Grão errado: o JOIN duplica a soma', 'dw_star', ['fato_vendas', 'dim_produto', 'entregas'],
+  `<p><strong>Grão</strong> é o que uma linha da tabela representa: no fato, <em>uma venda</em>. Se você junta o fato a uma tabela de grão mais fino (aqui, <code>entregas</code>: várias por venda), cada venda se repete e o <code>SUM</code> conta o valor várias vezes.</p>
+<pre>SELECT COUNT(*), COUNT(DISTINCT f.venda_id)
+FROM fato_vendas f
+JOIN entregas e ON e.venda_id = f.venda_id;</pre><p><b>Como conferir:</b> compare <code>COUNT(*)</code> depois do JOIN com <code>COUNT(DISTINCT venda_id)</code>. Se forem diferentes, houve duplicação e a soma está inflada. A correção é agregar a tabela mais fina <em>antes</em> de juntar.</p>` + DIF('o problema e o teste com <code>COUNT</code> são iguais no <b>Oracle</b>, <b>Postgres</b> e <b>BigQuery</b>: é lógica de modelo, não de dialeto. Nenhum dos três avisa sobre a duplicação.'),
+  'Junte <code>fato_vendas</code>, <code>dim_produto</code> e <code>entregas</code> e mostre, por <code>categoria</code>: <code>vendas</code> (vendas distintas), <code>linhas_no_join</code> (<code>COUNT(*)</code>) e <code>receita_inflada</code> (soma de <code>valor</code> no JOIN). Ordene por <code>categoria</code>.',
+  'SELECT p.categoria, COUNT(DISTINCT f.venda_id) AS vendas, COUNT(*) AS linhas_no_join, SUM(f.valor) AS receita_inflada FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk JOIN entregas e ON e.venda_id = f.venda_id GROUP BY p.categoria ORDER BY p.categoria',
+  ['Três tabelas: fato_vendas f, dim_produto p e entregas e (e.venda_id = f.venda_id).', 'COUNT(DISTINCT f.venda_id) conta cada venda uma vez; COUNT(*) conta as linhas depois do JOIN. As duas categorias têm mais linhas que vendas.'],
+  {ordered: true}),
+ XW('dim07', 'ROLLUP simulado: subtotal e total com UNION ALL', 'dw_star', ['fato_vendas', 'dim_produto', 'dim_cliente'],
+  `<p>Relatórios pedem o detalhe, o <strong>subtotal</strong> por grupo e o <strong>total geral</strong> na mesma tabela. Bancos com <code>ROLLUP</code> fazem isso num <code>GROUP BY</code>; o SQLite não tem, então empilhamos três agregações com <code>UNION ALL</code>, cada uma num nível:</p>
+<pre>SELECT 0 AS nivel, a, b, SUM(x)
+  FROM ... GROUP BY a, b
+UNION ALL
+SELECT 1, a, 'Todas', SUM(x)
+  FROM ... GROUP BY a
+UNION ALL
+SELECT 2, 'Total', 'Todas', SUM(x) FROM ...
+ORDER BY 2, 1, 3;</pre><p>Num <code>UNION ALL</code>, o <code>ORDER BY</code> vem só no fim e usa nomes ou posições das colunas.</p>` + DIF('<b>Oracle</b> e <b>Postgres</b> (e BigQuery) fazem tudo com <code>GROUP BY ROLLUP (a, b)</code>; <code>GROUPING(coluna)</code> diz quais linhas são totais. O Postgres também tem <code>CUBE</code> e <code>GROUPING SETS</code>. O <b>SQLite</b> não tem nenhum deles.'),
+  'Faça o relatório de <code>receita</code> com as colunas <code>nivel</code>, <code>categoria</code>, <code>cidade</code>, <code>receita</code>: o detalhe por categoria e cidade do cliente (nível 0), o subtotal por categoria com cidade <code>\'Todas\'</code> (nível 1) e o total geral com categoria <code>\'Total geral\'</code> e cidade <code>\'Todas\'</code> (nível 2). Ordene por categoria, nível e cidade.',
+  "SELECT 0 AS nivel, p.categoria, c.cidade, SUM(f.valor) AS receita FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk GROUP BY p.categoria, c.cidade UNION ALL SELECT 1, p.categoria, 'Todas', SUM(f.valor) FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk GROUP BY p.categoria UNION ALL SELECT 2, 'Total geral', 'Todas', SUM(valor) FROM fato_vendas ORDER BY 2, 1, 3",
+  ['Três SELECTs com as mesmas 4 colunas, ligados por UNION ALL.', 'ORDER BY 2, 1, 3 no final: categoria, nível, cidade. "Total geral" fica depois de "Periféricos" na ordem alfabética.'],
+  {ordered: true, starter: 'SELECT 0 AS nivel, p.categoria, c.cidade, SUM(f.valor) AS receita\nFROM \nGROUP BY p.categoria, c.cidade\nUNION ALL\nSELECT 1, \nUNION ALL\nSELECT 2, \nORDER BY 2, 1, 3'}),
+ XWS('dim08', 'SCD tipo 2: fechar a linha antiga e inserir a nova', 'dw_scd', ['dim_cliente_scd'],
+  `<p>Dimensões mudam: o cliente se muda de cidade. Na <strong>SCD tipo 2</strong> (<em>slowly changing dimension</em>) não se sobrescreve: guarda-se a história. Cada versão tem <code>valido_de</code>, <code>valido_ate</code> e o marcador <code>atual</code>, e uma <b>nova chave substituta</b>. A mudança tem dois passos:</p>
+<pre>UPDATE dim
+SET valido_ate = '2025-02-28', atual = 0
+WHERE cliente_id = 7 AND atual = 1;
+INSERT INTO dim VALUES (novo_sk, 7, ...);</pre><p>A versão aberta usa uma data muito distante (<code>9999-12-31</code>) para facilitar o filtro por intervalo.</p>` + DIF('o <b>Oracle</b> (e Postgres 15+, BigQuery) tem <code>MERGE</code> para fazer os dois passos num comando; o SQLite não. No Oracle a data seria <code>DATE \'9999-12-31\'</code> e o marcador, <code>CHAR(1)</code> ou <code>NUMBER(1)</code>.'),
+  'A cliente <b>Ana</b> (<code>cliente_id</code> 1, linha <code>cliente_sk</code> 1, em Recife) mudou para <b>Salvador</b> em <b>2025-03-01</b>. Feche a linha atual dela (<code>valido_ate = \'2025-02-28\'</code>, <code>atual = 0</code>) e insira a nova versão com <code>cliente_sk</code> 5, de <code>2025-03-01</code> até <code>9999-12-31</code>, <code>atual = 1</code>.',
+  `UPDATE dim_cliente_scd SET valido_ate = '2025-02-28', atual = 0 WHERE cliente_sk = 1;
+INSERT INTO dim_cliente_scd VALUES (5, 1, 'Ana', 'Salvador', '2025-03-01', '9999-12-31', 1);`,
+  'SELECT cliente_sk, cliente_id, cliente, cidade, valido_de, valido_ate, atual FROM dim_cliente_scd ORDER BY cliente_sk',
+  ['Um UPDATE na linha cliente_sk = 1 e um INSERT com os 7 valores, na ordem das colunas.', "Ordem: cliente_sk, cliente_id, cliente, cidade, valido_de, valido_ate, atual."],
+  {starter: "UPDATE dim_cliente_scd\nSET \nWHERE cliente_sk = 1;\n\nINSERT INTO dim_cliente_scd VALUES ("}),
+ XW('dim09', 'Versão certa da dimensão: JOIN por intervalo de datas', 'dw_scd2', ['vendas_brutas', 'dim_cliente_scd'],
+  `<p>Com SCD tipo 2, uma venda deve ver a dimensão <em>como era na data da venda</em>. Junte pelo valor natural <b>e</b> pelo intervalo de validade:</p>
+<pre>FROM fato f
+JOIN dim d ON d.cliente = f.cliente
+          AND f.data BETWEEN d.valido_de AND d.valido_ate</pre><p>Sem a condição de data, a Ana casaria com <em>as duas</em> versões e cada venda dela apareceria em dobro (o erro de grão da aula anterior).</p>` + DIF('igual no <b>Oracle</b> e no <b>Postgres</b> com colunas <code>DATE</code> (<code>BETWEEN</code> inclui os dois limites). Por isso muita gente usa <code>valido_ate</code> exclusivo (<code>f.data &gt;= valido_de AND f.data &lt; valido_ate</code>) e evita erro com horas em <code>TIMESTAMP</code>.'),
+  'Calcule a <code>receita</code> por <code>cidade</code> <b>do cliente na data da compra</b>, juntando <code>vendas_brutas</code> a <code>dim_cliente_scd</code> pelo nome e pelo intervalo de validade. Ordene por <code>cidade</code>.',
+  'SELECT d.cidade, SUM(v.valor) AS receita FROM vendas_brutas v JOIN dim_cliente_scd d ON d.cliente = v.cliente AND v.data BETWEEN d.valido_de AND d.valido_ate GROUP BY d.cidade ORDER BY d.cidade',
+  ['ON d.cliente = v.cliente AND v.data BETWEEN d.valido_de AND d.valido_ate.', 'Os pedidos da Ana até fevereiro contam em Recife; o de março, em Salvador.'],
+  {ordered: true, starter: 'SELECT d.cidade, SUM(v.valor) AS receita\nFROM vendas_brutas v\nJOIN dim_cliente_scd d ON \nGROUP BY \nORDER BY '}),
+ XW('dim10', 'Checagens do modelo: órfãos, duplicatas e chaves nulas', 'dw_bad', ['fato_vendas', 'dim_cliente', 'dim_produto'],
+  `<p>Antes de confiar no modelo, rode checagens de qualidade. As três clássicas:</p>
+<ul><li><b>Fato órfão</b>: chave que não existe na dimensão. <code>LEFT JOIN</code> a partir do fato e <code>WHERE dim.chave IS NULL</code>.</li><li><b>Chave duplicada</b> na dimensão: <code>GROUP BY chave HAVING COUNT(*) &gt; 1</code>.</li><li><b>Chave nula</b> no fato: <code>WHERE chave IS NULL</code>.</li></ul>
+<pre>SELECT COUNT(*) FROM fato f
+LEFT JOIN dim d ON d.sk = f.sk
+WHERE d.sk IS NULL
+  AND f.sk IS NOT NULL;</pre><p>Separe o nulo do órfão: um <code>NULL</code> nunca casa no JOIN e apareceria como órfão por engano.</p>` + DIF('no <b>Oracle</b> e no <b>Postgres</b> o ideal é impedir o defeito com <code>PRIMARY KEY</code>, <code>NOT NULL</code> e <code>FOREIGN KEY</code>. No <b>BigQuery</b> essas restrições não são impostas, então essas checagens viram rotina de teste do pipeline. Atenção: no Oracle, uma string vazia <code>\'\'</code> também vira <code>NULL</code>.'),
+  'Neste modelo sem restrições, devolva 4 linhas com <code>checagem</code> e <code>problemas</code> (quantidade): <code>\'fatos sem cliente\'</code>, <code>\'fatos sem produto\'</code> (chave preenchida que não existe na dimensão), <code>\'chaves nulas no fato\'</code> (cliente ou produto nulo) e <code>\'chaves duplicadas em dim_produto\'</code> (chaves repetidas).',
+  "SELECT 'fatos sem cliente' AS checagem, COUNT(*) AS problemas FROM fato_vendas f LEFT JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk WHERE c.cliente_sk IS NULL AND f.cliente_sk IS NOT NULL UNION ALL SELECT 'fatos sem produto', COUNT(*) FROM fato_vendas f LEFT JOIN dim_produto p ON p.produto_sk = f.produto_sk WHERE p.produto_sk IS NULL AND f.produto_sk IS NOT NULL UNION ALL SELECT 'chaves nulas no fato', COUNT(*) FROM fato_vendas WHERE cliente_sk IS NULL OR produto_sk IS NULL UNION ALL SELECT 'chaves duplicadas em dim_produto', COUNT(*) FROM (SELECT produto_sk FROM dim_produto GROUP BY produto_sk HAVING COUNT(*) > 1)",
+  ['Quatro SELECTs com UNION ALL, cada um com um texto fixo e um COUNT(*).', 'Órfão: LEFT JOIN do fato na dimensão, WHERE dim.chave IS NULL AND fato.chave IS NOT NULL. Duplicata: subconsulta com GROUP BY ... HAVING COUNT(*) > 1.'],
+  {starter: "SELECT 'fatos sem cliente' AS checagem, COUNT(*) AS problemas\nFROM fato_vendas f\nLEFT JOIN dim_cliente c ON \nWHERE \nUNION ALL\nSELECT 'fatos sem produto', \nUNION ALL\n"})
+]};
+
+TRACKS.push(XA, XB, XC, XD, XQ, CTE, DIM);

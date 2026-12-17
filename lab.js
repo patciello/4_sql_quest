@@ -431,6 +431,48 @@ cte08: ['loja', 'WITH tot AS (\n  SELECT cliente_id, COUNT(*) AS n FROM pedidos 
 };
 Object.assign(LAB_EX, LAB_WF);
 
+/* fase 4: Modelagem dimensional (dim01–dim10) */
+const labFatoJoin = "SELECT f.venda_id, f.valor, e.id AS entrega, 'g' || f.venda_id AS _s FROM fato_vendas f JOIN entregas e ON e.venda_id = f.venda_id WHERE f.venda_id <= 3";
+const LAB_DIM_CAT = "CREATE TABLE dim_categoria AS\nSELECT ROW_NUMBER() OVER (ORDER BY categoria) AS categoria_sk,\n  categoria\nFROM (SELECT DISTINCT categoria FROM vendas_brutas)";
+const LAB_DIM_FATO = "INSERT INTO fato_mini\nSELECT v.id, p.produto_sk, v.valor\nFROM vendas_brutas v\nJOIN dim_produto p ON p.produto = v.produto";
+const LAB_SCD = "UPDATE dim_cliente_scd\nSET valido_ate = '2025-05-31', atual = 0\nWHERE cliente_sk = 2;\nINSERT INTO dim_cliente_scd\nVALUES (5, 2, 'Bruno', 'Campinas',\n  '2025-06-01', '9999-12-31', 1)";
+const LAB_DIM = {
+dim01: ['dw', 'SELECT COUNT(*) AS linhas,\n  COUNT(DISTINCT categoria) AS categorias,\n  SUM(valor) AS receita\nFROM vendas_brutas', [
+  [1, 'o que repete', 'A categoria se repete em várias linhas, com poucos valores diferentes: é dimensão.', ['linhas por categoria', 'SELECT categoria, COUNT(*) AS linhas FROM vendas_brutas GROUP BY categoria', [0]]],
+  [2, 'o que soma', 'Cada venda tem o seu valor, e a soma tem sentido: é a medida do fato.', labR('SELECT COUNT(*) AS linhas,\n  COUNT(DISTINCT categoria) AS categorias,\n  SUM(valor) AS receita\nFROM vendas_brutas', [1, 2])]]],
+dim02: ['dw', LAB_DIM_CAT, [
+  [3, 'DISTINCT', 'Uma linha por categoria, sem repetição.', ['categorias únicas', 'SELECT DISTINCT categoria FROM vendas_brutas ORDER BY categoria', [0]]],
+  [1, 'chave substituta', 'ROW_NUMBER numera 1, 2, ... e a tabela nova guarda o resultado.', ['dim_categoria', 'SELECT * FROM dim_categoria', [0], LAB_DIM_CAT]]]],
+dim03: ['dw_dim', LAB_DIM_FATO, [
+  [2, 'JOIN na dimensão', 'Cada venda encontra a linha do seu produto pela coluna produto.', ['venda + produto_sk', 'SELECT v.id, v.produto, p.produto_sk, v.valor FROM vendas_brutas v JOIN dim_produto p ON p.produto = v.produto', [2]]],
+  [0, 'INSERT ... SELECT', 'O nome sai e a chave entra: o fato guarda só números.', ['fato_mini', 'SELECT * FROM fato_mini', [1, 2], 'CREATE TABLE fato_mini (venda_id INTEGER, produto_sk INTEGER, valor REAL);\n' + LAB_DIM_FATO]]]],
+dim04: ['dw_star', 'SELECT p.produto, SUM(f.valor) AS receita\nFROM fato_vendas f\nJOIN dim_produto p ON p.produto_sk = f.produto_sk\nGROUP BY p.produto', [
+  [1, 'o fato', 'Só chaves e valor: o nome do produto não está aqui.', ['fato_vendas', 'SELECT venda_id, produto_sk, valor FROM fato_vendas', [1, 2]]],
+  [2, 'JOIN na dimensão', 'A chave leva ao nome do produto.', ['fato + produto', 'SELECT f.venda_id, p.produto, f.valor FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk', [1]]],
+  [3, 'GROUP BY', 'Uma linha por produto, com a soma.', labR('SELECT p.produto, SUM(f.valor) AS receita\nFROM fato_vendas f\nJOIN dim_produto p ON p.produto_sk = f.produto_sk\nGROUP BY p.produto', [1])]]],
+dim05: ['vazio', "WITH RECURSIVE d(data) AS (\n  SELECT '2025-12-30'\n  UNION ALL\n  SELECT date(data, '+1 day') FROM d WHERE data < '2026-01-02')\nSELECT data, strftime('%Y', data) AS ano\nFROM d", [
+  [1, 'âncora', 'O primeiro dia do calendário.', ['âncora', "SELECT '2025-12-30' AS data"]],
+  [3, 'um dia a mais', 'Cada volta soma 1 dia e para em 2026-01-02. O ano muda na virada.', labR("WITH RECURSIVE d(data) AS (\n  SELECT '2025-12-30'\n  UNION ALL\n  SELECT date(data, '+1 day') FROM d WHERE data < '2026-01-02')\nSELECT data, strftime('%Y', data) AS ano\nFROM d", [2])]]],
+dim06: ['dw_star', 'SELECT f.venda_id, COUNT(*) AS linhas,\n  SUM(f.valor) AS valor_somado\nFROM fato_vendas f\nJOIN entregas e ON e.venda_id = f.venda_id\nWHERE f.venda_id <= 3\nGROUP BY f.venda_id', [
+  [1, 'sem JOIN', 'Cada venda aparece uma vez no fato.', ['fato_vendas', 'SELECT venda_id, valor FROM fato_vendas WHERE venda_id <= 3', [1]]],
+  [2, 'JOIN com entregas', 'A venda 1 e a venda 3 têm 2 entregas: cada uma repete (mesma cor).', ['depois do JOIN', labFatoJoin, [0, 1]]],
+  [5, 'a soma infla', 'Linhas > 1 mostra a duplicação: o valor da venda foi somado mais de uma vez.', labR('SELECT f.venda_id, COUNT(*) AS linhas,\n  SUM(f.valor) AS valor_somado\nFROM fato_vendas f\nJOIN entregas e ON e.venda_id = f.venda_id\nWHERE f.venda_id <= 3\nGROUP BY f.venda_id', [1, 2])]]],
+dim07: ['dw_star', "SELECT p.categoria, SUM(f.valor) AS receita\nFROM fato_vendas f\nJOIN dim_produto p ON p.produto_sk = f.produto_sk\nGROUP BY p.categoria\nUNION ALL\nSELECT 'Total', SUM(valor) FROM fato_vendas", [
+  [3, 'subtotal', 'Uma linha por categoria.', ['por categoria', 'SELECT p.categoria, SUM(f.valor) AS receita FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk GROUP BY p.categoria', [1]]],
+  [5, 'total', 'Sem GROUP BY: uma linha com a soma de tudo.', ['total', "SELECT 'Total' AS categoria, SUM(valor) AS receita FROM fato_vendas", [1]]],
+  [4, 'UNION ALL', 'Empilha as duas: subtotais e, no fim, o total.', labR("SELECT p.categoria, SUM(f.valor) AS receita\nFROM fato_vendas f\nJOIN dim_produto p ON p.produto_sk = f.produto_sk\nGROUP BY p.categoria\nUNION ALL\nSELECT 'Total', SUM(valor) FROM fato_vendas", [1])]]],
+dim08: ['dw_scd', LAB_SCD, [
+  [0, 'fecha a antiga', 'O UPDATE só muda as datas e o marcador: o histórico fica.', ['depois do UPDATE', `SELECT cliente_sk, cliente, cidade, valido_ate, atual${labW('cliente_sk = 2')} FROM dim_cliente_scd`, [3, 4], "UPDATE dim_cliente_scd SET valido_ate = '2025-05-31', atual = 0 WHERE cliente_sk = 2"]],
+  [3, 'insere a nova', 'Nova chave 5 para o mesmo cliente_id: Bruno agora tem duas versões.', ['depois do INSERT', `SELECT cliente_sk, cliente_id, cidade, valido_de, valido_ate, atual${labW('cliente_id = 2')} FROM dim_cliente_scd ORDER BY cliente_id, cliente_sk`, [2, 3], LAB_SCD]]]],
+dim09: ['dw_scd2', "SELECT v.id, v.data, d.cidade\nFROM vendas_brutas v\nJOIN dim_cliente_scd d ON d.cliente = v.cliente\n  AND v.data BETWEEN d.valido_de AND d.valido_ate\nWHERE v.cliente = 'Ana'", [
+  [2, 'duas versões', 'A Ana tem duas linhas na dimensão, cada uma com seu intervalo.', ['dim_cliente_scd (Ana)', "SELECT cliente_sk, cidade, valido_de, valido_ate FROM dim_cliente_scd WHERE cliente = 'Ana'", [1, 2, 3]]],
+  [3, 'intervalo', 'A data da venda escolhe a versão: março cai em Salvador, o resto em Recife.', labR("SELECT v.id, v.data, d.cidade\nFROM vendas_brutas v\nJOIN dim_cliente_scd d ON d.cliente = v.cliente\n  AND v.data BETWEEN d.valido_de AND d.valido_ate\nWHERE v.cliente = 'Ana'", [1, 2])]]],
+dim10: ['dw_bad', 'SELECT f.venda_id, f.cliente_sk\nFROM fato_vendas f\nLEFT JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk\nWHERE c.cliente_sk IS NULL', [
+  [2, 'LEFT JOIN', 'Mantém todas as vendas. Onde a dimensão não casa, vêm NULLs (linhas destacadas).', ['fato + dimensão', `SELECT f.venda_id, f.cliente_sk, c.cliente${labW('c.cliente_sk IS NULL')} FROM fato_vendas f LEFT JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk`, [1, 2]]],
+  [3, 'IS NULL', 'Só ficam as vendas órfãs: a chave 99 não existe na dimensão.', labR('SELECT f.venda_id, f.cliente_sk\nFROM fato_vendas f\nLEFT JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk\nWHERE c.cliente_sk IS NULL', [0, 1])]]]
+};
+Object.assign(LAB_EX, LAB_DIM);
+
 /* roda as consultas do lab e devolve o mesmo formato dos labs fixos */
 function labQuery(ds, [label, query, hc, setup]) {
   const db = newDb(SEEDS[ds]);
