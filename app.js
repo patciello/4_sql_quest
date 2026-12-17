@@ -235,6 +235,7 @@ function go(id) {
   renderSchema(cur);
   renderLearn();
   renderLessonLab(cur);
+  document.querySelector('.grid').classList.toggle('one', cur.track.group === 'Treino extra' && !$('lessonLab').innerHTML);  // treino sem lab: uma coluna no computador
   $('hints').innerHTML = ''; $('solbox').innerHTML = ''; $('out').innerHTML = ''; hintsShown[id] = 0;
   const isCode = cur.kind === 'query' || cur.kind === 'script';
   $('codeBlock').classList.toggle('hidden', !isCode);

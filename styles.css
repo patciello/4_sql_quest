@@ -142,6 +142,7 @@ header{margin-bottom:8px}
 .badge{padding:5px 14px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid var(--line2);color:var(--text2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .badge.ok{color:var(--lime);border-color:var(--lime-line);background:var(--lime-soft)}
 .grid{display:grid;grid-template-columns:2fr 3fr;gap:40px;margin-top:16px}
+.grid.one{grid-template-columns:minmax(0,1fr);max-width:900px}
 section{min-width:0}
 h3{font-size:22px;margin:32px 0 12px;display:flex;align-items:center;gap:10px;line-height:1.2}
 h3 .i{color:var(--text2)}
