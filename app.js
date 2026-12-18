@@ -8,12 +8,13 @@ const ITEMS = [];
 TRACKS.forEach(t => t.items.forEach(it => { it.track = t; ITEMS.push(it); }));
 const PROJECT = TRACKS.find(t => t.id === 'proj');
 const MAX_ROWS = 1000;
-const EXAM_N = 20, EXAM_MIN = 30, EXAM_PASS = 65;
+const EXAM_N = 20, EXAM_PASS = 65;   // sem limite de tempo; endAt/duração só seguem gravados por compatibilidade (EXAM_MIN)
+const EXAM_MIN = 30;
 
-let SQLJS, cm, cur, exam = null, examTimer = null;
+let SQLJS, cm, cur, exam = null;
 const hintsShown = {}, openTracks = new Set();
-/* sair do simulado por qualquer caminho (roadmap, lab, menu, lição) para o cronômetro */
-const stopExam = () => { clearInterval(examTimer); exam = null; };
+/* sair do simulado por qualquer caminho (roadmap, lab, menu, lição) */
+const stopExam = () => { exam = null; };
 let state = {completed: [], current: ITEMS[0].id, project: {}, exams: [], stats: {}};
 /* progresso por usuário: o convidado mantém a chave original; quem tem conta usa 'sqlquest2:<id>' */
 const STATE_KEY = 'sqlquest2' + (Auth.isGuest() ? '' : ':' + Auth.current().id);
@@ -508,23 +509,16 @@ function startExam() {
 }
 
 function beginExam() {
-  clearInterval(examTimer);
-  examTimer = setInterval(() => {
-    if (!exam || exam.done) return clearInterval(examTimer);
-    const left = Math.max(0, exam.endAt - Date.now()), el = $('tim');
-    if (el) { el.textContent = `${String(Math.floor(left / 60000)).padStart(2, '0')}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`; el.classList.toggle('low', left < 300000); }
-    if (left <= 0) finishExam();
-  }, 1000);
   renderExam();
 }
 
 /* simulado em andamento vai para o F5: ids das questões, ordem embaralhada, respostas e prazo */
 const saveExam = () => setView({v: 'simulado', endAt: exam.endAt, i: exam.i, ans: exam.ans, qs: exam.qs.map(x => [x.q.id, x.order])});
 function restoreExam(v) {
-  if (!Array.isArray(v.qs) || !v.qs.length || !isFinite(v.endAt)) return false;
+  if (!Array.isArray(v.qs) || !v.qs.length) return false;
   const qs = v.qs.map(([id, order]) => ({q: ITEMS.find(i => i.id === id), order}));
   if (qs.some(x => !x.q || x.q.kind !== 'quiz' || !Array.isArray(x.order))) return false;
-  exam = {qs, i: Math.min(Math.max(+v.i || 0, 0), qs.length - 1), ans: v.ans || {}, endAt: v.endAt, done: false};
+  exam = {qs, i: Math.min(Math.max(+v.i || 0, 0), qs.length - 1), ans: v.ans || {}, endAt: isFinite(v.endAt) ? v.endAt : Date.now() + EXAM_MIN * 60000, done: false};
   beginExam(); return true;
 }
 
@@ -532,7 +526,7 @@ function renderExam() {
   if (exam.done) return renderExamResult();
   saveExam();
   const e = exam, q = e.qs[e.i], answered = Object.keys(e.ans).length;
-  showPanel(`<header><div><h2>Questão <mark class="mk">${e.i + 1}</mark> de ${e.qs.length}</h2><p class="lede">Simulado · ${e.qs.length} questões · mínimo ${EXAM_PASS}% (referência didática)</p></div><div class="tim" id="tim">--:--</div></header>
+  showPanel(`<header><div><h2>Questão <mark class="mk">${e.i + 1}</mark> de ${e.qs.length}</h2><p class="lede">Simulado · ${e.qs.length} questões · mínimo ${EXAM_PASS}% (referência didática)</p></div></header>
     <div class="qnav">${e.qs.map((_, i) => `<button data-i="${i}" class="${e.ans[i] !== undefined ? 'a' : ''} ${i === e.i ? 'c' : ''}">${i + 1}</button>`).join('')}</div>
     <div class="qtext">${q.q.q}</div><div class="hint">${esc(q.q.track.title)}</div>
     ${q.order.map(oi => `<label class="opt"><input type="radio" name="eq" value="${oi}" ${e.ans[e.i] === oi ? 'checked' : ''}><span>${q.q.options[oi]}</span></label>`).join('')}
@@ -544,11 +538,10 @@ function renderExam() {
   $('eprev').onclick = () => { e.i--; renderExam(); };
   $('enext').onclick = () => { e.i++; renderExam(); };
   $('efinish').onclick = () => { const miss = e.qs.length - Object.keys(e.ans).length; if (!miss || confirm(`Há ${miss} questão(ões) sem resposta. Finalizar mesmo assim?`)) finishExam(); };
-  $('eexit').onclick = () => { if (confirm('Sair do simulado? O progresso dele será perdido.')) { clearInterval(examTimer); exam = null; renderDash(); } };
+  $('eexit').onclick = () => { if (confirm('Sair do simulado? O progresso dele será perdido.')) { exam = null; renderDash(); } };
 }
 
 function finishExam() {
-  clearInterval(examTimer);
   if (!exam || exam.done) return;
   exam.done = true; setView({v: 'roadmap'});
   const c = exam.qs.filter((x, i) => exam.ans[i] === x.q.answer).length;

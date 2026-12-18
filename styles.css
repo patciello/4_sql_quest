@@ -32,7 +32,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,aside::-webkit-scrollbar,main::-
 a,button,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.6 var(--sans);display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--display);font-weight:400;text-wrap:balance;letter-spacing:-.01em}
-td,th,.kpi b,.pc,.score,.tim,.n,#pginfo,.pct{font-variant-numeric:tabular-nums}
+td,th,.kpi b,.pc,.score,.n,#pginfo,.pct{font-variant-numeric:tabular-nums}
 a{color:var(--lime);text-underline-offset:3px}
 .i{flex-shrink:0;vertical-align:-.15em}
 .num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font:600 10px/1 var(--sans)}
@@ -201,7 +201,6 @@ td{padding:8px 14px;border-top:1px solid var(--line)} td.n{color:var(--muted);fo
 .qtext{font-size:17px;margin:6px 0 10px}
 .expl{margin-top:10px;padding:12px 16px;border:1px solid var(--line);background:var(--surface);border-radius:14px;font-size:14.5px}
 .pkg{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:12px 0;font-size:14.5px}
-.tim{font:600 22px var(--mono);color:var(--lime)} .tim.low{color:var(--err)}
 .qnav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .qnav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--text);cursor:pointer;font:600 13px var(--sans);transition:background-color .15s,border-color .15s}
 .qnav button.a{background:var(--lime-soft);border-color:var(--lime-line)} .qnav button.c{outline:2px solid var(--lime);outline-offset:2px}
@@ -472,7 +471,7 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #tabbar button.on::before{opacity:1}
   main{margin-left:0 !important;padding-bottom:calc(var(--tbh) + 16px)}
   #sbScrim{display:none !important}
-  body:is([data-tab=ex],[data-tab=exlist]):has(#lessonView:not(.hidden)) .nav-tab{display:flex;z-index:55;transition:left .25s cubic-bezier(.23,1,.32,1)}
+  body:is([data-tab=ex],[data-tab=exlist]) .nav-tab{display:flex;z-index:55;top:calc(50dvh - 24px);width:44px;height:48px;border-color:var(--lime);background:var(--surface2);box-shadow:2px 2px 10px rgba(0,0,0,.5);transition:left .25s cubic-bezier(.23,1,.32,1)}
   body[data-tab=exlist] .nav-tab{left:min(296px,calc(100vw - 72px))}
   .sb-toggle{pointer-events:none}
   /* a barra lateral fica acima da barra inferior: painel deslizante com as fases (Exercícios, aberto pela aba ›) ou Config em tela cheia */

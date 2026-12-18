@@ -30,7 +30,7 @@ Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um se
 - **Validação por resultado**: o app compara o resultado da sua consulta com o gabarito. Qualquer consulta equivalente é aceita, não só o texto idêntico. Há dica e solução para cada etapa.
 - **Explicações passo a passo** recolhidas por padrão, para você tentar antes de ver a resposta.
 - **Vídeos narrados** próprios em alguns exercícios, num player flutuante que pode ser minimizado.
-- **Simulado Oracle**: 20 questões sorteadas, 30 minutos, aprovação com 65% de acertos.
+- **Simulado Oracle**: 20 questões sorteadas, sem limite de tempo, aprovação com 65% de acertos.
 - **Projeto BiblioTech**: um banco de biblioteca construído etapa por etapa a partir das suas consultas aprovadas. Você pode baixar o pacote `.zip` com o esquema, as cargas de dados, as consultas e um script em Python.
 - **Progresso e métricas no navegador**: o progresso fica no `localStorage`. Um histórico de tentativas, conclusões e simulados é guardado num SQLite local, consultável com `Store.query(...)` no console.
 
