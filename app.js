@@ -266,8 +266,12 @@ function syncTabs(c) { $('ctabs').querySelectorAll('button').forEach(b => b.setA
 $('ctabs').onclick = e => { const b = e.target.closest('button'); if (b) setCard(b.dataset.c, true); };
 document.querySelector('.grid').addEventListener('scroll', () => {
   const g = document.querySelector('.grid'), cs = ['c1', 'c2', 'c3'].filter(c => $(c).offsetParent);
-  syncTabs(cs[Math.round(g.scrollLeft / g.clientWidth)] || 'c1');
+  syncTabs(cs.reduce((m, c) => Math.abs($(c).offsetLeft - g.offsetLeft - g.scrollLeft) < Math.abs($(m).offsetLeft - g.offsetLeft - g.scrollLeft) ? c : m, cs[0] || 'c1'));
 }, {passive: true});
+/* Celular: seletor de exercícios (#parts, mesmo elemento) fica no topo do card Desafio; no computador volta acima das abas */
+matchMedia('(max-width:700px)').addEventListener('change', placeParts);
+function placeParts() { const m = matchMedia('(max-width:700px)').matches; m ? $('c3').prepend($('parts')) : $('ctabs').before($('parts')); }
+placeParts();
 
 /* Explicação detalhada (recolhida) + player flutuante do vídeo narrado */
 function renderLearn() {
