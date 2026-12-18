@@ -471,12 +471,15 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #tabbar button.on{color:var(--lime)}
   #tabbar button.on::before{opacity:1}
   main{margin-left:0 !important;padding-bottom:calc(var(--tbh) + 16px)}
-  .nav-tab,#sbScrim{display:none !important}
+  #sbScrim{display:none !important}
+  body:is([data-tab=ex],[data-tab=exlist]):has(#lessonView:not(.hidden)) .nav-tab{display:flex;z-index:55;transition:left .25s cubic-bezier(.23,1,.32,1)}
+  body[data-tab=exlist] .nav-tab{left:min(296px,calc(100vw - 72px))}
   .sb-toggle{pointer-events:none}
-  /* a barra lateral vira tela cheia acima da barra inferior: lista de fases (Exercícios) ou Config */
-  aside{display:none;flex-direction:column;width:auto;right:0;bottom:var(--tbh);height:auto;z-index:50;opacity:1;visibility:visible;transform:none;padding:16px 16px 24px}
+  /* a barra lateral fica acima da barra inferior: painel deslizante com as fases (Exercícios, aberto pela aba ›) ou Config em tela cheia */
+  aside{display:flex;flex-direction:column;width:min(296px,calc(100vw - 72px));bottom:var(--tbh);height:auto;z-index:50;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-100%);transition:transform .25s cubic-bezier(.23,1,.32,1),opacity .25s ease,visibility 0s .25s;padding:16px 16px 24px}
+  body[data-tab=exlist] aside{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+  body[data-tab=cfg] aside{width:auto;right:0;opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:none;animation:tabin .2s ease-out}
   aside>*{min-width:0 !important;animation:none !important}
-  body[data-tab=exlist] aside,body[data-tab=cfg] aside{display:flex;animation:tabin .2s ease-out}
   body[data-tab=exlist] aside :is(.acct,#installBtn,#exportBtn,#reset,#railPh,#roadmapBtn,#examBtn),
   body[data-tab=cfg] aside :is(h1,.bar,.pc,#nav,#railPh,#roadmapBtn,#examBtn){display:none}
   body[data-tab=exlist] aside .nav,body[data-tab=exlist] details.ph>summary,body[data-tab=exlist] details.trk>summary{min-height:44px}
