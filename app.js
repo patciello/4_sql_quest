@@ -190,7 +190,7 @@ let contentTab = 'home', exScroll = 0, heldExam = null;
 function setTab(t) {
   if (t === 'home' || t === 'sim' || t === 'ex') contentTab = t;
   document.body.dataset.tab = t;
-  const nt = $('navTab'); if (nt) { const o = t === 'exlist'; nt.textContent = o ? '‹' : '›'; nt.setAttribute('aria-label', o ? 'Fechar fases' : 'Abrir fases'); }
+  const nt = $('navTab'); if (nt) { const o = t === 'exlist'; nt.textContent = o ? '‹' : '›'; nt.setAttribute('aria-label', o ? 'Recolher barra lateral' : 'Abrir barra lateral'); }
   document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.t === (t === 'exlist' ? 'ex' : t); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
 }
 function showLesson() { setTab('ex'); $('roadmapBtn').classList.remove('on'); $('lessonView').classList.remove('hidden'); $('panelView').classList.add('hidden'); }

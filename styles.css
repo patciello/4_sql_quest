@@ -377,7 +377,9 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
 .ctopic,.ctitle{display:none}
 @media (max-width:700px){
   main{padding-top:12px}
-  #lessonView>header,.ctabs{display:none}  /* sem cabeçalho nem abas: os cards ocupam a tela */
+  .ctabs,#lessonView>header #badge,#lessonView>header #trk{display:none}  /* sem abas: os cards ocupam a tela; o cabeçalho vira a faixa fina da seta */
+  #lessonView>header{display:block;margin:0 0 4px;padding:calc(env(safe-area-inset-top,0px) + 4px) 0 4px 56px;min-height:calc(env(safe-area-inset-top,0px) + 52px);box-sizing:border-box}
+  #lessonView>header h2{margin:0;font-size:18px;line-height:44px}
   #lessonView{background:radial-gradient(70% 38% at 50% 32%,rgba(230,255,50,.09),transparent 70%)}
   #lessonView .grid,#lessonView .grid.one{display:flex;align-items:center;gap:4px;margin:0 -16px;padding:0 10%;max-width:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
   #lessonView .grid::-webkit-scrollbar{display:none}
@@ -471,8 +473,10 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #tabbar button.on::before{opacity:1}
   main{margin-left:0 !important;padding-bottom:calc(var(--tbh) + 16px)}
   #sbScrim{display:none !important}
-  body:is([data-tab=ex],[data-tab=exlist]) .nav-tab{display:flex;z-index:55;top:calc(50dvh - 24px);width:44px;height:48px;border-color:var(--lime);background:var(--surface2);box-shadow:2px 2px 10px rgba(0,0,0,.5);transition:left .25s cubic-bezier(.23,1,.32,1)}
-  body[data-tab=exlist] .nav-tab{left:min(296px,calc(100vw - 72px))}
+  body:is([data-tab=ex],[data-tab=exlist]) .nav-tab{display:flex;z-index:55;left:12px;top:calc(env(safe-area-inset-top,0px) + 4px);width:44px;height:44px;border:1px solid var(--lime);border-radius:12px;background:var(--surface2);color:var(--lime);font:700 30px/1 var(--sans);padding:0 0 4px;box-shadow:0 2px 8px rgba(0,0,0,.45);transition:left .25s cubic-bezier(.23,1,.32,1)}
+  body[data-tab=exlist] .nav-tab{left:calc(min(296px,100vw - 72px) - 56px)}   /* dentro do painel, no canto direito do cabeçalho */
+  body[data-tab=exlist] aside{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}
+  body[data-tab=exlist] aside h1{min-height:44px;margin:0 0 12px;padding-right:56px}
   .sb-toggle{pointer-events:none}
   /* a barra lateral fica acima da barra inferior: painel deslizante com as fases (Exercícios, aberto pela aba ›) ou Config em tela cheia */
   aside{display:flex;flex-direction:column;width:min(296px,calc(100vw - 72px));bottom:var(--tbh);height:auto;z-index:50;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-100%);transition:transform .25s cubic-bezier(.23,1,.32,1),opacity .25s ease,visibility 0s .25s;padding:16px 16px 24px}
