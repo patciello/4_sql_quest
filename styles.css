@@ -459,3 +459,43 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
 @media (max-width:700px) and (prefers-reduced-motion:reduce){
   aside,aside>*,#sbScrim,.nav-tab{transition:none !important;animation:none !important}
 }
+
+/* ───────── Celular (<=700px): barra inferior com 4 abas; o PC não muda ───────── */
+.cfg-only,#tabbar{display:none}
+@keyframes tabin{from{opacity:0}}
+@media (max-width:700px){
+  body{--tbh:calc(60px + env(safe-area-inset-bottom,0px))}
+  #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:var(--tbh);padding:0 4px env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--line2)}
+  #tabbar button{flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;border:0;background:none;color:var(--text2);font:600 12px/1.15 var(--sans);position:relative;transition:color .2s}
+  #tabbar button::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--lime);opacity:0;transition:opacity .2s}
+  #tabbar button.on{color:var(--lime)}
+  #tabbar button.on::before{opacity:1}
+  main{margin-left:0 !important;padding-bottom:calc(var(--tbh) + 16px)}
+  .nav-tab,#sbScrim{display:none !important}
+  .sb-toggle{pointer-events:none}
+  /* a barra lateral vira tela cheia acima da barra inferior: lista de fases (Exercícios) ou Config */
+  aside{display:none;flex-direction:column;width:auto;right:0;bottom:var(--tbh);height:auto;z-index:50;opacity:1;visibility:visible;transform:none;padding:16px 16px 24px}
+  aside>*{min-width:0 !important;animation:none !important}
+  body[data-tab=exlist] aside,body[data-tab=cfg] aside{display:flex;animation:tabin .2s ease-out}
+  body[data-tab=exlist] aside :is(.acct,#installBtn,#exportBtn,#reset,#railPh,#roadmapBtn,#examBtn),
+  body[data-tab=cfg] aside :is(h1,.bar,.pc,#nav,#railPh,#roadmapBtn,#examBtn){display:none}
+  body[data-tab=exlist] aside .nav,body[data-tab=exlist] details.ph>summary,body[data-tab=exlist] details.trk>summary{min-height:44px}
+  body[data-tab=cfg] aside .cfg-only{display:block}
+  .cfg-only{margin:0 0 12px}
+  h2.cfg-only{order:-1;font-size:28px}
+  .soon{color:var(--muted);font-size:14px;order:99;margin:20px 0 0}
+  body[data-tab=cfg] aside button.b{min-height:48px}
+  body[data-tab=cfg] #acctBtn{min-height:44px}
+  body[data-tab=cfg] .acct .who b,body[data-tab=cfg] .acct .who small{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+  #panelView,#lessonView{animation:tabin .2s ease-out}
+  /* cards, bolinhas, player e aviso descontam a barra */
+  #lessonView .cd{max-height:min(620px,calc(100vh - 174px - var(--tbh)));max-height:min(720px,calc(82dvh - var(--tbh)))}
+  #lessonView .grid{min-height:calc(100dvh - 96px - var(--tbh))}
+  #parts:not(:empty){top:calc((100dvh - var(--tbh)) / 2)}
+  .vfloat{bottom:calc(var(--tbh) + 8px)}
+  #toast{bottom:calc(var(--tbh) + 16px)}
+}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){
+  #tabbar button,#tabbar button::before{transition:none}
+  body[data-tab] aside,#panelView,#lessonView{animation:none !important}
+}

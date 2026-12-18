@@ -184,8 +184,15 @@ function renderNav() {
   $('nav').querySelectorAll('details').forEach(d => d.ontoggle = e => { if (e.target !== d) return; d.open ? openTracks.add(d.dataset.t) : openTracks.delete(d.dataset.t); });
 }
 
-function showLesson() { $('roadmapBtn').classList.remove('on'); $('lessonView').classList.remove('hidden'); $('panelView').classList.add('hidden'); }
-function showPanel(html) { pauseVideo(); $('roadmapBtn').classList.toggle('on', !!(html && html.includes('class="kpis"'))); $('lessonView').classList.add('hidden'); $('panelView').classList.remove('hidden'); if (html !== undefined) $('panelView').innerHTML = html; window.scrollTo(0, 0); }
+/* celular (<=700px): barra inferior; data-tab = home|sim|ex|exlist|cfg (exlist e cfg são a barra lateral em tela cheia). No PC só grava o atributo */
+let contentTab = 'home', exScroll = 0, heldExam = null;
+function setTab(t) {
+  if (t === 'home' || t === 'sim' || t === 'ex') contentTab = t;
+  document.body.dataset.tab = t;
+  document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.t === (t === 'exlist' ? 'ex' : t); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+}
+function showLesson() { setTab('ex'); $('roadmapBtn').classList.remove('on'); $('lessonView').classList.remove('hidden'); $('panelView').classList.add('hidden'); }
+function showPanel(html) { pauseVideo(); setTab(exam ? 'sim' : 'home'); $('roadmapBtn').classList.toggle('on', !!(html && html.includes('class="kpis"'))); $('lessonView').classList.add('hidden'); $('panelView').classList.remove('hidden'); if (html !== undefined) $('panelView').innerHTML = html; window.scrollTo(0, 0); }
 
 function tableHtml(cols, rows) {
   return `<div class="res"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
@@ -778,7 +785,7 @@ if (typeof initSqlJs === 'undefined') {
     $('exportBtn').onclick = () => go(PROJECT.items[PROJECT.items.length - 1].id);
     $('roadmapBtn').onclick = renderDash; $('home').onclick = renderDash;
     const sbMobile = matchMedia('(max-width:1000px)');   // mesmo corte do CSS; no celular a barra não grava o estado
-    const setSidebar = (c, save) => { $('sidebar').classList.toggle('collapsed', c); $('sbToggle').setAttribute('aria-expanded', String(!c)); $('sbToggle').setAttribute('aria-label', c ? 'Expandir barra lateral' : 'Recolher barra lateral'); if (save && !sbMobile.matches) try { localStorage.setItem('sqlquest-sidebar', c ? '1' : '0'); } catch (e) {} };
+    const setSidebar = (c, save) => { if (matchMedia('(max-width:700px)').matches) c = false; $('sidebar').classList.toggle('collapsed', c); $('sbToggle').setAttribute('aria-expanded', String(!c)); $('sbToggle').setAttribute('aria-label', c ? 'Expandir barra lateral' : 'Recolher barra lateral'); if (save && !sbMobile.matches) try { localStorage.setItem('sqlquest-sidebar', c ? '1' : '0'); } catch (e) {} };
     $('sbToggle').onclick = e => { e.stopPropagation(); setSidebar(!$('sidebar').classList.contains('collapsed'), true); };   // stopPropagation: o clique não vai ao h1 (roadmap)
     setSidebar(sbMobile.matches || (() => { try { return localStorage.getItem('sqlquest-sidebar') === '1'; } catch (e) { return false; } })(), false);
     $('sbScrim').onclick = () => setSidebar(true, false);
@@ -788,6 +795,20 @@ if (typeof initSqlJs === 'undefined') {
     $('railPh').onclick = e => { const b = e.target.closest('button'); if (!b) return; openTracks.add(b.dataset.t); renderNav(); setSidebar(false, true); };
     $('acct').addEventListener('click', e => { if (e.target.closest('#avBtn') && $('sidebar').classList.contains('collapsed')) setSidebar(false, true); });
     $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); if (CLOUD_UID) { /* convidado fora, senão a junção traria tudo de volta */ try { [...localOnlyKeys('sqlquest2'), ...localOnlyKeys('sqlquest2_drafts')].forEach(k => localStorage.removeItem(k)); } catch (e) {} Cloud.reset(CLOUD_UID).then(ok => { if (!ok) toast('Sem conexão: progresso local zerado, a nuvem será apagada ao reconectar.'); }); } } };
+    const bb = matchMedia('(max-width:700px)');   // celular: a barra inferior substitui o recolher da barra lateral
+    bb.addEventListener('change', () => setSidebar(bb.matches ? false : sbMobile.matches, false));
+    if (bb.matches) setSidebar(false, false);
+    $('tabbar').addEventListener('click', e => {
+      const t = e.target.closest('button[data-t]')?.dataset.t, was = document.body.dataset.tab;
+      if (!t) return;
+      if (contentTab === 'ex') exScroll = scrollY;
+      if (t === 'cfg') return setTab('cfg');
+      if (t === 'home') { if (contentTab === 'home') return setTab('home'); const x = exam; renderDash(); heldExam = x && !x.done ? x : null; return; }   // renderDash encerra o simulado; guarda para voltar
+      if (t === 'sim') { if (contentTab === 'sim') return setTab('sim'); if (heldExam) { exam = heldExam; heldExam = null; } return exam ? beginExam() : startExam(); }
+      if (was === 'ex' || !cur) return setTab('exlist');   // tocar na aba ativa alterna lista de fases / exercício
+      if (contentTab === 'ex') return setTab('ex');
+      showLesson(); scrollTo(0, exScroll);
+    });
     renderNav(); restoreScreen();   // tela inicial: a em que estava antes do F5 (roadmap se não houver)
     syncCloud();
     const goto = new URLSearchParams(location.search).get('go');   // atalho do PWA (?go=exam)
