@@ -782,6 +782,7 @@ if (typeof initSqlJs === 'undefined') {
     $('sbToggle').onclick = e => { e.stopPropagation(); setSidebar(!$('sidebar').classList.contains('collapsed'), true); };   // stopPropagation: o clique não vai ao h1 (roadmap)
     setSidebar(sbMobile.matches || (() => { try { return localStorage.getItem('sqlquest-sidebar') === '1'; } catch (e) { return false; } })(), false);
     $('sbScrim').onclick = () => setSidebar(true, false);
+    $('navTab').onclick = () => $('sbToggle').click();
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && sbMobile.matches) setSidebar(true, false); });
     $('sidebar').addEventListener('click', e => { if (sbMobile.matches && e.target.closest('button.nav,#roadmapBtn,#examBtn,#exportBtn,#reset,#home')) setSidebar(true, false); });   // no celular, escolher um item fecha a barra
     $('railPh').onclick = e => { const b = e.target.closest('button'); if (!b) return; openTracks.add(b.dataset.t); renderNav(); setSidebar(false, true); };

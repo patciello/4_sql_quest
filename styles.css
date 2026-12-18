@@ -379,10 +379,10 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   main{padding-top:12px}
   #lessonView>header,.ctabs{display:none}  /* sem cabeçalho nem abas: os cards ocupam a tela */
   #lessonView{background:radial-gradient(70% 38% at 50% 32%,rgba(230,255,50,.09),transparent 70%)}
-  #lessonView .grid,#lessonView .grid.one{display:flex;gap:4px;margin:0 -16px;padding:0 10%;max-width:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+  #lessonView .grid,#lessonView .grid.one{display:flex;align-items:center;gap:4px;margin:0 -16px;padding:0 10%;max-width:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
   #lessonView .grid::-webkit-scrollbar{display:none}
   #lessonView .grid>section{display:contents}
-  #lessonView .cd{display:flex;flex-direction:column;align-items:stretch;flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;height:calc(100dvh - 84px);padding:16px 14px;position:relative;z-index:1;
+  #lessonView .cd{display:flex;flex-direction:column;align-items:stretch;flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;height:calc(100dvh - 174px);padding:16px 14px;position:relative;z-index:1;
     background:rgba(28,28,28,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);border-radius:28px;box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
     transform:scale(.88);opacity:.7;filter:blur(1.5px);transition:transform .3s var(--ease-out),opacity .3s,filter .3s}
   #lessonView .cd.act{transform:none;opacity:1;filter:none;z-index:2}
@@ -393,6 +393,21 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #c2 #explain{order:-1}
 }
 @media (max-width:700px){#c2.empty{display:none !important}}
+
+.nav-tab{display:none}
+/* tela do exercício: menu lateral vira aba de 32px, cards mais estreitos com vizinhos visíveis e degradê nas bordas */
+@media (max-width:700px){
+  body:has(#lessonView:not(.hidden)) main{margin-left:0}
+  body:has(#lessonView:not(.hidden)) aside.collapsed{transform:translateX(-100%)}
+  #lessonView{position:relative}
+  #lessonView .grid{margin:0 16px;padding:0 56px;min-height:calc(100dvh - 96px)}
+  #lessonView::before,#lessonView::after{content:"";position:absolute;top:0;bottom:0;width:28px;z-index:3;pointer-events:none}
+  #lessonView::before{left:16px;background:linear-gradient(90deg,var(--bg),transparent)}
+  #lessonView::after{right:16px;background:linear-gradient(270deg,var(--bg),transparent)}
+  #lessonView:has(#c1.act)::before,#lessonView:has(#c3.act)::after{display:none}
+  .nav-tab{position:fixed;left:0;top:12px;z-index:45;display:none;width:32px;height:40px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-left:0;border-radius:0 12px 12px 0;background:var(--surface2);color:var(--lime);font:600 20px/1 var(--sans)}
+  body:has(#lessonView:not(.hidden)) aside.collapsed~.nav-tab{display:flex}
+}
 
 /* exercícios: bolinhas verticais fixas na borda direita (só celular; 2+ exercícios) */
 @media (max-width:700px){
