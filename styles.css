@@ -370,3 +370,18 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
 .vfloat video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;margin-top:8px;background:#000}
 .vfloat.min .vhead::before{content:"Vídeo";padding-left:6px}
 @media (min-width:1001px){.vfloat{bottom:var(--vb,48px)}}  /* deixa o rodapé livre */
+
+/* ───────── Celular: seções do exercício viram 3 cards com deslize lateral ───────── */
+.ctabs{display:none}
+.cd{display:contents}
+@media (max-width:700px){
+  .ctabs{display:flex;gap:6px;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg)}
+  .ctabs button{flex:1 1 0;min-width:0;font:500 14px var(--sans);min-height:44px;padding:6px 4px;border:0;border-bottom:2px solid var(--line2);background:transparent;color:var(--text2);cursor:pointer;overflow-wrap:normal;word-break:normal}
+  .ctabs button[aria-selected="true"]{color:var(--lime);border-bottom-color:var(--lime)}
+  #lessonView .grid,#lessonView .grid.one{display:flex;gap:0;max-width:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin-top:0;scrollbar-width:none}
+  #lessonView .grid::-webkit-scrollbar{display:none}
+  #lessonView .grid>section{display:contents}
+  #lessonView .cd{display:flex;flex-direction:column;flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;max-height:calc(100dvh - 150px);padding:0 2px}
+  #c2 #explain{order:-1}
+}
+@media (max-width:700px){#c2.empty{display:none !important} #ctabs:has(+ .grid #c2.empty) button[data-c=c2]{display:none}}

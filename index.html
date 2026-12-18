@@ -39,13 +39,14 @@
   <div id="lessonView">
     <header><div><small id="trk"></small><h2 id="title"></h2></div><span class="badge" id="badge"></span></header>
     <div class="lab-chips" id="parts" role="group" aria-label="Exercícios da lição"></div>
+    <div class="ctabs" id="ctabs" role="tablist" aria-label="Seções do exercício"><button type="button" role="tab" data-c="c1">Conceitual</button><button type="button" role="tab" data-c="c2">Lab visual</button><button type="button" role="tab" data-c="c3">Desafio</button></div>
     <div class="grid">
       <section>
-        <h3 id="thead" style="margin-top:0"><i data-ic="book" data-size="20"></i>Conceito</h3><div class="theory" id="theory"></div>
-        <div id="lessonLab"></div>
-        <div id="explain"></div>
+        <div class="cd" id="c1"><h3 id="thead" style="margin-top:0"><i data-ic="book" data-size="20"></i>Conceito</h3><div class="theory" id="theory"></div></div>
+        <div class="cd" id="c2"><div id="lessonLab"></div>
+        <div id="explain"></div></div>
       </section>
-      <section>
+      <section><div class="cd" id="c3">
         <h3 style="margin-top:0"><i data-ic="target" data-size="20"></i>Desafio</h3><div class="challenge" id="challenge"></div>
         <div id="lockmsg" class="msg fail hidden"><i data-ic="lock"></i> Conclua a etapa anterior.</div>
         <div id="quiz" class="hidden"></div>
@@ -71,7 +72,7 @@
         <div class="row" style="justify-content:space-between;margin-top:20px">
           <button class="b" id="prev"><i data-ic="arrow-left"></i>Anterior</button><button class="b" id="next">Próxima<i data-ic="arrow-right"></i></button>
         </div>
-      </section>
+      </div></section>
     </div>
     <div id="vfloat" class="vfloat hidden">
       <div class="vhead"><button type="button" id="vsize" aria-label="Redimensionar o vídeo: arraste ou use as setas" title="Redimensionar">⤡</button><button type="button" id="vmove" aria-label="Mover o vídeo: arraste ou use as setas" title="Mover">✥</button><span id="vtitle"></span><button class="b sm ghost hidden" id="vpip" aria-label="Picture-in-Picture: flutuar sobre outras janelas" title="Flutuar sobre outras janelas">PiP</button><button class="b sm ghost" id="vmin" aria-controls="vbody">Minimizar</button></div>

@@ -237,6 +237,8 @@ function go(id) {
   renderLessonLab(cur);
   document.querySelector('.grid').classList.toggle('one', cur.track.group === 'Treino extra' && !$('lessonLab').innerHTML);  // treino sem lab: uma coluna no computador
   $('hints').innerHTML = ''; $('solbox').innerHTML = ''; $('out').innerHTML = ''; hintsShown[id] = 0;
+  $('c2').classList.toggle('empty', !$('lessonLab').innerHTML && !$('explain').innerHTML);  // sem lab nem passo a passo: card/aba somem no celular
+  setCard('c1');
   const isCode = cur.kind === 'query' || cur.kind === 'script';
   $('codeBlock').classList.toggle('hidden', !isCode);
   $('quiz').classList.toggle('hidden', cur.kind !== 'quiz');
@@ -253,6 +255,19 @@ function go(id) {
   $('prev').disabled = i === 0; $('next').disabled = i === ITEMS.length - 1;
     renderNav(); window.scrollTo(0, 0);
 }
+
+/* Celular: abas dos 3 cards (scroll-snap em .grid); no computador .ctabs fica oculto */
+function setCard(c, smooth) {
+  const g = document.querySelector('.grid'), el = $(c);
+  if (el.offsetParent && g.scrollWidth > g.clientWidth) g.scrollTo({left: el.offsetLeft - g.offsetLeft, behavior: smooth ? 'smooth' : 'auto'});
+  syncTabs(c);
+}
+function syncTabs(c) { $('ctabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.c === c)); }
+$('ctabs').onclick = e => { const b = e.target.closest('button'); if (b) setCard(b.dataset.c, true); };
+document.querySelector('.grid').addEventListener('scroll', () => {
+  const g = document.querySelector('.grid'), cs = ['c1', 'c2', 'c3'].filter(c => $(c).offsetParent);
+  syncTabs(cs[Math.round(g.scrollLeft / g.clientWidth)] || 'c1');
+}, {passive: true});
 
 /* Explicação detalhada (recolhida) + player flutuante do vídeo narrado */
 function renderLearn() {
