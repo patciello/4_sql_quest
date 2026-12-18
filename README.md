@@ -19,13 +19,13 @@ Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um se
 ## O que tem hoje
 
 - **Roadmap em 5 fases**, cada uma com objetivo claro:
-  1. **Fundamentos**: SELECT, WHERE, ORDER BY, limites.
-  2. **Juntar e resumir**: JOINs, NULLs, GROUP BY e HAVING.
+  1. **Fundamentos**: SELECT, WHERE, ORDER BY, limites, alias (`AS`) e `COUNT`.
+  2. **Juntar e resumir**: JOINs, NULLs (`IS NULL` e `IS NOT NULL` ficam aqui), GROUP BY e HAVING.
   3. **Alterar dados e estruturas**: INSERT, UPDATE, DELETE, CREATE, ALTER e DROP.
   4. **SQL avançado**: window functions, CTEs, modelagem dimensional (star schema), subqueries e operadores de conjunto.
   5. **Preparação para o exame Oracle + Projeto real**: domínios do exame Oracle SQL (1Z0-071) e o projeto BiblioTech.
-- **Lab visual**: recolhido dentro de cada exercício das fases 2 a 4 (tabelas calculadas no mesmo banco do exercício) e das lições da fase 1; mostra a consulta rodando etapa por etapa.
-- **Treino extra (68 itens)**: 16 exercícios de consultas básicas, 17 de JOIN/NULL/agregações, 9 de INSERT/UPDATE/DELETE/DDL, 16 de subqueries/CASE/conjuntos/janelas e um quiz de 10 pegadinhas de lógica SQL, distribuídos nas fases 1 a 4.
+- **Lab visual**: recolhido dentro de cada exercício das fases 2 a 4 (tabelas calculadas no mesmo banco do exercício) e das lições da fase 1 (incluindo Alias e COUNT); mostra a consulta rodando etapa por etapa.
+- **Treino extra (64 itens)**: 12 exercícios de consultas básicas, 17 de JOIN/NULL/agregações, 9 de INSERT/UPDATE/DELETE/DDL, 16 de subqueries/CASE/conjuntos/janelas e um quiz de 10 pegadinhas de lógica SQL, distribuídos nas fases 1 a 4.
 - **Lições com conceito, esquema visual e amostra dos dados**, seguidas de um desafio no editor SQL.
 - **Validação por resultado**: o app compara o resultado da sua consulta com o gabarito. Qualquer consulta equivalente é aceita, não só o texto idêntico. Há dica e solução para cada etapa; ver a solução pede confirmação e tira o exercício da conta de acertos de primeira.
 - **Explicações passo a passo** recolhidas por padrão, para você tentar antes de ver a resposta.
@@ -60,7 +60,7 @@ SQL_Quest/
 ├── app.js              # interface, navegação, editor, validação, simulado
 ├── content.js          # lições e exercícios
 ├── content_sb.js       # trilha prática (SQL com o banco de exemplo)
-├── content_extra.js    # treino extra: 59 exercícios + quiz de lógica
+├── content_extra.js    # treino extra: 54 exercícios + quiz de lógica, e as lições Alias e COUNT da fase 1
 ├── lab.js              # lab visual (consulta passo a passo)
 ├── pwa.js              # registro do service worker e botão de instalar
 ├── sw.js               # service worker (cache offline)

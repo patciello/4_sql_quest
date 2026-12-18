@@ -18,7 +18,7 @@ const XS = (id, title, dataset, tables, rev, challenge, solution, check, hints, 
   theory: `<p><b>Revise:</b> ${rev}</p>`, challenge, solution, check, starter: o.starter || '', hints, ...(o.mustFail ? {mustFail: o.mustFail} : {})
 });
 
-/* ───────── Treino 1 · consultas básicas (16) ───────── */
+/* ───────── Treino 1 · consultas básicas (12; IS NULL foi para a Fase 2, Alias e COUNT para as lições da Fase 1) ───────── */
 const XA = {id: 'xa', group: 'Treino extra', icon: '🌱', title: 'Treino: consultas básicas', tables: XT_LOJA, items: [
  X('xa01', 'Colunas e tabela', 'loja', ['produtos'], '<code>SELECT colunas FROM tabela</code> escolhe o que aparece.',
    'Liste <code>nome</code> e <code>preco</code> de todos os produtos.',
@@ -588,3 +588,80 @@ WHERE d.sk IS NULL
 ]};
 
 TRACKS.push(XA, XB, XC, XD, XQ, CTE, DIM);
+
+/* ───────── Fase 1 · Alias (AS) e COUNT: exercícios do mesmo assunto juntos num só item (campo `lesson`) ─────────
+   xa10 ("Alias e cálculo") e xa11 ("COUNT") já existiam: saem do treino e viram uma parte de cada lição (ids mantidos,
+   o progresso salvo continua valendo). O roadmap.js põe as duas lições na trilha da Fase 1, antes da revisão. */
+const XL = (id, lesson, title, theory, tables, o) => ({id, title, kind: 'query', dataset: 'cinema', ordered: false, lesson, tables, theory, starter: 'SELECT ', ...o});
+const XA_PULL = (id, o) => Object.assign(XA.items.splice(XA.items.findIndex(i => i.id === id), 1)[0], o);
+
+const ALIAS_T = 'Alias (AS): nomear colunas e tabelas';
+const ALIAS_TH = `<p>Um <strong>alias</strong> é um apelido: dá outro nome a uma coluna, a uma conta ou a uma tabela, só dentro daquele comando. Nada muda no banco.</p>
+<pre>SELECT titulo AS filme,
+       duracao_min / 60.0 AS horas
+FROM filmes AS f;</pre>
+<ul><li>Em coluna e em conta, <code>AS nome</code> define o nome da coluna no resultado.</li><li>Em tabela, o alias abrevia: <code>f.titulo</code>.</li><li>Nome com espaço, acento ou símbolo vai entre <strong>aspas duplas</strong>: <code>AS "Duração (min)"</code>.</li><li>O <code>ORDER BY</code> enxerga o alias da coluna; o <code>WHERE</code> ainda não: repita a conta nele.</li></ul>`
+  + DIF('no <b>Oracle</b>, o alias de <em>tabela</em> não aceita <code>AS</code> (<code>FROM filmes f</code>); o de coluna aceita. Sem aspas, o Oracle mostra o nome em MAIÚSCULAS e o Postgres em minúsculas; com aspas duplas os dois guardam o que você escreveu. Aspas simples em alias só funcionam no SQLite. Nos dois, o <code>WHERE</code> não enxerga alias de coluna (o SQLite deixa passar, mas não conte com isso) e o <code>ORDER BY</code> enxerga. O <code>GROUP BY</code> aceita alias no Postgres, mas não no Oracle (antes do 23ai).');
+const ALIAS_ITEMS = [
+ XL('al1', 'Alias', ALIAS_T, ALIAS_TH, ['filmes'], {
+  challenge: 'Mostre <code>titulo</code> com o nome <code>filme</code> e <code>diretor</code> com o nome <code>direcao</code>, de todos os filmes.',
+  solution: 'SELECT titulo AS filme, diretor AS direcao FROM filmes', starter: 'SELECT titulo AS , \nFROM filmes',
+  hints: ['Depois de cada coluna: AS e o novo nome.', 'SELECT titulo AS filme, diretor AS direcao.'],
+  how: OL('<code>titulo AS filme</code> troca só o nome da coluna no resultado.', 'O mesmo vale para <code>diretor AS direcao</code>.', 'A tabela <code>filmes</code> continua com os nomes de sempre.')}),
+ XA_PULL('xa10', {title: ALIAS_T, lesson: 'Alias', theory: ALIAS_TH,
+  how: OL('<code>preco * 0.9</code> calcula o preço com 10% de desconto em cada linha.', '<code>AS preco_com_desconto</code> dá nome à coluna calculada; sem ele, o título seria a própria conta.')}),
+ XL('al3', 'Alias', ALIAS_T, ALIAS_TH, ['filmes'], {
+  challenge: 'Dê à tabela <code>filmes</code> o alias <code>f</code> e liste <code>titulo</code> e <code>ano</code> dos filmes de <b>2010 em diante</b>, escrevendo <code>f.</code> antes de cada coluna.',
+  solution: 'SELECT f.titulo, f.ano FROM filmes AS f WHERE f.ano >= 2010', starter: 'SELECT f.titulo, \nFROM filmes AS \nWHERE ',
+  hints: ['FROM filmes AS f; depois use f.coluna em todo o comando.', 'WHERE f.ano >= 2010.'],
+  how: OL('<code>FROM filmes AS f</code> dá o apelido <code>f</code> à tabela.', 'Daí em diante, <code>f.titulo</code> e <code>f.ano</code> dizem de qual tabela vem cada coluna, útil quando há JOIN.', 'No Oracle, escreva <code>filmes f</code>, sem o AS.')}),
+ XL('al4', 'Alias', ALIAS_T, ALIAS_TH, ['filmes'], {
+  challenge: 'Mostre <code>titulo</code> como <code>Título do filme</code> e <code>duracao_min</code> como <code>Duração (min)</code>, com <b>esses nomes exatos</b> (maiúsculas, acento, espaço e parênteses).',
+  solution: 'SELECT titulo AS "Título do filme", duracao_min AS "Duração (min)" FROM filmes', starter: 'SELECT titulo AS "", \nFROM filmes',
+  hints: ['Nome com espaço precisa de aspas duplas, não simples.', 'AS "Título do filme", AS "Duração (min)".'],
+  how: OL('Espaços, acentos e parênteses só cabem num alias entre <b>aspas duplas</b>.', 'As aspas guardam o nome exatamente como escrito, inclusive as maiúsculas.', 'Aspas simples servem para texto (valores), não para nomes.')}),
+ XL('al5', 'Alias', ALIAS_T, ALIAS_TH, ['filmes'], {ordered: true,
+  challenge: 'Mostre <code>titulo</code> e <code>horas</code> (duração em horas, <code>ROUND(duracao_min / 60.0, 1)</code>) só dos filmes com <b>mais de 2 horas</b>, do mais longo ao mais curto; empates por título. Use o alias no <code>ORDER BY</code> e repita a conta no <code>WHERE</code>.',
+  solution: 'SELECT titulo, ROUND(duracao_min / 60.0, 1) AS horas FROM filmes WHERE duracao_min / 60.0 > 2 ORDER BY horas DESC, titulo',
+  starter: 'SELECT titulo, \nFROM filmes\nWHERE \nORDER BY ',
+  hints: ['No WHERE, escreva a conta de novo: duracao_min / 60.0 > 2.', 'ORDER BY horas DESC, titulo.'],
+  how: OL('O <code>WHERE</code> roda antes do <code>SELECT</code>: o alias <code>horas</code> ainda não existe, então repita a conta.', 'O <code>SELECT</code> cria <code>horas</code>.', 'O <code>ORDER BY</code> roda por último e já enxerga o alias.')})
+];
+
+const COUNT_T = 'COUNT: contar linhas e valores';
+const COUNT_TH = `<p><code>COUNT</code> conta linhas ou valores e devolve um número só.</p>
+<pre>SELECT COUNT(*),
+       COUNT(col),
+       COUNT(DISTINCT col)
+FROM tabela;</pre>
+<ul><li><code>COUNT(*)</code> conta todas as linhas, mesmo as que têm NULL.</li><li><code>COUNT(coluna)</code> pula as linhas em que a coluna é NULL.</li><li><code>COUNT(DISTINCT coluna)</code> conta cada valor uma vez.</li><li>O <code>WHERE</code> filtra antes de contar.</li><li>Para contar só o que atende a uma condição: <code>COUNT(CASE WHEN condição THEN 1 END)</code>; o <code>CASE</code> devolve NULL no resto, e o COUNT ignora NULL.</li></ul>`
+  + DIF('nos dois, <code>COUNT</code> ignora NULL (menos o <code>COUNT(*)</code>) e devolve 0 em tabela vazia. O Postgres também tem <code>COUNT(*) FILTER (WHERE condição)</code>, que o Oracle não tem; <code>COUNT(CASE WHEN ...)</code> funciona nos dois. Sem alias, a coluna se chama <code>count</code> no Postgres e <code>COUNT(*)</code> no Oracle: use <code>AS</code>.');
+const COUNT_ITEMS = [
+ XA_PULL('xa11', {title: COUNT_T, lesson: 'COUNT', theory: COUNT_TH,
+  how: OL('<code>COUNT(*)</code> conta as linhas da tabela <code>clientes</code>.', '<code>AS total_clientes</code> dá nome ao número.')}),
+ XL('ct1', 'COUNT', COUNT_T, COUNT_TH, ['filmes'], {
+  challenge: 'Quantos filmes foram lançados a partir de <b>2010</b> (inclusive)? Devolva uma coluna chamada <code>lancados_desde_2010</code>.',
+  solution: 'SELECT COUNT(*) AS lancados_desde_2010 FROM filmes WHERE ano >= 2010', starter: 'SELECT COUNT(*) AS \nFROM filmes\nWHERE ',
+  hints: ['O WHERE filtra as linhas antes de o COUNT contar.', 'WHERE ano >= 2010.'],
+  how: OL('<code>WHERE ano &gt;= 2010</code> deixa só os filmes recentes.', '<code>COUNT(*)</code> conta o que sobrou: um número só.')}),
+ XL('ct2', 'COUNT', COUNT_T, COUNT_TH, ['bilheteria'], {
+  challenge: 'Na tabela <code>bilheteria</code>, mostre <code>linhas</code> (<code>COUNT(*)</code>) e <code>com_venda_exterior</code> (quantos têm <code>vendas_internacional</code> preenchida).',
+  solution: 'SELECT COUNT(*) AS linhas, COUNT(vendas_internacional) AS com_venda_exterior FROM bilheteria', starter: 'SELECT  AS linhas,  AS com_venda_exterior\nFROM bilheteria',
+  hints: ['COUNT(coluna) não conta as linhas em que a coluna é NULL.', 'COUNT(vendas_internacional).'],
+  how: OL('<code>COUNT(*)</code> conta as 10 linhas, com ou sem NULL.', '<code>COUNT(vendas_internacional)</code> pula o NULL de um filme e conta 9.', 'A diferença entre os dois mostra quantos valores faltam.')}),
+ XL('ct3', 'COUNT', COUNT_T, COUNT_TH, ['filmes'], {
+  challenge: 'Quantos <b>anos de lançamento diferentes</b> aparecem em <code>filmes</code>? Coluna <code>anos_diferentes</code>.',
+  solution: 'SELECT COUNT(DISTINCT ano) AS anos_diferentes FROM filmes', starter: 'SELECT COUNT() AS anos_diferentes\nFROM filmes',
+  hints: ['Há 11 filmes, mas anos se repetem (2019 aparece duas vezes).', 'COUNT(DISTINCT ano).'],
+  how: OL('<code>COUNT(ano)</code> contaria 11 anos, com repetições.', '<code>COUNT(DISTINCT ano)</code> conta cada ano uma vez: 10.')}),
+ XL('ct4', 'COUNT', COUNT_T, COUNT_TH, ['filmes'], {
+  challenge: 'Numa linha só, mostre <code>total_filmes</code> (todas as linhas), <code>diretores</code> (diretores diferentes) e <code>anos</code> (anos diferentes) de <code>filmes</code>.',
+  solution: 'SELECT COUNT(*) AS total_filmes, COUNT(DISTINCT diretor) AS diretores, COUNT(DISTINCT ano) AS anos FROM filmes', starter: 'SELECT  AS total_filmes,\n        AS diretores,\n        AS anos\nFROM filmes',
+  hints: ['Três contagens separadas por vírgula, cada uma com o seu AS.', 'COUNT(*), COUNT(DISTINCT diretor), COUNT(DISTINCT ano).'],
+  how: OL('Cada <code>COUNT</code> calcula sobre as mesmas linhas.', 'O alias dá nome a cada número, e o resultado é uma linha só.')}),
+ XL('ct5', 'COUNT', COUNT_T, COUNT_TH, ['filmes'], {
+  challenge: 'Numa linha só, mostre <code>recentes</code> (filmes de 2010 em diante) e <code>antigos</code> (filmes de antes de 2010), contando <b>sem usar WHERE</b>.',
+  solution: 'SELECT COUNT(CASE WHEN ano >= 2010 THEN 1 END) AS recentes, COUNT(CASE WHEN ano < 2010 THEN 1 END) AS antigos FROM filmes', starter: 'SELECT COUNT(CASE WHEN  THEN 1 END) AS recentes,\n       COUNT(CASE WHEN  THEN 1 END) AS antigos\nFROM filmes',
+  hints: ['CASE WHEN condição THEN 1 END devolve 1 quando vale e NULL quando não vale.', 'COUNT(CASE WHEN ano >= 2010 THEN 1 END).'],
+  how: OL('<code>CASE WHEN ano &gt;= 2010 THEN 1 END</code> vira 1 para filme recente e NULL para os outros.', '<code>COUNT</code> ignora NULL, então conta só os recentes.', 'A segunda contagem faz o mesmo com a condição oposta: duas contagens na mesma linha, sem WHERE.')})
+];

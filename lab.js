@@ -473,6 +473,57 @@ dim10: ['dw_bad', 'SELECT f.venda_id, f.cliente_sk\nFROM fato_vendas f\nLEFT JOI
 };
 Object.assign(LAB_EX, LAB_DIM);
 
+/* fase 1: Alias (al1–al4, xa10) e COUNT (ct1–ct5, xa11); fase 2: IS NULL / IS NOT NULL (xa13, xa14) */
+const LAB_F1 = {
+al1: ['cinema', 'SELECT titulo AS nome_do_filme,\n       ano AS lancamento\nFROM filmes', [
+  [2, 'FROM', 'Os dados vêm da tabela filmes, com os nomes originais das colunas.', ['filmes', 'SELECT id, titulo, ano FROM filmes', [1, 2]]],
+  [0, 'AS', 'AS dá outro nome só ao resultado: titulo vira nome_do_filme e ano vira lancamento. A tabela não muda.', labR('SELECT titulo AS nome_do_filme,\n       ano AS lancamento\nFROM filmes', [0, 1])]]],
+xa10: ['loja', 'SELECT nome,\n       preco + 25 AS preco_com_frete\nFROM produtos', [
+  [2, 'FROM', 'Cada linha de produtos tem nome e preco.', ['produtos', 'SELECT nome, preco FROM produtos', [0, 1]]],
+  [1, 'A conta', 'O banco calcula preco + 25 em cada linha. Sem alias, o título da coluna seria a própria conta.', ['sem alias', 'SELECT nome, preco + 25 FROM produtos', [1]]],
+  [1, 'AS', 'O alias dá um nome legível à coluna calculada.', labR('SELECT nome,\n       preco + 25 AS preco_com_frete\nFROM produtos', [1])]]],
+al3: ['cinema', 'SELECT f.titulo, f.duracao_min\nFROM filmes AS f\nWHERE f.duracao_min > 140', [
+  [1, 'FROM ... AS f', 'A tabela filmes ganha o apelido f. Daqui em diante, f.coluna aponta para ela.', ['filmes (f)', 'SELECT id, titulo, duracao_min FROM filmes', [1, 2]]],
+  [2, 'WHERE', 'O filtro também usa f.duracao_min: só passa quem tem mais de 140 minutos.', ['filmes (f)', `SELECT id, titulo, duracao_min${labK('duracao_min > 140')} FROM filmes`, [2]]],
+  [0, 'SELECT', 'As colunas saem sem o prefixo f.: o nome do resultado é o da coluna.', labR('SELECT f.titulo, f.duracao_min\nFROM filmes AS f\nWHERE f.duracao_min > 140', [0, 1])]]],
+al4: ['cinema', 'SELECT nome AS "Nome completo",\n       anos_casa AS "Anos de casa"\nFROM equipe', [
+  [2, 'FROM', 'A tabela equipe tem nome e anos_casa, sem espaços nos nomes.', ['equipe', 'SELECT nome, anos_casa FROM equipe', [0, 1]]],
+  [0, 'Aspas duplas', 'Entre aspas duplas o alias aceita espaço e maiúscula, e o cabeçalho sai exatamente assim.', labR('SELECT nome AS "Nome completo",\n       anos_casa AS "Anos de casa"\nFROM equipe', [0, 1])]]],
+al5: ['cinema', 'SELECT titulo, duracao_min - 100 AS extra\nFROM filmes\nWHERE duracao_min - 100 > 30\nORDER BY extra DESC', [
+  [1, 'FROM', 'Tudo começa pelas linhas de filmes.', ['filmes', 'SELECT titulo, duracao_min FROM filmes', [1]]],
+  [2, 'WHERE', 'O WHERE roda antes do SELECT: o alias extra ainda não existe, então a conta se repete aqui.', ['filmes', `SELECT titulo, duracao_min${labK('duracao_min - 100 > 30')} FROM filmes`, [1]]],
+  [0, 'SELECT', 'Só agora o alias extra nasce, nas linhas que passaram.', ['linhas que passaram', 'SELECT titulo, duracao_min - 100 AS extra FROM filmes WHERE duracao_min - 100 > 30', [1]]],
+  [3, 'ORDER BY', 'O ORDER BY roda por último e já enxerga o alias.', labR('SELECT titulo, duracao_min - 100 AS extra\nFROM filmes\nWHERE duracao_min - 100 > 30\nORDER BY extra DESC', [1])]]],
+xa11: ['loja', 'SELECT COUNT(*) AS produtos\nFROM produtos', [
+  [1, 'FROM', 'A tabela produtos tem várias linhas.', ['produtos', 'SELECT id, nome FROM produtos', [0]]],
+  [0, 'COUNT(*)', 'COUNT(*) troca todas as linhas por um único número: quantas linhas existem.', labR('SELECT COUNT(*) AS produtos\nFROM produtos')]]],
+ct1: ['cinema', 'SELECT COUNT(*) AS longos\nFROM filmes\nWHERE duracao_min > 120', [
+  [1, 'FROM', 'Todos os 11 filmes entram.', ['filmes', 'SELECT titulo, duracao_min FROM filmes', [1]]],
+  [2, 'WHERE', 'O WHERE filtra antes de contar: só os de mais de 120 minutos ficam.', ['filmes', `SELECT titulo, duracao_min${labK('duracao_min > 120')} FROM filmes`, [1]]],
+  [0, 'COUNT(*)', 'O COUNT conta as linhas que sobraram.', labR('SELECT COUNT(*) AS longos\nFROM filmes\nWHERE duracao_min > 120')]]],
+ct2: ['cinema', 'SELECT COUNT(*) AS pessoas,\n       COUNT(predio) AS com_predio\nFROM equipe', [
+  [2, 'FROM', 'Caio está sem prédio: o valor é NULL.', ['equipe', `SELECT nome, predio${labW('predio IS NULL')} FROM equipe`, [1]]],
+  [0, 'COUNT(*) × COUNT(coluna)', 'COUNT(*) conta as 9 linhas. COUNT(predio) pula o NULL e conta 8.', labR('SELECT COUNT(*) AS pessoas,\n       COUNT(predio) AS com_predio\nFROM equipe', [0, 1])]]],
+ct3: ['cinema', 'SELECT COUNT(DISTINCT funcao) AS funcoes\nFROM equipe', [
+  [1, 'FROM', 'As funções se repetem: cada cor é uma função diferente.', ['equipe', `SELECT nome, funcao${labG('funcao')} FROM equipe ORDER BY funcao, nome`, [1]]],
+  [0, 'COUNT(DISTINCT)', 'Cada função conta uma vez só: cinco cores, cinco funções.', labR('SELECT COUNT(DISTINCT funcao) AS funcoes\nFROM equipe')]]],
+ct4: ['cinema', 'SELECT COUNT(*) AS pessoas,\n       COUNT(DISTINCT funcao) AS funcoes,\n       COUNT(DISTINCT predio) AS predios\nFROM equipe', [
+  [3, 'FROM', 'Todas as contagens leem as mesmas linhas de equipe.', ['equipe', 'SELECT nome, funcao, predio FROM equipe', [1, 2]]],
+  [0, 'Três COUNT', 'Cada COUNT recebe o seu alias e o resultado é uma linha só. COUNT(DISTINCT predio) ignora o NULL.', labR('SELECT COUNT(*) AS pessoas,\n       COUNT(DISTINCT funcao) AS funcoes,\n       COUNT(DISTINCT predio) AS predios\nFROM equipe', [0, 1, 2])]]],
+ct5: ['cinema', 'SELECT COUNT(CASE WHEN anos_casa >= 5 THEN 1 END) AS veteranos,\n       COUNT(CASE WHEN anos_casa < 5 THEN 1 END) AS novatos\nFROM equipe', [
+  [0, 'CASE devolve 1 ou NULL', 'Cada CASE vira 1 quando a condição vale e NULL quando não vale.', ['equipe', 'SELECT nome, anos_casa, CASE WHEN anos_casa >= 5 THEN 1 END AS veterano, CASE WHEN anos_casa < 5 THEN 1 END AS novato FROM equipe', [2, 3]]],
+  [0, 'COUNT ignora NULL', 'Cada COUNT conta só os 1: duas contagens na mesma linha, sem WHERE.', labR('SELECT COUNT(CASE WHEN anos_casa >= 5 THEN 1 END) AS veteranos,\n       COUNT(CASE WHEN anos_casa < 5 THEN 1 END) AS novatos\nFROM equipe', [0, 1])]]],
+xa13: ['rh', 'SELECT nome, departamento_id\nFROM funcionarios\nWHERE departamento_id IS NOT NULL', [
+  [1, 'FROM', 'Uma pessoa está sem departamento (NULL).', ['funcionarios', `SELECT nome, departamento_id${labW('departamento_id IS NULL')} FROM funcionarios`, [1]]],
+  [2, 'IS NOT NULL', 'Fica só quem tem valor na coluna.', ['funcionarios', `SELECT nome, departamento_id${labK('departamento_id IS NOT NULL')} FROM funcionarios`, [1]]],
+  [0, 'SELECT', 'Resultado sem a linha com NULL.', labR('SELECT nome, departamento_id\nFROM funcionarios\nWHERE departamento_id IS NOT NULL', [1])]]],
+xa14: ['rh', 'SELECT nome\nFROM funcionarios\nWHERE gerente_id IS NULL', [
+  [1, 'NULL', 'Quem não tem gerente está com gerente_id NULL (a diretora).', ['funcionarios', `SELECT nome, gerente_id${labW('gerente_id IS NULL')} FROM funcionarios`, [1]]],
+  [2, '= NULL não funciona', 'Comparar com = nunca dá verdadeiro: não volta linha nenhuma.', ['WHERE gerente_id = NULL', 'SELECT nome FROM funcionarios WHERE gerente_id = NULL']],
+  [2, 'IS NULL', 'IS NULL é o teste certo.', labR('SELECT nome\nFROM funcionarios\nWHERE gerente_id IS NULL')]]]
+};
+Object.assign(LAB_EX, LAB_F1);
+
 /* roda as consultas do lab e devolve o mesmo formato dos labs fixos */
 function labQuery(ds, [label, query, hc, setup]) {
   const db = newDb(SEEDS[ds]);
