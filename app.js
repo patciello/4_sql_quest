@@ -391,8 +391,8 @@ function complete(item) {
 }
 
 /* ───────── Atalho Ctrl+Enter: executa; após acerto, avança ───────── */
-const RUN_LABEL = ic('play', 14) + 'Executar e validar <kbd>Ctrl</kbd>+<kbd>Enter</kbd>';
-const NEXT_LABEL = ic('arrow-right', 16) + 'Próximo exercício <kbd>Ctrl</kbd>+<kbd>Enter</kbd>';
+const RUN_LABEL = ic('play', 14) + 'Executar e validar <span class="kbs"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>';
+const NEXT_LABEL = ic('arrow-right', 16) + 'Próximo exercício <span class="kbs"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>';
 let passedNow = false;
 function setPassed(v) {
   passedNow = v;
