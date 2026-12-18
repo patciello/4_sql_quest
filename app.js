@@ -238,6 +238,7 @@ function go(id) {
   document.querySelector('.grid').classList.toggle('one', cur.track.group === 'Treino extra' && !$('lessonLab').innerHTML);  // treino sem lab: uma coluna no computador
   $('hints').innerHTML = ''; $('solbox').innerHTML = ''; $('out').innerHTML = ''; hintsShown[id] = 0;
   $('c2').classList.toggle('empty', !$('lessonLab').innerHTML && !$('explain').innerHTML);  // sem lab nem passo a passo: card/aba somem no celular
+  $('ctopic').textContent = cur.title;
   setCard('c1');
   const isCode = cur.kind === 'query' || cur.kind === 'script';
   $('codeBlock').classList.toggle('hidden', !isCode);
@@ -259,19 +260,17 @@ function go(id) {
 /* Celular: abas dos 3 cards (scroll-snap em .grid); no computador .ctabs fica oculto */
 function setCard(c, smooth) {
   const g = document.querySelector('.grid'), el = $(c);
-  if (el.offsetParent && g.scrollWidth > g.clientWidth) g.scrollTo({left: el.offsetLeft - g.offsetLeft, behavior: smooth ? 'smooth' : 'auto'});
+  if (el.offsetParent && g.scrollWidth > g.clientWidth) g.scrollTo({left: el.offsetLeft - g.offsetLeft + (el.offsetWidth - g.clientWidth) / 2, behavior: smooth ? 'smooth' : 'auto'});
   syncTabs(c);
 }
-function syncTabs(c) { $('ctabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.c === c)); }
+function syncTabs(c) { ['c1', 'c2', 'c3'].forEach(k => $(k).classList.toggle('act', k === c)); $('ctabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.c === c)); }
 $('ctabs').onclick = e => { const b = e.target.closest('button'); if (b) setCard(b.dataset.c, true); };
 document.querySelector('.grid').addEventListener('scroll', () => {
   const g = document.querySelector('.grid'), cs = ['c1', 'c2', 'c3'].filter(c => $(c).offsetParent);
-  syncTabs(cs.reduce((m, c) => Math.abs($(c).offsetLeft - g.offsetLeft - g.scrollLeft) < Math.abs($(m).offsetLeft - g.offsetLeft - g.scrollLeft) ? c : m, cs[0] || 'c1'));
+  syncTabs(cs.reduce((m, c) => { const d = k => Math.abs($(k).offsetLeft - g.offsetLeft + $(k).offsetWidth / 2 - g.scrollLeft - g.clientWidth / 2); return d(c) < d(m) ? c : m; }, cs[0] || 'c1'));
 }, {passive: true});
-/* Celular: seletor de exercícios (#parts, mesmo elemento) fica no topo do card Desafio; no computador volta acima das abas */
-matchMedia('(max-width:700px)').addEventListener('change', placeParts);
-function placeParts() { const m = matchMedia('(max-width:700px)').matches; m ? $('c3').prepend($('parts')) : $('ctabs').before($('parts')); }
-placeParts();
+/* Celular: toque num card vizinho o traz para o centro */
+document.querySelector('.grid').addEventListener('click', e => { const c = e.target.closest('.cd'); if (c && matchMedia('(max-width:700px)').matches && !c.classList.contains('act')) { e.preventDefault(); e.stopPropagation(); setCard(c.id, true); } }, true);
 
 /* Explicação detalhada (recolhida) + player flutuante do vídeo narrado */
 function renderLearn() {
@@ -367,7 +366,7 @@ $('vmin').onclick = () => { setVideoMin(!vmin); try { localStorage.setItem(VMIN_
 
 function setBadge() {
   const d = isDone(cur.id), ps = lessonParts(cur);
-  $('parts').innerHTML = ps.length < 2 ? '' : ps.map((p, k) => `<button class="lab-chip ${p === cur ? 'on' : ''}" data-id="${p.id}" aria-pressed="${p === cur}">Exercício ${k + 1}${isDone(p.id) ? ' ' + ic('check', 13) : ''}</button>`).join('');
+  $('parts').innerHTML = ps.length < 2 ? '' : ps.map((p, k) => `<button class="lab-chip ${p === cur ? 'on' : ''} ${isDone(p.id) ? 'done' : ''}" data-id="${p.id}" aria-label="Exercício ${k + 1}" aria-pressed="${p === cur}">Exercício ${k + 1}${isDone(p.id) ? ' ' + ic('check', 13) : ''}</button>`).join('');
   $('parts').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.id));
   $('badge').innerHTML = d ? ic('check', 13) + ' Concluído' : 'Em andamento';
   $('badge').className = 'badge' + (d ? ' ok' : '');

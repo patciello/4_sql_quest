@@ -371,19 +371,38 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
 .vfloat.min .vhead::before{content:"Vídeo";padding-left:6px}
 @media (min-width:1001px){.vfloat{bottom:var(--vb,48px)}}  /* deixa o rodapé livre */
 
-/* ───────── Celular: seções do exercício viram 3 cards com deslize lateral ───────── */
+/* ───────── Celular: seções do exercício viram 3 cards de vidro com deslize lateral ───────── */
 .ctabs{display:none}
 .cd{display:contents}
+.ctopic,.ctitle{display:none}
 @media (max-width:700px){
-  .ctabs{display:flex;gap:6px;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg)}
-  .ctabs button{flex:1 1 0;min-width:0;font:500 14px var(--sans);min-height:44px;padding:6px 4px;border:0;border-bottom:2px solid var(--line2);background:transparent;color:var(--text2);cursor:pointer;overflow-wrap:normal;word-break:normal}
-  .ctabs button[aria-selected="true"]{color:var(--lime);border-bottom-color:var(--lime)}
-  #lessonView .grid,#lessonView .grid.one{display:flex;gap:12px;padding:0 0 4px;max-width:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin-top:0;scrollbar-width:none}
+  main{padding-top:12px}
+  #lessonView>header,.ctabs{display:none}  /* sem cabeçalho nem abas: os cards ocupam a tela */
+  #lessonView{background:radial-gradient(70% 38% at 50% 32%,rgba(230,255,50,.09),transparent 70%)}
+  #lessonView .grid,#lessonView .grid.one{display:flex;gap:4px;margin:0 -16px;padding:0 10%;max-width:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
   #lessonView .grid::-webkit-scrollbar{display:none}
-  #lessonView .grid::after{content:"";flex:0 0 14%}  /* deixa o último card alinhar ao início */
   #lessonView .grid>section{display:contents}
-  #lessonView .cd{display:flex;flex-direction:column;flex:0 0 87%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;height:calc(100dvh - 215px);padding:16px 14px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-  #c3>.lab-chips{margin:0 0 12px}  /* seletor de exercícios vai para o topo do card Desafio (JS) */
+  #lessonView .cd{display:flex;flex-direction:column;align-items:stretch;flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;height:calc(100dvh - 84px);padding:16px 14px;position:relative;z-index:1;
+    background:rgba(28,28,28,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);border-radius:28px;box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+    transform:scale(.88);opacity:.7;filter:blur(1.5px);transition:transform .3s var(--ease-out),opacity .3s,filter .3s}
+  #lessonView .cd.act{transform:none;opacity:1;filter:none;z-index:2}
+  .ctitle{display:block;margin:0 0 10px;text-align:center;font:600 13px var(--sans);letter-spacing:.04em;color:var(--lime)}
+  .ctopic{display:block;margin:0 0 10px;text-align:center;font:400 24px/1.15 var(--display)}
+  #thead,#c3>h3:first-of-type{display:none}  /* o título do card já vem de .ctitle */
+  #lessonView .cd>*{min-width:0;max-width:100%}
   #c2 #explain{order:-1}
 }
-@media (max-width:700px){#c2.empty{display:none !important} #ctabs:has(+ .grid #c2.empty) button[data-c=c2]{display:none}}
+@media (max-width:700px){#c2.empty{display:none !important}}
+
+/* exercícios: bolinhas verticais fixas na borda direita (só celular; 2+ exercícios) */
+@media (max-width:700px){
+  #parts:not(:empty){position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;margin:0;gap:0}
+  .lab-chip{font-size:0;min-height:32px;width:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;position:relative}
+  .lab-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line2);transition:all .2s}
+  .lab-chip.on::before{width:14px;height:14px;background:var(--lime);box-shadow:0 0 0 3px var(--lime-soft)}
+  .lab-chip svg{width:18px;height:18px;position:absolute}
+  .lab-chip.done::before{display:none}
+  .lab-chip.done svg{background:var(--lime);color:var(--lime-ink);border-radius:50%;padding:3px;box-sizing:border-box;opacity:.55}
+  .lab-chip.done.on svg{width:24px;height:24px;opacity:1}
+  .vfloat{right:auto;left:72px;bottom:8px}  /* canto inferior esquerdo, abaixo dos cards: não cobre Executar e validar */
+}
