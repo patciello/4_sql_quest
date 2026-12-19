@@ -28,6 +28,11 @@ const CLOUD_UID = Auth.current().id.startsWith('fb_') ? Auth.current().id.slice(
 const saveDrafts = () => { try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch (e) {} if (CLOUD_UID) Cloud.push(CLOUD_UID, state, drafts); };
 const keepDraft = () => { if (cur && cm && cur.kind !== 'quiz' && cur.kind !== 'export') { if (cm.isClean()) return; drafts[cur.id] = cm.getValue(); cm.markClean(); saveDrafts(); } };  // só o que foi editado conta como mais novo
 addEventListener('beforeunload', keepDraft);
+/* retomada: exercício e card onde o aluno parou, em chave própria (fora do state, que a nuvem sobrescreve) */
+const POS_KEY = STATE_KEY.replace('sqlquest2', 'sqlquest2_pos');
+let pos = (() => { try { return JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (e) { return {}; } })();
+const savePos = (id, c) => { pos = {id, c}; try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch (e) {} };
+const posId = () => ITEMS.some(i => i.id === pos.id) ? pos.id : ITEMS.some(i => i.id === state.current) ? state.current : ITEMS[0].id;
 if (!ITEMS.some(i => i.id === state.current)) state.current = ITEMS[0].id;
 const attempt = id => { state.stats.attempts[id] = (state.stats.attempts[id] || 0) + 1; };
 const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} if (CLOUD_UID) Cloud.push(CLOUD_UID, state, drafts); };
@@ -171,7 +176,7 @@ function renderNav() {
     const d = t.items.filter(i => isDone(i.id)).length;
     const open = openTracks.has(t.id) || (cur && cur.track === t);
     return `<details class="trk" data-t="${t.id}" ${open ? 'open' : ''}><summary><span title="${esc(t.title)}">${icoOf(t.icon)}<span class="tx">${esc(t.title)}</span></span><span class="n">${d}/${t.items.length}</span></summary>` +
-      t.items.filter(i => lessonParts(i)[0] === i).map(i => { const ps = lessonParts(i), to = ps.find(p => !isDone(p.id)) || i; return `<button class="nav ${ps.includes(cur) ? 'on' : ''} ${locked(i) ? 'lock' : ''}" data-id="${to.id}" title="${esc(i.title)}">${ps.every(p => isDone(p.id)) ? ic('check-circle', 14) : locked(i) ? ic('lock', 14) : kindIcon(i)}<span class="tx">${esc(i.title)}</span></button>`; }).join('') + '</details>';
+      t.items.filter(i => lessonParts(i)[0] === i).map(i => { const ps = lessonParts(i), to = ps.find(p => p.id === pos.id) || ps.find(p => !isDone(p.id)) || i; return `<button class="nav ${ps.includes(cur) ? 'on' : ''} ${locked(i) ? 'lock' : ''}" data-id="${to.id}" title="${esc(i.title)}">${ps.every(p => isDone(p.id)) ? ic('check-circle', 14) : locked(i) ? ic('lock', 14) : kindIcon(i)}<span class="tx">${esc(i.title)}</span></button>`; }).join('') + '</details>';
   };
   $('nav').innerHTML = PHASES.map(p => {
     const items = phaseItems(p), d = items.filter(i => isDone(i.id)).length;
@@ -223,9 +228,10 @@ function renderSchema(item) {
   $('schema').innerHTML = schemaHtml; $('sample').innerHTML = sampleHtml;
 }
 
-function go(id) {
+function go(id, card = 'c1') {
   keepDraft(); stopExam();
   showLesson();
+  savePos(id, card);
   if (state.current !== id) { state.current = id; save(); }  // reabrir no F5 não marca o local como mais novo que a nuvem
   setView({v: 'aula', id}); cur = ITEMS.find(i => i.id === id);
   setPassed(false);
@@ -248,7 +254,7 @@ function go(id) {
   $('hints').innerHTML = ''; $('solbox').innerHTML = ''; $('out').innerHTML = ''; hintsShown[id] = 0;
   $('c2').classList.toggle('empty', !$('lessonLab').innerHTML && !$('explain').innerHTML);  // sem lab nem passo a passo: card/aba somem no celular
   $('ctopic').textContent = cur.title;
-  setCard('c1');
+  setCard(card === 'c2' && $('c2').classList.contains('empty') ? 'c1' : card);
   const isCode = cur.kind === 'query' || cur.kind === 'script';
   $('codeBlock').classList.toggle('hidden', !isCode);
   $('quiz').classList.toggle('hidden', cur.kind !== 'quiz');
@@ -263,7 +269,7 @@ function go(id) {
   if (cur.kind === 'quiz') renderQuiz();
   if (cur.kind === 'export') renderExport();
   $('prev').disabled = i === 0; $('next').disabled = i === ITEMS.length - 1;
-    renderNav(); window.scrollTo(0, 0);
+    renderNav(); window.scrollTo(0, 0); fitCards();
 }
 
 /* Celular: abas dos 3 cards (scroll-snap em .grid); no computador .ctabs fica oculto */
@@ -272,7 +278,7 @@ function setCard(c, smooth) {
   if (el.offsetParent && g.scrollWidth > g.clientWidth) g.scrollTo({left: el.offsetLeft - g.offsetLeft + (el.offsetWidth - g.clientWidth) / 2, behavior: smooth ? 'smooth' : 'auto'});
   syncTabs(c);
 }
-function syncTabs(c) { ['c1', 'c2', 'c3'].forEach(k => $(k).classList.toggle('act', k === c)); $('ctabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.c === c)); }
+function syncTabs(c) { if (cur && pos.id === cur.id && pos.c !== c) savePos(cur.id, c); ['c1', 'c2', 'c3'].forEach(k => $(k).classList.toggle('act', k === c)); $('ctabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.c === c)); }
 $('ctabs').onclick = e => { const b = e.target.closest('button'); if (b) setCard(b.dataset.c, true); };
 document.querySelector('.grid').addEventListener('scroll', () => {
   const g = document.querySelector('.grid'), cs = ['c1', 'c2', 'c3'].filter(c => $(c).offsetParent);
@@ -280,6 +286,51 @@ document.querySelector('.grid').addEventListener('scroll', () => {
 }, {passive: true});
 /* Celular: toque num card vizinho o traz para o centro */
 document.querySelector('.grid').addEventListener('click', e => { const c = e.target.closest('.cd'); if (c && matchMedia('(max-width:700px)').matches && !c.classList.contains('act')) { e.preventDefault(); e.stopPropagation(); setCard(c.id, true); } }, true);
+
+/* Celular: sem rolagem nos cards; o conteúdo que não cabe encolhe (--z, até 45%) e é refeito quando o card muda */
+const mobile = () => matchMedia('(max-width:700px)').matches;
+let fitting = false;
+function fitCards() {
+  if (!mobile() || fitting) return;
+  fitting = true;
+  const cds = [...document.querySelectorAll('.cd')].filter(c => c.offsetParent);
+  cds.forEach(c => c.style.removeProperty('--z'));
+  cds.forEach(c => { let z = 1; while (c.scrollHeight - c.clientHeight > 1 && z > .45) c.style.setProperty('--z', z = Math.round((z - .03) * 100) / 100); });
+  if (cm) cm.refresh();
+  fitObs.takeRecords(); fitting = false;
+}
+let fitT; const fitSoon = () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitCards); };
+const fitObs = new MutationObserver(fitSoon);
+['c1', 'c2', 'c3'].forEach(c => fitObs.observe($(c), {childList: true, subtree: true, characterData: true}));
+addEventListener('resize', fitSoon);
+/* Celular: swipe vertical = exercício anterior/próximo; horizontal = card anterior/próximo (só se começou na área dos cards). Eixo travado nos primeiros 10px */
+(() => {
+  let g = null;
+  const lv = $('lessonView');
+  lv.addEventListener('pointerdown', e => {
+    if (!mobile() || e.pointerType === 'mouse' || e.target.closest('.pop-backdrop')) return;
+    g = {x: e.clientX, y: e.clientY, id: e.pointerId, ax: null, inGrid: !!e.target.closest('.grid')};
+  });
+  lv.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id || g.ax) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 10) g.ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  });
+  const end = e => {
+    const s = g; g = null;
+    if (!s || e.pointerId !== s.id || e.type === 'pointercancel' || !s.ax) return;
+    const d = s.ax === 'x' ? e.clientX - s.x : e.clientY - s.y;
+    if (Math.abs(d) < 40) return;
+    if (s.ax === 'y') {
+      const i = ITEMS.indexOf(cur) + (d < 0 ? 1 : -1);
+      if (cur && ITEMS[i]) go(ITEMS[i].id, ['c1', 'c2', 'c3'].find(c => $(c).classList.contains('act')));
+    } else if (s.inGrid) {
+      const cs = ['c1', 'c2', 'c3'].filter(c => $(c).offsetParent), i = cs.findIndex(c => $(c).classList.contains('act')) + (d < 0 ? 1 : -1);
+      if (cs[i]) setCard(cs[i], true);
+    }
+  };
+  lv.addEventListener('pointerup', end); lv.addEventListener('pointercancel', end);
+})();
 
 /* Explicação detalhada (recolhida) + player flutuante do vídeo narrado */
 function renderLearn() {
@@ -376,7 +427,7 @@ $('vmin').onclick = () => { setVideoMin(!vmin); try { localStorage.setItem(VMIN_
 function setBadge() {
   const d = isDone(cur.id), ps = lessonParts(cur);
   $('parts').innerHTML = ps.length < 2 ? '' : ps.map((p, k) => `<button class="lab-chip ${p === cur ? 'on' : ''} ${isDone(p.id) ? 'done' : ''}" data-id="${p.id}" aria-label="Exercício ${k + 1}" aria-pressed="${p === cur}">Exercício ${k + 1}${isDone(p.id) ? ' ' + ic('check', 13) : ''}</button>`).join('');
-  $('parts').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.id));
+  $('parts').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.id, 'c3'));
   $('badge').innerHTML = d ? ic('check', 13) + ' Concluído' : 'Em andamento';
   $('badge').className = 'badge' + (d ? ' ok' : '');
 }
@@ -432,7 +483,7 @@ function finish(v, user, sql, label) {
     `<div class="pg"><span>${esc(label)}</span><select id="size" title="Linhas por página"><option>5</option><option selected>10</option><option>25</option><option>50</option></select>
      <button class="b sm" id="pp" aria-label="Página anterior">${ic('arrow-left', 14)}</button><button class="b sm" id="pn" aria-label="Próxima página">${ic('arrow-right', 14)}</button><span id="pginfo"></span></div>
      <div id="res"></div>`;
-  showResult(user);
+  showResult(user, mobile() ? 5 : 10); if (mobile()) $('size').value = '5';
 }
 
 /* ───────── Execução de exercícios ───────── */
@@ -731,7 +782,7 @@ function selfTest() {
 /* F5: volta à lição, ao simulado (com o prazo original) ou ao roadmap; valor inválido ou antigo cai no roadmap */
 function restoreScreen() {
   const v = getView();
-  if (v.v === 'aula' && ITEMS.some(i => i.id === v.id)) return go(v.id);
+  if (v.v === 'aula' && ITEMS.some(i => i.id === v.id)) return go(v.id, pos.id === v.id ? pos.c : 'c1');
   if (v.v === 'simulado') { try { if (restoreExam(v)) return; } catch (e) { stopExam(); } }
   renderDash();
 }
@@ -799,7 +850,7 @@ if (typeof initSqlJs === 'undefined') {
       if (t === 'cfg') return setTab('cfg');
       if (t === 'home') { if (contentTab === 'home') return setTab('home'); const x = exam; renderDash(); heldExam = x && !x.done ? x : null; return; }   // renderDash encerra o simulado; guarda para voltar
       if (t === 'sim') { if (contentTab === 'sim') return setTab('sim'); if (heldExam) { exam = heldExam; heldExam = null; } return exam ? beginExam() : startExam(); }
-      if (!cur) { go(ITEMS.some(i => i.id === state.current) ? state.current : ITEMS[0].id); return setTab('exlist'); }   // sem exercício aberto: abre a última lição (ou a primeira) e a barra por cima; com exercício, a seta › abre o painel
+      if (!cur) { const id = posId(); go(id, pos.id === id ? pos.c : 'c1'); return setTab('exlist'); }   // sem exercício aberto: abre a última lição (ou a primeira) e a barra por cima; com exercício, a seta › abre o painel
       if (contentTab === 'ex') return setTab('ex');
       showLesson(); scrollTo(0, exScroll);
     });

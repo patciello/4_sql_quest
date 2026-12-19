@@ -381,10 +381,10 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #lessonView>header{display:block;margin:0 0 4px;padding:calc(env(safe-area-inset-top,0px) + 4px) 0 4px 56px;min-height:calc(env(safe-area-inset-top,0px) + 52px);box-sizing:border-box}
   #lessonView>header h2{margin:0;font-size:18px;line-height:44px}
   #lessonView{background:radial-gradient(70% 38% at 50% 32%,rgba(230,255,50,.09),transparent 70%)}
-  #lessonView .grid,#lessonView .grid.one{display:flex;align-items:center;gap:4px;margin:0 -16px;padding:0 10%;max-width:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+  #lessonView .grid,#lessonView .grid.one{display:flex;align-items:center;gap:4px;margin:0 -16px;padding:0 10%;max-width:none;overflow:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
   #lessonView .grid::-webkit-scrollbar{display:none}
   #lessonView .grid>section{display:contents}
-  #lessonView .cd{display:flex;flex-direction:column;align-items:stretch;flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;height:calc(100dvh - 174px);padding:16px 14px;position:relative;z-index:1;
+  #lessonView .cd{display:flex;flex-direction:column;align-items:stretch;flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;height:calc(100dvh - 174px);padding:16px 14px;position:relative;z-index:1;
     background:rgba(28,28,28,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);border-radius:28px;box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
     transform:scale(.88);opacity:.7;filter:blur(1.5px);transition:transform .3s var(--ease-out),opacity .3s,filter .3s}
   #lessonView .cd.act{transform:none;opacity:1;filter:none;z-index:2}
@@ -426,27 +426,38 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
 
 /* celular: card cabe na tela útil (dvh, com fallback vh) e o conteúdo se compacta; o que sobrar rola dentro do card */
 @media (max-width:700px){
-  #lessonView .cd{height:auto;max-height:min(620px,calc(100vh - 174px));max-height:min(82dvh,720px);margin:0;gap:6px;padding:12px;font-size:14.5px;border-radius:20px;overscroll-behavior:contain}
+  #lessonView .cd{height:auto;max-height:min(620px,calc(100vh - 174px));max-height:min(82dvh,720px);margin:0;gap:calc(6px*var(--z,1));padding:calc(12px*var(--z,1));font-size:calc(14.5px*var(--z,1));border-radius:20px}
   #lessonView .grid{display:grid;grid-auto-flow:column;grid-auto-columns:100%;grid-template-columns:none;align-items:stretch;align-content:center;padding:0 32px}
-  .ctitle{margin:0 0 8px;font-size:12px}
-  .ctopic{font-size:19px;margin:0 0 8px}
-  #lessonView .cd .theory{font-size:14px;line-height:1.45}
-  #lessonView .cd .theory p,#lessonView .cd .theory ul{margin:0 0 8px}
-  #lessonView .cd pre{margin:8px 0;padding:8px 10px;border-radius:12px;font-size:12px}
+  .ctitle{margin:0 0 calc(8px*var(--z,1));font-size:calc(12px*var(--z,1))}
+  .ctopic{font-size:calc(19px*var(--z,1));margin:0 0 calc(8px*var(--z,1))}
+  #lessonView .cd .theory{font-size:calc(14px*var(--z,1));line-height:1.45}
+  #lessonView .cd .theory p,#lessonView .cd .theory ul{margin:0 0 calc(8px*var(--z,1))}
+  #lessonView .cd pre{margin:calc(8px*var(--z,1)) 0;padding:calc(8px*var(--z,1)) 10px;border-radius:12px;font-size:calc(12px*var(--z,1))}
   #lessonView .cd details{margin:0 0 8px;padding:8px 12px;border-radius:12px}
-  #c3 .challenge{padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.4}
+  #c3 .challenge{padding:8px 12px;border-radius:12px;font-size:calc(13px*var(--z,1));line-height:1.4}
   #c3 .challenge p{margin:0}
-  #c3 .CodeMirror{margin:8px 0;font-size:12px;min-height:130px;border-radius:12px}
-  #c3 .CodeMirror-scroll{min-height:130px;max-height:140px}
+  #c3 .CodeMirror{margin:8px 0;font-size:calc(12px*var(--z,1));min-height:calc(130px*var(--z,1));border-radius:12px}
+  #c3 .CodeMirror-scroll{min-height:calc(130px*var(--z,1));max-height:calc(140px*var(--z,1))}
   #c3 .row{gap:8px}
-  #c3 .row button.b{min-height:34px;padding:4px 8px;font-size:12.5px;gap:4px;white-space:nowrap}
+  #c3 .row button.b{min-height:calc(34px*var(--z,1));padding:4px 8px;font-size:calc(12.5px*var(--z,1));gap:4px;white-space:nowrap}
   #c3 #run{flex:1 1 100%}
   #c3 .kbs{display:none}
   #c3 #hint,#c3 #amostra,#c3 #prev,#c3 #next{flex:1 1 0}
   #c3 #sol{flex:1 1 100%}
-  #c3 .msg{padding:8px 12px;margin:8px 0;font-size:12.5px;border-radius:12px}
-  #c3 #out table{font-size:11.5px}
+  #c3 .msg{padding:8px 12px;margin:8px 0;font-size:calc(12.5px*var(--z,1));border-radius:12px}
+  #c3 #out table{font-size:calc(11.5px*var(--z,1))}
+  #c3 .res{max-height:none;overflow-y:hidden}
+  #c3 :is(#exportBox,#quiz),#c2 :is(#lessonLab,#explain){zoom:var(--z,1)}  /* blocos com tamanhos próprios encolhem junto */
   #c3>.row:last-child{margin-top:8px !important}
+}
+
+/* gestos (app.js): vertical troca de exercício, horizontal troca de card (só na área dos cards); o navegador não rola nem arrasta aqui */
+@media (max-width:700px){
+  html:has(body:is([data-tab=ex],[data-tab=exlist])){overflow:hidden}
+  #lessonView{touch-action:none}
+  #lessonView .res{touch-action:pan-x}                 /* tabela larga rola de lado; o vertical é do swipe */
+  #lessonView .CodeMirror-scroll{touch-action:pan-y}   /* editor rola o próprio texto; o resto da tela fica com o swipe */
+  #lessonView:not(:has(#c3.act)) #parts{display:none}  /* bolinhas só no card Desafio */
 }
 
 /* menu lateral no celular: desliza (translateX) e some (opacity) em 250ms; a barra recolhida na tela do exercício sai da frente */
