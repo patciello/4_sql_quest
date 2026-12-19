@@ -799,7 +799,7 @@ if (typeof initSqlJs === 'undefined') {
       if (t === 'cfg') return setTab('cfg');
       if (t === 'home') { if (contentTab === 'home') return setTab('home'); const x = exam; renderDash(); heldExam = x && !x.done ? x : null; return; }   // renderDash encerra o simulado; guarda para voltar
       if (t === 'sim') { if (contentTab === 'sim') return setTab('sim'); if (heldExam) { exam = heldExam; heldExam = null; } return exam ? beginExam() : startExam(); }
-      if (!cur) return setTab('exlist');   // sem exercício aberto: lista de fases; com exercício, a seta › abre o painel
+      if (!cur) { go(ITEMS.some(i => i.id === state.current) ? state.current : ITEMS[0].id); return setTab('exlist'); }   // sem exercício aberto: abre a última lição (ou a primeira) e a barra por cima; com exercício, a seta › abre o painel
       if (contentTab === 'ex') return setTab('ex');
       showLesson(); scrollTo(0, exScroll);
     });
