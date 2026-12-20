@@ -447,6 +447,7 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #c3 .msg{padding:8px 12px;margin:8px 0;font-size:calc(12.5px*var(--z,1));border-radius:12px}
   #c3 #out table{font-size:calc(11.5px*var(--z,1))}
   #c3 .res{max-height:none;overflow-y:hidden}
+  #c1 details{zoom:var(--z,1);font-size:14px}  /* a revisão aberta encolhe por zoom, sem somar com a fonte do .theory */
   #c3 :is(#exportBox,#quiz),#c2 :is(#lessonLab,#explain){zoom:var(--z,1)}  /* blocos com tamanhos próprios encolhem junto */
   #c3>.row:last-child{margin-top:8px !important}
 }
@@ -458,6 +459,33 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #lessonView .res{touch-action:pan-x}                 /* tabela larga rola de lado; o vertical é do swipe */
   #lessonView .CodeMirror-scroll{touch-action:pan-y}   /* editor rola o próprio texto; o resto da tela fica com o swipe */
   #lessonView:not(:has(#c3.act)) #parts{display:none}  /* bolinhas só no card Desafio */
+  body:is([data-tab=ex],[data-tab=exlist]) .credit{display:none}  /* sem rolagem não há onde mostrar o rodapé: ficaria atrás da barra de abas */
+  /* card apertado (app.js, fitCards): menos margem e altura nos elementos fixos antes de cortar o conteúdo */
+  #lessonView .cd.tight{padding:6px 10px;gap:3px}
+  .cd.tight .ctitle,.cd.tight .ctopic{margin-bottom:3px}
+  #lessonView .cd.tight .theory p,#lessonView .cd.tight .theory ul{margin-bottom:4px}
+  #lessonView .cd.tight pre{margin:4px 0;padding:5px 8px}
+  #lessonView .cd.tight details{margin:0 0 4px;padding:5px 10px}
+  #c3.tight .challenge{padding:5px 10px}
+  #c3.tight .CodeMirror{margin:4px 0;min-height:calc(76px*var(--z,1))}
+  #c3.tight .CodeMirror-scroll{min-height:calc(76px*var(--z,1));max-height:calc(86px*var(--z,1))}
+  #c3.tight .row{gap:4px}
+  #c3.tight .row button.b{min-height:28px;padding:2px 6px}
+  #c3.tight .msg{padding:5px 10px;margin:4px 0}
+  #c3.tight>.row:last-child{margin-top:4px !important}
+  .cd.tight2 .ctitle,.cd.tight2 .ctopic{display:none}  /* o título já está no cabeçalho */
+  #lessonView>header{min-height:calc(env(safe-area-inset-top,0px) + 52px)}
+  #lessonView>header h2{font-size:15px;line-height:1.2;min-height:44px;display:flex;align-items:center}  /* título em até 2 linhas sem aumentar a faixa do cabeçalho */
+  /* lab visual compacto no celular (o encolhimento proporcional vem do zoom de #lessonLab) */
+  #c2 .lab-sql{font-size:12.5px;line-height:1.45;padding:6px 10px;border-radius:12px}
+  #c2 .lab-head{margin:8px 0 2px;gap:8px}#c2 .lab-head b{font-size:16px}
+  #c2 .lab-txt{font-size:14px;line-height:1.4;margin:0 0 4px;min-height:0}
+  #c2 .lab-cap{margin:6px 0 4px;font-size:11.5px}
+  #c2 .lab td,#c2 .lab th{padding:2px 8px;font-size:12px}
+  #c2 .lab-nav{margin:8px 0 4px;gap:8px}#c2 .lab-nav .b{min-height:38px}
+  #c2 .lab-legend{margin:2px 0 0;font-size:11.5px;line-height:1.35}
+  #c3.tight2 .CodeMirror,#c3.tight2 .CodeMirror-scroll{min-height:calc(50px*var(--z,1))}
+  #c3.tight2 .CodeMirror-scroll{max-height:calc(60px*var(--z,1))}
 }
 
 /* menu lateral no celular: desliza (translateX) e some (opacity) em 250ms; a barra recolhida na tela do exercício sai da frente */

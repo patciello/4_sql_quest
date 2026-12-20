@@ -198,7 +198,7 @@ function setTab(t) {
   const nt = $('navTab'); if (nt) { const o = t === 'exlist'; nt.textContent = o ? '‹' : '›'; nt.setAttribute('aria-label', o ? 'Recolher barra lateral' : 'Abrir barra lateral'); }
   document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.t === (t === 'exlist' ? 'ex' : t); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
 }
-function showLesson() { setTab('ex'); $('roadmapBtn').classList.remove('on'); $('lessonView').classList.remove('hidden'); $('panelView').classList.add('hidden'); }
+function showLesson() { setTab('ex'); setTimeout(() => fitSoon(), 0); $('roadmapBtn').classList.remove('on'); $('lessonView').classList.remove('hidden'); $('panelView').classList.add('hidden'); }
 function showPanel(html) { pauseVideo(); setTab(exam ? 'sim' : 'home'); $('roadmapBtn').classList.toggle('on', !!(html && html.includes('class="kpis"'))); $('lessonView').classList.add('hidden'); $('panelView').classList.remove('hidden'); if (html !== undefined) $('panelView').innerHTML = html; window.scrollTo(0, 0); }
 
 function tableHtml(cols, rows) {
@@ -290,19 +290,33 @@ document.querySelector('.grid').addEventListener('click', e => { const c = e.tar
 /* Celular: sem rolagem nos cards; o conteúdo que não cabe encolhe (--z, até 45%) e é refeito quando o card muda */
 const mobile = () => matchMedia('(max-width:700px)').matches;
 let fitting = false;
+/* altura útil real: do fim do cabeçalho até a barra de abas (e o player minimizado). Cabe sem cortar: fonte até 64%, depois margens/alturas menores (.tight/.tight2), por último fonte até 45% */
 function fitCards() {
-  if (!mobile() || fitting) return;
+  const g = document.querySelector('.grid'), cds = [...document.querySelectorAll('.cd')];
+  if (!mobile()) { if (g.style.height) { g.style.height = g.style.minHeight = ''; cds.forEach(c => { c.style.maxHeight = ''; c.style.removeProperty('--z'); c.classList.remove('tight', 'tight2'); }); } return; }
+  if (fitting || !g.offsetParent) return;
   fitting = true;
-  const cds = [...document.querySelectorAll('.cd')].filter(c => c.offsetParent);
-  cds.forEach(c => c.style.removeProperty('--z'));
-  cds.forEach(c => { let z = 1; while (c.scrollHeight - c.clientHeight > 1 && z > .45) c.style.setProperty('--z', z = Math.round((z - .03) * 100) / 100); });
+  const vf = $('vfloat'), vt = !vf.classList.contains('hidden') && vf.classList.contains('min') ? vf.getBoundingClientRect().top : 1e9;
+  const gh = Math.floor(Math.min($('tabbar').getBoundingClientRect().top, vt) - 8 - g.getBoundingClientRect().top);
+  g.style.height = g.style.minHeight = gh + 'px';
+  const vis = cds.filter(c => c.offsetParent), over = c => c.scrollHeight - c.clientHeight > 1;
+  const fit = c => {
+    c.style.removeProperty('--z'); c.classList.remove('tight', 'tight2');
+    for (const t of ['', 'tight', 'tight2']) { if (t) c.classList.add(t); for (let z = 1; z >= .64; z = Math.round((z - .03) * 100) / 100) { c.style.setProperty('--z', z); if (!over(c)) return; } }
+    for (let z = .6; z >= .45 && over(c); z = Math.round((z - .03) * 100) / 100) c.style.setProperty('--z', z);
+  };
+  vis.forEach(c => { c.style.maxHeight = gh + 'px'; });
+  vis.forEach(fit);
+  for (let k = 0; k < 3 && vis.some(over); k++) vis.filter(over).forEach(fit);   // a altura da linha segue o card mais alto: refaz quem ficou apertado
   if (cm) cm.refresh();
   fitObs.takeRecords(); fitting = false;
 }
 let fitT; const fitSoon = () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitCards); };
 const fitObs = new MutationObserver(fitSoon);
-['c1', 'c2', 'c3'].forEach(c => fitObs.observe($(c), {childList: true, subtree: true, characterData: true}));
-addEventListener('resize', fitSoon);
+['c1', 'c2', 'c3'].forEach(c => fitObs.observe($(c), {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['open']}));
+/* celular: abrir uma seção (explicação ou lab) fecha a outra, senão as duas juntas não cabem no card */
+document.querySelector('.grid').addEventListener('toggle', e => { const t = e.target; if (mobile() && t.open) t.closest('.cd').querySelectorAll('details[open]').forEach(d => { if (d !== t && !d.contains(t) && !t.contains(d)) d.open = false; }); }, true);
+addEventListener('resize', fitSoon); if (window.visualViewport) visualViewport.addEventListener('resize', fitSoon);
 /* Celular: swipe vertical = exercício anterior/próximo; horizontal = card anterior/próximo (só se começou na área dos cards). Eixo travado nos primeiros 10px */
 (() => {
   let g = null;
