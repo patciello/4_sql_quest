@@ -427,7 +427,7 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
 /* celular: card cabe na tela útil (dvh, com fallback vh) e o conteúdo se compacta; o que sobrar rola dentro do card */
 @media (max-width:700px){
   #lessonView .cd{height:auto;max-height:min(620px,calc(100vh - 174px));max-height:min(82dvh,720px);margin:0;gap:calc(6px*var(--z,1));padding:calc(12px*var(--z,1));font-size:calc(14.5px*var(--z,1));border-radius:20px}
-  #lessonView .grid{display:grid;grid-auto-flow:column;grid-auto-columns:100%;grid-template-columns:none;align-items:stretch;align-content:center;padding:0 32px}
+  #lessonView .grid{display:grid;grid-auto-flow:column;grid-auto-columns:100%;grid-template-columns:none;align-items:stretch;align-content:center;padding:0 24px}
   .ctitle{margin:0 0 calc(8px*var(--z,1));font-size:calc(12px*var(--z,1))}
   .ctopic{font-size:calc(19px*var(--z,1));margin:0 0 calc(8px*var(--z,1))}
   #lessonView .cd .theory{font-size:calc(14px*var(--z,1));line-height:1.45}
