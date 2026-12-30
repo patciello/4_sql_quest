@@ -125,8 +125,11 @@ function runOn(db, sql) {
 
 const FORBID = /\b(attach|detach|pragma|vacuum|load_extension|reindex)\b/i;
 const cleanSql = s => (s || '').trim().replace(/;+\s*$/, '').trim();
+/* só para as checagens: tira comentários e o conteúdo de textos e nomes entre aspas, numa passada só ('a--b' não é comentário) */
+const semComentario = s => (s || '').replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, m => m[0] === '-' || m[0] === '/' ? ' ' : "''").trim();
+const semTexto = s => semComentario(s).replace(/;[\s;]*$/, '');
 function guardQuery(sql) {
-  sql = cleanSql(sql);
+  sql = semTexto(sql);
   if (!sql) return 'Escreva uma consulta antes de executar.';
   if (sql.includes(';')) return "Execute apenas uma instrução por vez (remova o ';' extra).";
   if (!/^(select|with)\b/i.test(sql)) return 'Neste exercício só são permitidas consultas SELECT.';
@@ -134,8 +137,8 @@ function guardQuery(sql) {
   return null;
 }
 function guardScript(sql) {
-  if (!(sql || '').trim()) return 'Escreva o seu script antes de executar.';
-  if (FORBID.test(sql)) return 'Comando não permitido neste sandbox (PRAGMA/ATTACH/VACUUM).';
+  if (!semTexto(sql)) return 'Escreva o seu script antes de executar.';
+  if (FORBID.test(semTexto(sql))) return 'Comando não permitido neste sandbox (PRAGMA/ATTACH/VACUUM).';
   return null;
 }
 
@@ -644,8 +647,8 @@ function replayUser() {
   for (const s of PROJECT.items) if (s.kind === 'script' && state.project[s.id]) stepExec(db, s, state.project[s.id]);
   return db;
 }
-const withSemi = s => { s = s.trim(); return s.endsWith(';') ? s : s + ';'; };
-
+/* se o fim do texto é um comentário, o ';' vai em linha nova, senão ficaria dentro dele */
+const withSemi = s => { s = s.trim(); if (semComentario(s).endsWith(';')) return s; return /(--|\*\/)[^\n]*$/.test(s) ? s + '\n;' : s + ';'; };
 function buildFiles() {
   const stamp = new Date().toISOString().slice(0, 10);
   let schema = `-- BiblioTech — esquema e carga de dados\n-- Gerado pelo SQL Quest em ${stamp} a partir do SQL aprovado em cada etapa.\n\nPRAGMA foreign_keys = ON;\n\n`;
