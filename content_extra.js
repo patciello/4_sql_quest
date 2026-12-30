@@ -48,7 +48,7 @@ const XA = {id: 'xa', group: 'Treino extra', icon: '🌱', title: 'Treino: consu
    'Liste os <b>estados distintos</b> dos clientes, em ordem alfabética (coluna <code>estado</code>).',
    'SELECT DISTINCT estado FROM clientes ORDER BY estado', ['SELECT DISTINCT estado ... ORDER BY estado.'], {ordered: true}),
  X('xa10', 'Alias e cálculo', 'loja', ['produtos'], '<code>expressão AS apelido</code> nomeia colunas calculadas.',
-   'Mostre <code>nome</code> e o preço com <b>10% de desconto</b> na coluna <code>preco_com_desconto</code>.',
+   'A loja vai dar <b>10% de desconto</b>. Para todos os produtos, mostre <code>nome</code> e o preço já com desconto, numa coluna <code>preco_com_desconto</code>.',
    'SELECT nome, preco * 0.9 AS preco_com_desconto FROM produtos', ['preco * 0.9 AS preco_com_desconto.']),
  X('xa11', 'COUNT', 'loja', ['clientes'], '<code>COUNT(*)</code> conta linhas.',
    'Quantos clientes existem? Devolva uma coluna chamada <code>total_clientes</code>.',
@@ -73,43 +73,43 @@ const XA = {id: 'xa', group: 'Treino extra', icon: '🌱', title: 'Treino: consu
 /* ───────── Treino 2 · JOIN, NULL e agregação (18) ───────── */
 const XB = {id: 'xb', group: 'Treino extra', icon: '🔗', title: 'Treino: JOIN, NULL e agregações', tables: XT_LOJA, items: [
  X('xb01', 'INNER JOIN', 'loja', ['itens_pedido', 'produtos'], '<code>JOIN ... ON a.chave = b.chave</code> liga duas tabelas.',
-   'Liste <code>produto</code> (nome) e <code>quantidade</code> dos itens do <b>pedido 1</b>.',
+   'Vamos ver o que há no <b>pedido 1</b>. Para cada item dele, mostre <code>produto</code> (o nome do produto) e <code>quantidade</code>.',
    'SELECT p.nome AS produto, i.quantidade FROM itens_pedido i JOIN produtos p ON p.id = i.produto_id WHERE i.pedido_id = 1',
    ['itens_pedido.produto_id = produtos.id.']),
  X('xb02', 'JOIN com 3 tabelas', 'loja', XT_LOJA, 'Encadeie vários <code>JOIN</code> na ordem do relacionamento.',
-   "Para pedidos <b>'entregue'</b>, liste <code>cliente</code>, <code>produto</code> e <code>quantidade</code>.",
+   'Veja o que já foi entregue. Para cada item de pedido com status <b>\'entregue\'</b>, mostre <code>cliente</code> (nome do cliente), <code>produto</code> (nome do produto) e <code>quantidade</code>.',
    "SELECT c.nome AS cliente, pr.nome AS produto, i.quantidade FROM pedidos pe JOIN clientes c ON c.id = pe.cliente_id JOIN itens_pedido i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status = 'entregue'",
    ['pedidos → clientes e pedidos → itens_pedido → produtos.']),
  X('xb03', 'LEFT JOIN + IS NULL', 'loja', ['clientes', 'pedidos'], '<code>LEFT JOIN</code> mantém quem não tem par; esses ficam com NULL.',
    'Liste o <code>nome</code> dos clientes que <b>nunca fizeram pedido</b>.',
    'SELECT c.nome FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE p.id IS NULL', ['LEFT JOIN e filtre p.id IS NULL.']),
  X('xb04', 'COUNT com LEFT JOIN', 'loja', ['clientes', 'pedidos'], '<code>COUNT(coluna)</code> ignora NULL; <code>COUNT(*)</code> não.',
-   'Para <b>todos</b> os clientes, mostre <code>cliente</code> e <code>total_pedidos</code> (quem não tem pedido aparece com 0).',
+   'Queremos contar os pedidos de cada pessoa. Mostre <code>cliente</code> (o nome) e <code>total_pedidos</code> de <b>todos</b> os clientes. Quem nunca pediu aparece com 0.',
    'SELECT c.nome AS cliente, COUNT(p.id) AS total_pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nome',
    ['Use COUNT(p.id), não COUNT(*).']),
  X('xb05', 'GROUP BY com várias métricas', 'loja', ['produtos'], 'Várias agregações no mesmo <code>GROUP BY</code>.',
-   'Por <code>categoria</code>, mostre <code>qtd_produtos</code> e <code>preco_medio</code>.',
+   'Um resumo por categoria de produto. Colunas: <code>categoria</code>, <code>qtd_produtos</code> (quantos produtos) e <code>preco_medio</code> (média dos preços).',
    'SELECT categoria, COUNT(*) AS qtd_produtos, AVG(preco) AS preco_medio FROM produtos GROUP BY categoria', ['COUNT(*) e AVG(preco).']),
  X('xb06', 'SUM de uma expressão', 'loja', ['itens_pedido', 'produtos'], 'Dentro de <code>SUM</code> cabe uma conta: <code>SUM(preco * quantidade)</code>.',
-   'Mostre o <code>total</code> de cada pedido (<code>pedido_id</code>), somando preço × quantidade dos itens.',
+   'O total de um pedido é a soma de preço × quantidade dos itens. Mostre uma linha por pedido que tem itens, com <code>pedido_id</code> e <code>total</code>.',
    'SELECT i.pedido_id, SUM(pr.preco * i.quantidade) AS total FROM itens_pedido i JOIN produtos pr ON pr.id = i.produto_id GROUP BY i.pedido_id',
    ['JOIN itens_pedido com produtos e agrupe por pedido_id.']),
  X('xb07', 'HAVING', 'loja', ['produtos'], '<code>HAVING</code> filtra grupos depois do <code>GROUP BY</code>.',
-   'Liste as <code>categoria</code> cujo <b>preço médio passa de 500</b>, com a coluna <code>media</code>.',
+   'Procuramos as categorias caras. Mostre <code>categoria</code> e <code>media</code> (preço médio), só das categorias com média <b>acima de 500</b>.',
    'SELECT categoria, AVG(preco) AS media FROM produtos GROUP BY categoria HAVING AVG(preco) > 500', ['HAVING AVG(preco) > 500.']),
  X('xb08', 'Faturamento por estado', 'loja', XT_LOJA, 'Junte tudo, filtre linhas com <code>WHERE</code>, depois agrupe.',
-   "Considerando só pedidos <b>'entregue'</b>, mostre <code>estado</code> e <code>faturamento</code> (soma de preço × quantidade).",
+   'Quanto cada estado comprou? Considere só pedidos <b>\'entregue\'</b>. Mostre <code>estado</code> (do cliente) e <code>faturamento</code> (soma de preço × quantidade).',
    "SELECT c.estado, SUM(pr.preco * i.quantidade) AS faturamento FROM pedidos pe JOIN clientes c ON c.id = pe.cliente_id JOIN itens_pedido i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status = 'entregue' GROUP BY c.estado",
    ['Quatro tabelas no JOIN; WHERE antes do GROUP BY.']),
  X('xb09', 'MAX por grupo', 'loja', ['produtos'], '<code>MAX</code> e <code>MIN</code> também funcionam com <code>GROUP BY</code>.',
-   'Mostre o <code>preco_maximo</code> de cada <code>categoria</code>.',
+   'Queremos o produto mais caro de cada categoria, só o valor. Colunas: <code>categoria</code> e <code>preco_maximo</code>.',
    'SELECT categoria, MAX(preco) AS preco_maximo FROM produtos GROUP BY categoria', ['MAX(preco) AS preco_maximo.']),
  X('xb10', 'Join para achar origem', 'loja', XT_LOJA, 'Para saber "quais X estão em Y", ligue as tabelas e filtre.',
-   "Quais <code>nome</code> de produtos aparecem em pedidos <b>'cancelado'</b>?",
+   'Quais produtos estavam em pedidos <b>\'cancelado\'</b>? Mostre a coluna <code>nome</code>, com o nome do produto.',
    "SELECT pr.nome FROM pedidos pe JOIN itens_pedido i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status = 'cancelado'",
    ['pedidos → itens_pedido → produtos.']),
  X('xb11', 'JOIN no RH', 'rh', XT_RH, 'A chave estrangeira <code>departamento_id</code> aponta para <code>departamentos.id</code>.',
-   'Liste <code>nome</code> e <code>departamento</code> (nome do departamento) dos funcionários, por nome.',
+   'Liste <code>nome</code> e <code>departamento</code> (nome do departamento) dos funcionários, só de quem tem departamento. Ordene por nome.',
    'SELECT f.nome, d.nome AS departamento FROM funcionarios f JOIN departamentos d ON d.id = f.departamento_id ORDER BY f.nome',
    ['INNER JOIN deixa de fora quem não tem departamento.'], {ordered: true}),
  X('xb12', 'COALESCE', 'rh', XT_RH, '<code>COALESCE(a, b)</code> devolve o primeiro valor não nulo.',
@@ -117,10 +117,10 @@ const XB = {id: 'xb', group: 'Treino extra', icon: '🔗', title: 'Treino: JOIN,
    "SELECT f.nome, COALESCE(d.nome, 'Sem departamento') AS departamento FROM funcionarios f LEFT JOIN departamentos d ON d.id = f.departamento_id ORDER BY f.nome",
    ['LEFT JOIN + COALESCE.'], {ordered: true}),
  X('xb13', 'Departamento vazio', 'rh', XT_RH, 'Parta da tabela "pai" com <code>LEFT JOIN</code> e procure o NULL.',
-   'Quais <code>nome</code> de departamentos <b>não têm nenhum funcionário</b>?',
+   'Há departamentos vazios. Mostre o <code>nome</code> dos departamentos que <b>não têm nenhum funcionário</b>.',
    'SELECT d.nome FROM departamentos d LEFT JOIN funcionarios f ON f.departamento_id = d.id WHERE f.id IS NULL', ['departamentos LEFT JOIN funcionarios.']),
  X('xb14', 'Média por departamento', 'rh', XT_RH, 'Agrupe pela chave e pelo nome para evitar ambiguidade.',
-   'Por departamento: <code>departamento</code>, <code>total</code> de funcionários e <code>media</code> salarial.',
+   'Um resumo de cada departamento que tem gente. Colunas: <code>departamento</code> (nome), <code>total</code> (número de funcionários) e <code>media</code> (salário médio).',
    'SELECT d.nome AS departamento, COUNT(*) AS total, AVG(f.salario) AS media FROM funcionarios f JOIN departamentos d ON d.id = f.departamento_id GROUP BY d.id, d.nome',
    ['JOIN e GROUP BY d.id, d.nome.']),
  X('xb15', 'Self join', 'rh', ['funcionarios'], 'Uma tabela pode se juntar a ela mesma usando dois aliases.',
@@ -130,21 +130,21 @@ const XB = {id: 'xb', group: 'Treino extra', icon: '🔗', title: 'Treino: JOIN,
    'Liste <code>departamento</code> e <code>total</code> dos departamentos com <b>mais de 3 funcionários</b>.',
    'SELECT d.nome AS departamento, COUNT(*) AS total FROM funcionarios f JOIN departamentos d ON d.id = f.departamento_id GROUP BY d.id, d.nome HAVING COUNT(*) > 3', ['HAVING COUNT(*) > 3.']),
  X('xb17', 'Ranking com JOIN', 'cinema', XT_CINE, 'Junte e ordene por duas colunas para desempatar.',
-   'Liste <code>titulo</code> e <code>nota</code>, da maior nota para a menor; empates por título.',
+   'Liste <code>titulo</code> e <code>nota</code> dos filmes com bilheteria, da maior nota para a menor; empates por título.',
    'SELECT f.titulo, b.nota FROM filmes f JOIN bilheteria b ON b.filme_id = f.id ORDER BY b.nota DESC, f.titulo', ['filmes.id = bilheteria.filme_id.'], {ordered: true}),
  X('xb18', 'NULL em soma', 'cinema', XT_CINE, 'Qualquer conta com NULL vira NULL; trate com <code>COALESCE(col, 0)</code>.',
-   'Mostre <code>titulo</code> e <code>total</code> (nacional + internacional, NULL contando como 0), do maior para o menor.',
+   'Quanto cada filme vendeu no total? Para os filmes com bilheteria, mostre <code>titulo</code> e <code>total</code> (nacional + internacional; venda vazia conta como 0). Ordene do maior para o menor total.',
    'SELECT f.titulo, b.vendas_nacional + COALESCE(b.vendas_internacional, 0) AS total FROM filmes f JOIN bilheteria b ON b.filme_id = f.id ORDER BY total DESC', ['COALESCE(b.vendas_internacional, 0).'], {ordered: true})
 ]};
 
 /* ───────── Treino 3 · alterar dados e estruturas (9) ───────── */
 const XC = {id: 'xc', group: 'Treino extra', icon: '✏️', title: 'Treino: INSERT, UPDATE, DELETE e DDL', tables: XT_LOJA, items: [
  XS('xc01', 'INSERT de uma linha', 'loja', ['clientes'], '<code>INSERT INTO tabela VALUES (...)</code> na ordem das colunas.',
-   "Insira o cliente <b>(7, 'Gabi Nunes', 'Recife', 'PE')</b>.",
+   'Há um cliente novo. Insira em <code>clientes</code>, com id, nome, cidade e estado: <b>(7, \'Gabi Nunes\', \'Recife\', \'PE\')</b>.',
    "INSERT INTO clientes VALUES (7, 'Gabi Nunes', 'Recife', 'PE');", 'SELECT * FROM clientes WHERE id = 7',
    ['Quatro valores: id, nome, cidade, estado.'], {starter: 'INSERT INTO clientes VALUES ();'}),
  XS('xc02', 'INSERT de várias linhas', 'loja', ['produtos'], 'Separe as linhas por vírgula em um único <code>INSERT</code>.',
-   "Insira dois produtos: <b>(8, 'Headset', 'Periféricos', 300)</b> e <b>(9, 'Hub USB', 'Periféricos', 90)</b>.",
+   'Dois produtos novos chegaram. Insira em <code>produtos</code>, com id, nome, categoria e preço:<br><b>(8, \'Headset\', \'Periféricos\', 300)</b><br><b>(9, \'Hub USB\', \'Periféricos\', 90)</b>',
    "INSERT INTO produtos VALUES (8, 'Headset', 'Periféricos', 300), (9, 'Hub USB', 'Periféricos', 90);", 'SELECT id, nome, preco FROM produtos WHERE id > 7 ORDER BY id',
    ['VALUES (...), (...);']),
  XS('xc03', 'UPDATE com cálculo', 'loja', ['produtos'], '<code>UPDATE ... SET col = expressão WHERE ...</code>. Sem WHERE, todas as linhas mudam.',
@@ -156,12 +156,12 @@ const XC = {id: 'xc', group: 'Treino extra', icon: '✏️', title: 'Treino: INS
    "UPDATE pedidos SET status = 'entregue' WHERE status = 'pendente' AND data < '2025-04-01';", 'SELECT id, status FROM pedidos ORDER BY id',
    ["WHERE status = 'pendente' AND data < '2025-04-01'."]),
  XS('xc05', 'DELETE com chave estrangeira', 'loja', ['pedidos', 'itens_pedido'], 'Apague primeiro os filhos (<code>itens_pedido</code>) e depois o pai (<code>pedidos</code>).',
-   "Remova o pedido <b>cancelado</b> (id 3) e os itens dele.",
+   'O pedido <b>cancelado</b> (id 3) deve sair do sistema. Apague os itens dele e o próprio pedido.',
    'DELETE FROM itens_pedido WHERE pedido_id = 3; DELETE FROM pedidos WHERE id = 3;',
    'SELECT (SELECT COUNT(*) FROM pedidos) AS pedidos, (SELECT COUNT(*) FROM itens_pedido) AS itens',
    ['A FK impede apagar o pedido enquanto houver itens.']),
  XS('xc06', 'CREATE TABLE com CHECK', 'loja', ['produtos'], 'Restrições: <code>NOT NULL</code>, <code>REFERENCES</code> (FK) e <code>CHECK</code>.',
-   'Crie <code>avaliacoes</code>: <code>id</code> INTEGER PK; <code>produto_id</code> INTEGER NOT NULL (FK para produtos); <code>nota</code> INTEGER NOT NULL com <b>CHECK entre 1 e 5</b>.',
+   'Vamos guardar avaliações de produtos. Crie a tabela <code>avaliacoes</code> com:<br>• <code>id INTEGER PRIMARY KEY</code><br>• <code>produto_id INTEGER NOT NULL</code>, chave estrangeira para <code>produtos(id)</code><br>• <code>nota INTEGER NOT NULL</code>, com CHECK: só de 1 a 5',
    'CREATE TABLE avaliacoes (id INTEGER PRIMARY KEY, produto_id INTEGER NOT NULL REFERENCES produtos(id), nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5));',
    STRUCT('avaliacoes'), ['CHECK (nota BETWEEN 1 AND 5).'],
    {starter: 'CREATE TABLE avaliacoes (\n  \n);', mustFail: ['INSERT INTO avaliacoes VALUES (1, 999, 5);', 'INSERT INTO avaliacoes VALUES (1, 1, 9);']}),
@@ -187,7 +187,7 @@ const XD = {id: 'xd', group: 'Treino extra', icon: '🚀', title: 'Treino: subqu
    'Liste <code>nome</code> e <code>preco</code> dos produtos <b>acima do preço médio</b> de todos os produtos.',
    'SELECT nome, preco FROM produtos WHERE preco > (SELECT AVG(preco) FROM produtos)', ['WHERE preco > (SELECT AVG(preco) FROM produtos).']),
  X('xd02', 'IN com subquery', 'loja', ['clientes', 'pedidos'], '<code>WHERE x IN (SELECT ...)</code> filtra por uma lista calculada.',
-   "Liste o <code>nome</code> dos clientes que têm algum pedido <b>'cancelado'</b>.",
+   'Alguns clientes têm pedidos cancelados. Mostre o <code>nome</code> de quem tem algum pedido <b>\'cancelado\'</b>.',
    "SELECT nome FROM clientes WHERE id IN (SELECT cliente_id FROM pedidos WHERE status = 'cancelado')", ['Subquery em pedidos devolvendo cliente_id.']),
  X('xd03', 'NOT EXISTS', 'loja', ['clientes', 'pedidos'], '<code>EXISTS</code> / <code>NOT EXISTS</code> testam se a subquery devolve alguma linha.',
    'Use <code>NOT EXISTS</code> para listar o <code>nome</code> dos clientes <b>sem pedidos</b>.',
@@ -196,23 +196,23 @@ const XD = {id: 'xd', group: 'Treino extra', icon: '🚀', title: 'Treino: subqu
    "Liste o <code>nome</code> dos clientes com <b>pelo menos um pedido pendente</b>.",
    "SELECT c.nome FROM clientes c WHERE EXISTS (SELECT 1 FROM pedidos p WHERE p.cliente_id = c.id AND p.status = 'pendente')", ['EXISTS (SELECT 1 FROM pedidos ... AND status = ...).']),
  X('xd05', 'CASE WHEN', 'loja', ['produtos'], '<code>CASE WHEN cond THEN a ... ELSE b END</code> cria uma coluna condicional.',
-   "Classifique cada produto em <code>faixa</code>: <b>'barato'</b> (&lt; 200), <b>'medio'</b> (200 a 999,99) ou <b>'caro'</b> (≥ 1000). Colunas: <code>nome</code>, <code>faixa</code>.",
+   'Separe os produtos por faixa de preço: <b>\'barato\'</b> (preço menor que 200), <b>\'medio\'</b> (de 200 a 999,99) ou <b>\'caro\'</b> (1000 ou mais). Colunas: <code>nome</code>, <code>faixa</code>.',
    "SELECT nome, CASE WHEN preco < 200 THEN 'barato' WHEN preco < 1000 THEN 'medio' ELSE 'caro' END AS faixa FROM produtos", ['As condições são avaliadas de cima para baixo.']),
  X('xd06', 'CASE com GROUP BY', 'loja', ['produtos'], 'O mesmo <code>CASE</code> pode ser agrupado para contar por faixa.',
-   'Conte quantos produtos há em cada <code>faixa</code> (mesmas regras do exercício anterior): colunas <code>faixa</code> e <code>qtd</code>.',
+   'Faixas de preço: <b>\'barato\'</b> (preço menor que 200), <b>\'medio\'</b> (de 200 a 999,99) ou <b>\'caro\'</b> (1000 ou mais). Conte os produtos de cada uma. Colunas: <code>faixa</code>, <code>qtd</code>.',
    "SELECT CASE WHEN preco < 200 THEN 'barato' WHEN preco < 1000 THEN 'medio' ELSE 'caro' END AS faixa, COUNT(*) AS qtd FROM produtos GROUP BY faixa", ['No SQLite, GROUP BY aceita o alias faixa.']),
  X('xd07', 'CTE (WITH)', 'loja', XT_LOJA, '<code>WITH nome AS (consulta)</code> dá nome a um passo intermediário.',
-   "Com pedidos <b>'entregue'</b>, calcule o total gasto por cliente e liste (<code>nome</code>, <code>total</code>) só quem gastou <b>acima da média</b> desses totais.",
+   'Quem gastou mais que o normal? Use só pedidos <b>\'entregue\'</b>. O total de um pedido é a soma de preço × quantidade dos itens. Some por cliente e mostre quem ficou <b>acima da média</b> dessas somas. Colunas: <code>nome</code>, <code>total</code>.',
    "WITH t AS (SELECT c.nome, SUM(pr.preco * i.quantidade) AS total FROM clientes c JOIN pedidos pe ON pe.cliente_id = c.id JOIN itens_pedido i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status = 'entregue' GROUP BY c.id, c.nome) SELECT nome, total FROM t WHERE total > (SELECT AVG(total) FROM t)",
    ['Primeiro a CTE com o total por cliente; depois compare com AVG(total) da própria CTE.'], {starter: 'WITH t AS (\n  SELECT \n)\nSELECT nome, total FROM t\nWHERE '}),
  X('xd08', 'RANK', 'rh', ['funcionarios'], '<code>RANK() OVER (ORDER BY ...)</code> numera com empates repetindo a posição.',
-   'Liste <code>nome</code>, <code>salario</code> e <code>posicao</code> (RANK por salário decrescente), ordenado por posição e nome.',
+   'Faça um ranking de salários: o maior é a posição 1; salários iguais dividem a posição (RANK). Colunas: <code>nome</code>, <code>salario</code>, <code>posicao</code>. Ordene por <code>posicao</code> e <code>nome</code>.',
    'SELECT nome, salario, RANK() OVER (ORDER BY salario DESC) AS posicao FROM funcionarios ORDER BY posicao, nome', ['RANK() OVER (ORDER BY salario DESC).'], {ordered: true}),
  X('xd09', 'Janela com PARTITION BY', 'rh', ['funcionarios'], '<code>AVG(col) OVER (PARTITION BY g)</code> mostra o resumo do grupo em cada linha.',
-   'Mostre <code>nome</code>, <code>departamento_id</code>, <code>salario</code> e <code>media_dep</code> (média salarial do próprio departamento) de todos os funcionários.',
+   'Compare cada pessoa com a média do seu departamento. Colunas: <code>nome</code>, <code>departamento_id</code>, <code>salario</code>, <code>media_dep</code>, para todos os funcionários. Quem não tem departamento forma um grupo próprio.',
    'SELECT nome, departamento_id, salario, AVG(salario) OVER (PARTITION BY departamento_id) AS media_dep FROM funcionarios', ['AVG(salario) OVER (PARTITION BY departamento_id).']),
  X('xd10', 'Soma acumulada', 'loja', XT_LOJA, '<code>SUM(x) OVER (ORDER BY y)</code> gera total acumulado.',
-   "Para pedidos <b>'entregue'</b>, mostre <code>pedido_id</code>, <code>total</code> e <code>acumulado</code> (soma corrida por id), ordenado por pedido_id.",
+   'Para os pedidos <b>\'entregue\'</b>, some os totais aos poucos. O total de um pedido é a soma de preço × quantidade dos itens. Colunas: <code>pedido_id</code>, <code>total</code>, <code>acumulado</code> (soma dos totais até aquele pedido). Ordene por <code>pedido_id</code>.',
    "WITH t AS (SELECT pe.id AS pedido_id, SUM(pr.preco * i.quantidade) AS total FROM pedidos pe JOIN itens_pedido i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status = 'entregue' GROUP BY pe.id) SELECT pedido_id, total, SUM(total) OVER (ORDER BY pedido_id) AS acumulado FROM t ORDER BY pedido_id",
    ['CTE com o total por pedido; depois SUM(total) OVER (ORDER BY pedido_id).'], {ordered: true}),
  X('xd11', 'EXCEPT', 'loja', ['clientes', 'pedidos'], '<code>A EXCEPT B</code> devolve o que está em A e não está em B.',
@@ -222,7 +222,7 @@ const XD = {id: 'xd', group: 'Treino extra', icon: '🚀', title: 'Treino: subqu
    "Use <code>INTERSECT</code> para achar o <code>cliente_id</code> de quem tem pedido <b>'entregue' e também 'pendente'</b>.",
    "SELECT cliente_id FROM pedidos WHERE status = 'entregue' INTERSECT SELECT cliente_id FROM pedidos WHERE status = 'pendente'", ['Duas consultas sobre pedidos, uma por status.']),
  X('xd13', 'UNION ALL', 'loja', ['clientes', 'produtos'], '<code>UNION ALL</code> empilha resultados com as mesmas colunas, sem remover repetidos.',
-   "Empilhe: clientes da <b>BA</b> com <code>tipo</code> = <b>'cliente'</b> e produtos da categoria <b>'Móveis'</b> com <code>tipo</code> = <b>'produto'</b>. Colunas: <code>tipo</code>, <code>nome</code>.",
+   'Faça uma lista só com duas coisas: os clientes da <b>BA</b> e os produtos da categoria <b>\'Móveis\'</b>. Colunas: <code>tipo</code>, <code>nome</code>. Em <code>tipo</code> vai <b>\'cliente\'</b> ou <b>\'produto\'</b>.',
    "SELECT 'cliente' AS tipo, nome FROM clientes WHERE estado = 'BA' UNION ALL SELECT 'produto', nome FROM produtos WHERE categoria = 'Móveis'", ['Os nomes de coluna vêm do primeiro SELECT.']),
  X('xd14', 'Subquery correlacionada', 'rh', ['funcionarios'], 'A subquery pode usar colunas da consulta de fora.',
    'Liste <code>nome</code> e <code>salario</code> de quem ganha <b>mais que a média do próprio departamento</b>.',
@@ -231,7 +231,7 @@ const XD = {id: 'xd', group: 'Treino extra', icon: '🚀', title: 'Treino: subqu
    'Liste <code>titulo</code> e <code>nota</code> dos filmes com <b>nota acima da média</b> de todas as notas.',
    'SELECT f.titulo, b.nota FROM filmes f JOIN bilheteria b ON b.filme_id = f.id WHERE b.nota > (SELECT AVG(nota) FROM bilheteria)', ['AVG(nota) ignora NULL.']),
  X('xd16', 'Maior por grupo', 'cinema', ['filmes'], 'Para "o maior de cada grupo", use <code>RANK() OVER (PARTITION BY ...)</code> e filtre.',
-   'Para cada <code>diretor</code>, mostre o <b>filme mais longo</b>: colunas <code>diretor</code>, <code>titulo</code>, <code>duracao_min</code>.',
+   'Qual é o filme mais longo de cada diretor? Colunas: <code>diretor</code>, <code>titulo</code>, <code>duracao_min</code>. Se houver empate, mostre todos.',
    'SELECT diretor, titulo, duracao_min FROM (SELECT diretor, titulo, duracao_min, RANK() OVER (PARTITION BY diretor ORDER BY duracao_min DESC) AS r FROM filmes) WHERE r = 1',
    ['Envolva o RANK em uma subquery e filtre r = 1.'], {starter: 'SELECT diretor, titulo, duracao_min\nFROM (\n  SELECT diretor, titulo, duracao_min,\n         RANK() OVER (...) AS r\n  FROM filmes\n)\nWHERE '})
 ]};
@@ -271,7 +271,7 @@ T_AVANC.items.unshift(
   `<p>Uma <strong>window function</strong> calcula sobre um conjunto de linhas (a <em>janela</em>) sem juntá-las. Com <code>OVER ()</code> vazio, a janela é a tabela inteira: o mesmo número aparece em todas as linhas.</p>
 <pre>SELECT nome, preco, COUNT(*) OVER () AS linhas
 FROM produtos;</pre><p>Compare com <code>GROUP BY</code>, que devolveria uma linha só.</p>` + DIF('o <code>OVER ()</code> funciona igual nos dois (e no SQLite).'),
-  'Mostre <code>nome</code>, <code>preco</code> e <code>total_geral</code>: a soma dos preços de <b>todos</b> os produtos, repetida em cada linha.',
+  'Queremos ver cada produto ao lado do total. Mostre <code>nome</code>, <code>preco</code>, <code>total_geral</code>, onde <code>total_geral</code> é a soma dos preços de <b>todos</b> os produtos, repetida em cada linha.',
   'SELECT nome, preco, SUM(preco) OVER () AS total_geral FROM produtos',
   ['SUM(preco) OVER () não precisa de GROUP BY.', 'Cada linha continua aparecendo: são 7 produtos, 7 linhas.']),
  XW('wf02', 'PARTITION BY: um grupo, sem colapsar', 'rh', ['funcionarios'],
@@ -279,59 +279,59 @@ FROM produtos;</pre><p>Compare com <code>GROUP BY</code>, que devolveria uma lin
 <pre>SELECT nome, departamento_id,
   AVG(salario) OVER (PARTITION BY departamento_id) AS media_dep
 FROM funcionarios;</pre><p>O <code>WHERE</code> roda <em>antes</em> da janela: as linhas filtradas nem entram no cálculo.</p>` + DIF('igual nos dois. No Oracle, <code>NULL</code> forma o seu próprio grupo na partição, como no Postgres.'),
-  'Dos funcionários dos departamentos <b>10 e 30</b>, mostre <code>nome</code>, <code>salario</code> e <code>diferenca</code>: quanto falta para o <b>maior salário do próprio departamento</b>.',
+  'Quanto falta para cada pessoa chegar ao topo do seu departamento? Só departamentos <b>10 e 30</b>. Colunas: <code>nome</code>, <code>salario</code>, <code>diferenca</code>. <code>diferenca</code> = maior salário do departamento − salário da pessoa.',
   'SELECT nome, salario, MAX(salario) OVER (PARTITION BY departamento_id) - salario AS diferenca FROM funcionarios WHERE departamento_id IN (10, 30)',
   ['MAX(salario) OVER (PARTITION BY departamento_id) é o maior do grupo.', 'Subtraia o salário da própria linha.']),
  XW('wf03', 'ROW_NUMBER: numerar dentro do grupo', 'loja', ['pedidos'],
   `<p><code>ROW_NUMBER()</code> numera as linhas 1, 2, 3... segundo o <code>ORDER BY</code> dentro do <code>OVER</code>. Nunca repete número; com <code>PARTITION BY</code> a contagem recomeça em cada grupo.</p>
 <pre>ROW_NUMBER() OVER (PARTITION BY grupo ORDER BY data)</pre>` + DIF('igual nos dois. O <code>ORDER BY</code> dentro do <code>OVER</code> não ordena a resposta final: para isso, use um <code>ORDER BY</code> no fim.'),
-  'Numere os pedidos de cada cliente do mais antigo para o mais novo. Colunas: <code>cliente_id</code>, <code>pedido_id</code>, <code>data</code>, <code>n</code>.',
+  'Numere os pedidos de cada cliente: o mais antigo é 1, o seguinte é 2, e assim por diante. Colunas: <code>cliente_id</code>, <code>pedido_id</code>, <code>data</code>, <code>n</code> (<code>n</code> é o número).',
   'SELECT cliente_id, id AS pedido_id, data, ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY data) AS n FROM pedidos',
   ['PARTITION BY cliente_id para recomeçar a cada cliente.', 'ORDER BY data dentro do OVER.']),
  XW('wf04', 'RANK e DENSE_RANK: o que muda no empate', 'rh', ['funcionarios'],
   `<p>Os dois dão a mesma posição a empatados. A diferença está no número seguinte: <code>RANK</code> <b>pula</b> (1, 1, 3) e <code>DENSE_RANK</code> <b>não pula</b> (1, 1, 2).</p>
 <pre>RANK()       OVER (ORDER BY salario)
 DENSE_RANK() OVER (ORDER BY salario)</pre>` + DIF('o Oracle também tem <code>RANK</code> e <code>DENSE_RANK</code> com a mesma regra; no Oracle, <code>NULL</code> fica por último em ordem crescente (<code>NULLS LAST</code> é o padrão), e no Postgres também.'),
-  'No departamento <b>20</b>, ordene pelo <b>menor salário</b> e mostre <code>nome</code>, <code>salario</code>, <code>pos_rank</code> (RANK) e <code>pos_denso</code> (DENSE_RANK).',
+  'Vamos comparar dois tipos de ranking de salário no departamento <b>20</b>. O menor salário é a posição 1. Colunas: <code>nome</code>, <code>salario</code>, <code>pos_rank</code>, <code>pos_denso</code> (<code>pos_rank</code> usa RANK; <code>pos_denso</code> usa DENSE_RANK).',
   'SELECT nome, salario, RANK() OVER (ORDER BY salario) AS pos_rank, DENSE_RANK() OVER (ORDER BY salario) AS pos_denso FROM funcionarios WHERE departamento_id = 20',
   ['Dois funcionários ganham 6000: eles empatam.', 'Duas colunas calculadas, uma com cada função.']),
  XW('wf05', 'Soma acumulada com ORDER BY no OVER', 'rh', ['funcionarios'],
   `<p>Com <code>ORDER BY</code> dentro do <code>OVER</code>, funções como <code>SUM</code> viram <b>acumuladas</b>: cada linha soma ela e todas as anteriores.</p>
 <pre>SUM(valor) OVER (ORDER BY data)</pre><p>Atenção: o padrão é <code>RANGE</code>, então linhas <em>empatadas</em> no <code>ORDER BY</code> entram juntas na mesma soma.</p>` + DIF('igual nos dois (o quadro padrão é <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>).'),
-  'No departamento <b>20</b>, em ordem de admissão, mostre <code>nome</code>, <code>admissao</code>, <code>salario</code> e <code>folha_acumulada</code> (soma corrida dos salários). Ordene por admissão.',
+  'Quanto a folha do departamento <b>20</b> cresceu a cada contratação? Colunas: <code>nome</code>, <code>admissao</code>, <code>salario</code>, <code>folha_acumulada</code> (soma dos salários até aquela linha). Ordene por <code>admissao</code>.',
   'SELECT nome, admissao, salario, SUM(salario) OVER (ORDER BY admissao) AS folha_acumulada FROM funcionarios WHERE departamento_id = 20 ORDER BY admissao',
   ['SUM(salario) OVER (ORDER BY admissao).', 'Termine com ORDER BY admissao para a resposta sair na ordem.'], {ordered: true}),
  XW('wf06', 'Média móvel com ROWS BETWEEN', 'rh', ['funcionarios'],
   `<p>O <strong>quadro</strong> (<em>frame</em>) escolhe quais linhas da janela entram na conta. <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> pega a linha atual e as 2 anteriores: uma <b>média móvel</b> de 3.</p>
 <pre>AVG(x) OVER (ORDER BY data
   ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</pre><p>No começo sobram menos de 3 linhas, e a média usa só as que existem.</p>` + DIF('igual nos dois. No Oracle e no Postgres, <code>RANGE</code> também aceita intervalo de datas (Oracle: <code>INTERVAL \'7\' DAY</code>; Postgres: <code>INTERVAL \'7 days\'</code>).'),
-  'Em ordem de admissão (todos os funcionários), mostre <code>nome</code>, <code>admissao</code>, <code>salario</code> e <code>media_3</code>: média do salário da linha e das <b>2 anteriores</b>. Ordene por admissão.',
+  'Vamos calcular uma média móvel. Para todos os funcionários, mostre <code>nome</code>, <code>admissao</code>, <code>salario</code>, <code>media_3</code>. <code>media_3</code> é a média do salário da linha com as <b>2 anteriores</b> (por admissão). Ordene por <code>admissao</code>.',
   'SELECT nome, admissao, salario, AVG(salario) OVER (ORDER BY admissao ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS media_3 FROM funcionarios ORDER BY admissao',
   ['O quadro é ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.', 'O ORDER BY de dentro do OVER define quem é "anterior".'], {ordered: true}),
  XW('wf07', 'LAG e LEAD: olhar a linha vizinha', 'loja', ['pedidos'],
   `<p><code>LAG(col)</code> traz o valor da linha <b>anterior</b> na ordem da janela; <code>LEAD(col)</code>, o da <b>próxima</b>. Sem vizinha, o resultado é <code>NULL</code> (ou o 3º argumento: <code>LAG(col, 1, 0)</code>).</p>
 <pre>LAG(data)  OVER (PARTITION BY cliente_id ORDER BY data)
 LEAD(data) OVER (PARTITION BY cliente_id ORDER BY data)</pre>` + DIF('igual nos dois, inclusive o deslocamento e o valor padrão.'),
-  'Para cada pedido, mostre <code>cliente_id</code>, <code>pedido_id</code>, <code>data</code>, <code>anterior</code> (data do pedido anterior <b>do mesmo cliente</b>) e <code>proximo</code> (data do próximo).',
+  'Para cada pedido, queremos ver o anterior e o próximo <b>do mesmo cliente</b>. Colunas: <code>cliente_id</code>, <code>pedido_id</code>, <code>data</code>, <code>anterior</code>, <code>proximo</code> (as duas últimas são datas). Se não houver, fica vazio (NULL).',
   'SELECT cliente_id, id AS pedido_id, data, LAG(data) OVER (PARTITION BY cliente_id ORDER BY data) AS anterior, LEAD(data) OVER (PARTITION BY cliente_id ORDER BY data) AS proximo FROM pedidos',
   ['Repita PARTITION BY cliente_id ORDER BY data nas duas funções.', 'O primeiro pedido do cliente não tem anterior: NULL.']),
  XW('wf08', 'Percentual do total e do grupo', 'loja', ['produtos'],
   `<p>Misturar o valor da linha com um total da janela dá <b>participação</b>: <code>valor * 100.0 / SUM(valor) OVER ()</code>. Com <code>PARTITION BY</code> o total passa a ser o do grupo.</p>
 <pre>preco * 100.0 / SUM(preco) OVER (PARTITION BY categoria)</pre><p>O <code>100.0</code> evita divisão inteira (<code>1/2</code> daria 0).</p>` + DIF('no Oracle e no Postgres, <code>ROUND(x, 1)</code> funciona igual; no Postgres, <code>ROUND(x, n)</code> exige <code>numeric</code> (se a coluna for <code>double precision</code>, use <code>::numeric</code>). Inteiro ÷ inteiro dá decimal no Oracle, mas trunca no Postgres e no SQLite: o <code>100.0</code> resolve.'),
-  'Mostre <code>nome</code>, <code>categoria</code>, <code>preco</code> e <code>pct_categoria</code>: o percentual do preço dentro da <b>soma da sua categoria</b>, com 1 casa decimal.',
+  'Quanto cada produto pesa na sua categoria? Colunas: <code>nome</code>, <code>categoria</code>, <code>preco</code>, <code>pct_categoria</code>. <code>pct_categoria</code> = preço em % da soma dos preços da categoria, com 1 casa decimal.',
   'SELECT nome, categoria, preco, ROUND(preco * 100.0 / SUM(preco) OVER (PARTITION BY categoria), 1) AS pct_categoria FROM produtos',
   ['SUM(preco) OVER (PARTITION BY categoria) é o total da categoria.', 'Multiplique por 100.0 e use ROUND(..., 1).']),
  XW('wf09', 'NTILE: dividir em faixas iguais', 'rh', ['funcionarios'],
   `<p><code>NTILE(n)</code> reparte as linhas, na ordem da janela, em <code>n</code> faixas do mesmo tamanho (a primeira recebe o resto). Serve para quartis, decis, "top 25%".</p>
 <pre>NTILE(4) OVER (ORDER BY salario DESC)</pre><p>Com empate no valor, desempate pelo <code>id</code> para a divisão ser sempre a mesma.</p>` + DIF('igual nos dois. Se as linhas não dividem por igual, as primeiras faixas ganham uma linha a mais em ambos.'),
-  'Divida os 14 funcionários em <b>4 faixas</b> por salário, do maior para o menor (desempate por <code>id</code>). Colunas: <code>nome</code>, <code>salario</code>, <code>quartil</code> (1 = maiores salários).',
+  'Divida os funcionários em <b>4 grupos</b> pelo salário: grupo 1 tem os maiores (empate: menor id primeiro). Colunas: <code>nome</code>, <code>salario</code>, <code>quartil</code> (<code>quartil</code> é o número do grupo).',
   'SELECT nome, salario, NTILE(4) OVER (ORDER BY salario DESC, id) AS quartil FROM funcionarios',
   ['NTILE(4) OVER (ORDER BY salario DESC, id).', '14 linhas em 4 faixas: duas faixas de 4 e duas de 3.']),
  XW('wf10', 'FIRST_VALUE e LAST_VALUE por grupo', 'rh', ['funcionarios'],
   `<p><code>FIRST_VALUE</code> e <code>LAST_VALUE</code> devolvem o valor da primeira e da última linha do quadro. Cuidado: o quadro padrão termina na <em>linha atual</em>, então <code>LAST_VALUE</code> sem ajuste devolve a própria linha. Para pegar a última do grupo, amplie o quadro:</p>
 <pre>LAST_VALUE(nome) OVER (PARTITION BY dep ORDER BY admissao
   ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)</pre>` + DIF('o Oracle aceita <code>IGNORE NULLS</code> em <code>FIRST_VALUE</code>/<code>LAST_VALUE</code>; o Postgres não. A cláusula <code>WINDOW w AS (...)</code> para nomear a janela existe no Postgres e no SQLite, mas não no Oracle.'),
-  'Para os departamentos <b>10 e 30</b>, mostre <code>nome</code>, <code>departamento_id</code>, <code>mais_antigo</code> (nome de quem foi admitido primeiro no departamento) e <code>mais_recente</code> (o último admitido).',
+  'Quem é o mais antigo e o mais novo de casa em cada departamento? Só departamentos <b>10 e 30</b>, uma linha por funcionário. Colunas: <code>nome</code>, <code>departamento_id</code>, <code>mais_antigo</code>, <code>mais_recente</code> (as duas últimas são nomes, pela data de admissão).',
   'SELECT nome, departamento_id, FIRST_VALUE(nome) OVER (PARTITION BY departamento_id ORDER BY admissao ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS mais_antigo, LAST_VALUE(nome) OVER (PARTITION BY departamento_id ORDER BY admissao ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS mais_recente FROM funcionarios WHERE departamento_id IN (10, 30)',
   ['As duas funções usam PARTITION BY departamento_id ORDER BY admissao.', 'Para LAST_VALUE funcionar, use ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING.'],
   {starter: 'SELECT nome, departamento_id,\n  FIRST_VALUE(nome) OVER (...) AS mais_antigo,\n  LAST_VALUE(nome) OVER (...) AS mais_recente\nFROM funcionarios\nWHERE '})
@@ -343,7 +343,7 @@ T_AVANC.items.push(
   SELECT ..., ROW_NUMBER() OVER (PARTITION BY g ORDER BY x DESC) AS n
   FROM t) AS q
 WHERE n &lt;= 2;</pre><p>Com <code>ROW_NUMBER</code> o corte é exato; com <code>RANK</code> empatados podem passar de N.</p>` + DIF('o Postgres exige um <b>alias</b> na subconsulta do <code>FROM</code> (<code>AS q</code>); o SQLite e o Oracle aceitam sem. O Oracle também tem <code>FETCH FIRST n ROWS ONLY</code> para o top N geral, mas não por grupo.'),
-  'Mostre os <b>2 maiores salários de cada departamento</b> (ignore quem não tem departamento). Colunas: <code>departamento_id</code>, <code>nome</code>, <code>salario</code>.',
+  'Queremos os maiores salários de cada departamento. Colunas: <code>departamento_id</code>, <code>nome</code>, <code>salario</code>. Mostre até <b>2 pessoas</b> por departamento (empate: menor id primeiro). Deixe de fora quem não tem departamento.',
   'SELECT departamento_id, nome, salario FROM (SELECT departamento_id, nome, salario, ROW_NUMBER() OVER (PARTITION BY departamento_id ORDER BY salario DESC, id) AS n FROM funcionarios WHERE departamento_id IS NOT NULL) AS q WHERE n <= 2',
   ['Numere com ROW_NUMBER() OVER (PARTITION BY departamento_id ORDER BY salario DESC).', 'Coloque numa subconsulta e filtre WHERE n <= 2 por fora.'],
   {starter: 'SELECT departamento_id, nome, salario\nFROM (\n  SELECT departamento_id, nome, salario,\n         ROW_NUMBER() OVER (...) AS n\n  FROM funcionarios\n  WHERE departamento_id IS NOT NULL\n) AS q\nWHERE '})
@@ -356,7 +356,7 @@ const CTE = {id: 'cte', group: 'Fundamentos', icon: '🧩', title: 'CTEs', table
   SELECT * FROM produtos WHERE preco &gt;= 700
 )
 SELECT categoria, COUNT(*) FROM caros GROUP BY categoria;</pre><p>Ela só existe durante aquele comando.</p>` + DIF('o Oracle (desde a 9i) chama de <i>subquery factoring</i>; a sintaxe é a mesma. O Postgres aceita <code>WITH</code> também antes de <code>INSERT</code>, <code>UPDATE</code> e <code>DELETE</code>; no Oracle a CTE fica dentro de um <code>SELECT</code> (ex.: <code>INSERT INTO t WITH ... SELECT ...</code>).'),
-  'Crie uma CTE <code>caros</code> com os produtos de <b>preço a partir de 700</b> e, por fora, conte quantos há em cada <code>categoria</code>: colunas <code>categoria</code> e <code>qtd</code>.',
+  'Primeiro, crie uma CTE <code>caros</code> com os produtos de <b>preço 700 ou mais</b>. Depois, conte quantos deles há em cada categoria. Colunas: <code>categoria</code>, <code>qtd</code>.',
   'WITH caros AS (SELECT nome, categoria, preco FROM produtos WHERE preco >= 700) SELECT categoria, COUNT(*) AS qtd FROM caros GROUP BY categoria',
   ['WITH caros AS ( SELECT ... WHERE preco >= 700 ).', 'A consulta de fora lê FROM caros e agrupa por categoria.'],
   {starter: 'WITH caros AS (\n  SELECT \n)\nSELECT categoria, COUNT(*) AS qtd\nFROM caros\nGROUP BY '}),
@@ -365,7 +365,7 @@ SELECT categoria, COUNT(*) FROM caros GROUP BY categoria;</pre><p>Ela só existe
 <pre>WITH passo1 AS (...),
      passo2 AS (SELECT ... FROM passo1 ...)
 SELECT ... FROM passo2;</pre><p>Só um <code>WITH</code> no começo; as demais CTEs entram depois de vírgula.</p>` + DIF('igual nos dois. No Oracle, uma CTE só enxerga as anteriores (e a si mesma, se recursiva).'),
-  'Ignore pedidos <b>cancelados</b>. Passo 1: total de cada pedido. Passo 2: por cliente, nº de pedidos e total gasto. Mostre só clientes com <b>2 ou mais</b> pedidos: <code>nome</code>, <code>pedidos</code>, <code>total_gasto</code> e <code>ticket_medio</code> (total ÷ pedidos, 2 casas).',
+  'Quem são os clientes frequentes? Ignore pedidos <b>cancelados</b>. O total de um pedido é a soma de preço × quantidade dos itens. Mostre só quem tem <b>2 ou mais</b> pedidos. Colunas: <code>nome</code>, <code>pedidos</code>, <code>total_gasto</code>, <code>ticket_medio</code> (total ÷ pedidos, 2 casas).',
   "WITH total_pedido AS (SELECT pe.id AS pedido_id, pe.cliente_id, SUM(pr.preco * i.quantidade) AS total FROM pedidos pe JOIN itens_pedido i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status <> 'cancelado' GROUP BY pe.id, pe.cliente_id), por_cliente AS (SELECT cliente_id, COUNT(*) AS pedidos, SUM(total) AS total_gasto FROM total_pedido GROUP BY cliente_id) SELECT c.nome, pc.pedidos, pc.total_gasto, ROUND(pc.total_gasto * 1.0 / pc.pedidos, 2) AS ticket_medio FROM por_cliente pc JOIN clientes c ON c.id = pc.cliente_id WHERE pc.pedidos >= 2",
   ['Primeira CTE: total por pedido (preco × quantidade), sem os cancelados.', 'Segunda CTE: agrupe a primeira por cliente_id. Por fim, junte com clientes.'],
   {starter: 'WITH total_pedido AS (\n  SELECT \n),\npor_cliente AS (\n  SELECT \n)\nSELECT c.nome, \nFROM por_cliente pc\nJOIN clientes c ON \nWHERE '}),
@@ -375,7 +375,7 @@ SELECT ... FROM passo2;</pre><p>Só um <code>WITH</code> no começo; as demais C
 SELECT f.nome, f.salario - media.m
 FROM funcionarios f CROSS JOIN media
 WHERE f.salario &gt; media.m;</pre>` + DIF('o Oracle também aceita <code>CROSS JOIN</code>; no Postgres 12 em diante a CTE simples é "expandida" como subconsulta, então não custa mais caro.'),
-  'Calcule a <b>média geral de salário</b> numa CTE. Liste quem ganha <b>acima dela</b>: <code>nome</code>, <code>salario</code> e <code>acima_da_media</code> (diferença, 2 casas).',
+  'Quem ganha acima da média geral? Calcule a média numa CTE. Colunas: <code>nome</code>, <code>salario</code>, <code>acima_da_media</code> (salário − média, com 2 casas). Só quem ganha <b>mais</b> que a média.',
   'WITH media AS (SELECT AVG(salario) AS m FROM funcionarios) SELECT f.nome, f.salario, ROUND(f.salario - media.m, 2) AS acima_da_media FROM funcionarios f CROSS JOIN media WHERE f.salario > media.m',
   ['A CTE devolve uma linha só, com a média.', 'Junte com CROSS JOIN media e use media.m no SELECT e no WHERE.']),
  XW('cte04', 'CTE + window function: filtrar o ranking', 'rh', ['funcionarios'],
@@ -384,7 +384,7 @@ WHERE f.salario &gt; media.m;</pre>` + DIF('o Oracle também aceita <code>CROSS 
   SELECT ..., DENSE_RANK() OVER (PARTITION BY g ORDER BY x DESC) AS pos
   FROM t)
 SELECT ... FROM r WHERE pos = 2;</pre><p><code>DENSE_RANK</code> garante que o 2º lugar existe mesmo com empate no 1º.</p>` + DIF('igual nos dois: o filtro por janela só pode ficar fora da consulta que a calcula, em ambos.'),
-  'Mostre o <b>segundo maior salário</b> de cada departamento (ignore quem não tem departamento): <code>departamento_id</code>, <code>nome</code>, <code>salario</code>.',
+  'Procuramos o <b>segundo maior salário</b> de cada departamento. Se várias pessoas recebem esse valor, mostre todas. Deixe de fora quem não tem departamento. Colunas: <code>departamento_id</code>, <code>nome</code>, <code>salario</code>.',
   'WITH r AS (SELECT departamento_id, nome, salario, DENSE_RANK() OVER (PARTITION BY departamento_id ORDER BY salario DESC) AS pos FROM funcionarios WHERE departamento_id IS NOT NULL) SELECT departamento_id, nome, salario FROM r WHERE pos = 2',
   ['DENSE_RANK() OVER (PARTITION BY departamento_id ORDER BY salario DESC) dentro da CTE.', 'Fora da CTE, filtre WHERE pos = 2.']),
  XW('cte05', 'CTE recursiva: gerar uma sequência', 'vazio', [],
@@ -408,7 +408,7 @@ SELECT i FROM n;</pre>` + DIF('o <b>Postgres</b> exige a palavra <code>RECURSIVE
   FROM funcionarios f JOIN org o ON f.gerente_id = o.id
 )
 SELECT nome, nivel FROM org;</pre>` + DIF('o Oracle tem também <code>CONNECT BY PRIOR</code> com <code>LEVEL</code> (só dele); a CTE recursiva do Postgres e do SQLite funciona no Oracle sem a palavra <code>RECURSIVE</code>.'),
-  'Mostre a hierarquia: <code>nome</code> e <code>nivel</code> de cada funcionário (a diretora é o nível <b>1</b>; quem responde a ela, 2; e assim por diante). Ordene por <code>nivel</code> e <code>nome</code>.',
+  'Cada funcionário tem um gerente, menos a diretora. Mostre <code>nome</code>, <code>nivel</code>: a diretora é nível <b>1</b>, quem responde a ela é 2, e assim por diante. Ordene por <code>nivel</code> e <code>nome</code>.',
   'WITH RECURSIVE org(id, nome, nivel) AS (SELECT id, nome, 1 FROM funcionarios WHERE gerente_id IS NULL UNION ALL SELECT f.id, f.nome, o.nivel + 1 FROM funcionarios f JOIN org o ON f.gerente_id = o.id) SELECT nome, nivel FROM org ORDER BY nivel, nome',
   ['Âncora: quem tem gerente_id IS NULL, com nivel 1.', 'Parte recursiva: junte funcionarios com org por f.gerente_id = o.id e some 1 ao nivel.'],
   {ordered: true, starter: 'WITH RECURSIVE org(id, nome, nivel) AS (\n  SELECT \n  UNION ALL\n  SELECT \n)\nSELECT nome, nivel FROM org\nORDER BY '}),
@@ -417,7 +417,7 @@ SELECT nome, nivel FROM org;</pre>` + DIF('o Oracle tem também <code>CONNECT BY
 <pre>WITH qtd AS (SELECT cliente_id, COUNT(*) AS n FROM pedidos GROUP BY cliente_id)
 SELECT c.nome, COALESCE(q.n, 0)
 FROM clientes c LEFT JOIN qtd q ON q.cliente_id = c.id;</pre>` + DIF('no Oracle, use <code>NVL(q.n, 0)</code> ou <code>COALESCE</code> (as duas funcionam).'),
-  'Mostre todos os clientes com a quantidade de pedidos, <b>incluindo quem não fez nenhum</b> (0): <code>nome</code> e <code>pedidos</code>.',
+  'Quantos pedidos cada cliente fez? Mostre <code>nome</code>, <code>pedidos</code> de <b>todos</b> os clientes. Quem não fez nenhum aparece com 0.',
   'WITH qtd AS (SELECT cliente_id, COUNT(*) AS n FROM pedidos GROUP BY cliente_id) SELECT c.nome, COALESCE(q.n, 0) AS pedidos FROM clientes c LEFT JOIN qtd q ON q.cliente_id = c.id',
   ['A CTE conta pedidos por cliente_id.', 'LEFT JOIN a partir de clientes e COALESCE(q.n, 0).']),
  XW('cte08', 'Reaproveitar a CTE: quando vale mais que subconsulta', 'loja', XT_LOJA,
@@ -426,7 +426,7 @@ FROM clientes c LEFT JOIN qtd q ON q.cliente_id = c.id;</pre>` + DIF('no Oracle,
 SELECT categoria, receita,
   receita * 100.0 / (SELECT SUM(receita) FROM cat)
 FROM cat;   -- cat usada duas vezes</pre><p>Para uso único, a subconsulta é igualmente boa; o desempenho costuma ser o mesmo.</p>` + DIF('no Postgres 12+ e no Oracle, o otimizador pode expandir a CTE como subconsulta; no Postgres você pode forçar com <code>AS MATERIALIZED</code> / <code>NOT MATERIALIZED</code>, e no Oracle com a dica <code>/*+ MATERIALIZE */</code>.'),
-  "Só com pedidos <b>'entregue'</b>, calcule a receita (preço × quantidade) de cada categoria numa CTE e mostre <code>categoria</code>, <code>receita</code> e <code>pct</code> (percentual da receita total, 1 casa decimal), usando a CTE <b>duas vezes</b>.",
+  'Quanto cada categoria faturou? Conte só pedidos <b>\'entregue\'</b>; receita = preço × quantidade. Use uma CTE <b>duas vezes</b>. Colunas: <code>categoria</code>, <code>receita</code>, <code>pct</code> (<code>pct</code> = % da receita total, 1 casa).',
   "WITH cat AS (SELECT p.categoria, SUM(p.preco * i.quantidade) AS receita FROM itens_pedido i JOIN produtos p ON p.id = i.produto_id JOIN pedidos pe ON pe.id = i.pedido_id WHERE pe.status = 'entregue' GROUP BY p.categoria) SELECT categoria, receita, ROUND(receita * 100.0 / (SELECT SUM(receita) FROM cat), 1) AS pct FROM cat",
   ['A CTE agrupa por p.categoria, juntando itens_pedido, produtos e pedidos.', 'O total geral é (SELECT SUM(receita) FROM cat), na própria consulta final.'],
   {starter: 'WITH cat AS (\n  SELECT \n)\nSELECT categoria, receita,\n       ROUND(\n)\nFROM cat'})
@@ -478,7 +478,7 @@ const DIM = {id: 'dim', group: 'Fundamentos', icon: '⭐', title: 'Modelagem dim
 <pre>vendas_brutas
   fato:      id, valor
   dimensões: cliente, cidade | produto, categoria | data</pre><p>Teste prático: se o valor se repete muito e não faz sentido somar, é dimensão; se cada linha tem o seu e a soma tem significado, é medida.</p>` + DIF('o conceito é o mesmo nos dois (e no BigQuery). <code>COUNT(DISTINCT ...)</code> existe nos três; no Oracle, <code>COUNT(DISTINCT x)</code> ignora <code>NULL</code>, como no Postgres.'),
-  'Mostre numa linha: <code>linhas</code> (quantas vendas), <code>clientes</code>, <code>produtos</code> e <code>categorias</code> (valores distintos de cada) e <code>receita</code> (soma de <code>valor</code>). Compare: o que repete e o que soma?',
+  'Vamos conhecer a tabela <code>vendas_brutas</code>. Numa linha só: <code>linhas</code> (quantas vendas), <code>clientes</code>, <code>produtos</code>, <code>categorias</code> (quantos diferentes de cada) e <code>receita</code> (soma de <code>valor</code>).',
   'SELECT COUNT(*) AS linhas, COUNT(DISTINCT cliente) AS clientes, COUNT(DISTINCT produto) AS produtos, COUNT(DISTINCT categoria) AS categorias, SUM(valor) AS receita FROM vendas_brutas',
   ['COUNT(*) conta as linhas; COUNT(DISTINCT coluna) conta os valores diferentes.', 'São 10 vendas, mas só 4 clientes: cliente é dimensão. Já valor é a medida que se soma.']),
  XWS('dim02', 'Criar dimensões com CREATE TABLE AS SELECT DISTINCT', 'dw', ['vendas_brutas'],
@@ -488,7 +488,7 @@ SELECT ROW_NUMBER() OVER (ORDER BY categoria)
          AS categoria_sk, categoria
 FROM (SELECT DISTINCT categoria
       FROM vendas_brutas);</pre><p>Atenção: <code>CREATE TABLE AS</code> não cria chave primária; em produção, acrescente-a depois.</p>` + DIF('o <b>Oracle</b> e o <b>Postgres</b> também têm <code>CREATE TABLE ... AS SELECT</code>. Para a chave substituta, o Oracle 12c+ usa <code>GENERATED AS IDENTITY</code> (ou <code>SEQUENCE</code>); o Postgres, <code>GENERATED ALWAYS AS IDENTITY</code> ou <code>SERIAL</code>. No <b>BigQuery</b> não há chave automática: usa-se <code>ROW_NUMBER()</code> ou um hash.'),
-  'Crie <code>dim_cliente</code> (<code>cliente_sk</code>, <code>cliente</code>, <code>cidade</code>) e <code>dim_produto</code> (<code>produto_sk</code>, <code>produto</code>, <code>categoria</code>) a partir de <code>vendas_brutas</code>, uma linha por cliente e por produto, numeradas de 1 em ordem alfabética (<code>ROW_NUMBER</code>).',
+  'Vamos separar clientes e produtos de <code>vendas_brutas</code>. Crie:<br>• <code>dim_cliente</code>: <code>cliente_sk</code>, <code>cliente</code>, <code>cidade</code>, uma linha por cliente<br>• <code>dim_produto</code>: <code>produto_sk</code>, <code>produto</code>, <code>categoria</code>, uma linha por produto<br>Os <code>_sk</code> são 1, 2, 3… na ordem alfabética do nome (<code>ROW_NUMBER</code>).',
   `CREATE TABLE dim_cliente AS SELECT ROW_NUMBER() OVER (ORDER BY cliente) AS cliente_sk, cliente, cidade FROM (SELECT DISTINCT cliente, cidade FROM vendas_brutas);
 CREATE TABLE dim_produto AS SELECT ROW_NUMBER() OVER (ORDER BY produto) AS produto_sk, produto, categoria FROM (SELECT DISTINCT produto, categoria FROM vendas_brutas);`,
   "SELECT 'cliente' AS dim, cliente_sk AS sk, cliente AS nome, cidade AS detalhe FROM dim_cliente UNION ALL SELECT 'produto', produto_sk, produto, categoria FROM dim_produto ORDER BY 1, 2",
@@ -501,7 +501,7 @@ SELECT v.id, p.produto_sk
 FROM vendas_brutas v
 JOIN dim_produto p
   ON p.produto = v.produto;</pre><p>Com <code>REFERENCES dim(chave)</code> no fato, o banco recusa uma chave que não existe na dimensão.</p>` + DIF('igual no <b>Oracle</b> e no <b>Postgres</b> (<code>INSERT INTO ... SELECT</code>). No Oracle o tipo de texto seria <code>VARCHAR2</code> e a data, <code>DATE</code>; em bancos analíticos como o <b>BigQuery</b>, as chaves estrangeiras são só documentação e <b>não</b> são impostas.'),
-  'Crie <code>fato_vendas</code> (<code>venda_id</code> chave primária, <code>cliente_sk</code> e <code>produto_sk</code> obrigatórias e com chave estrangeira para as dimensões, <code>data</code> texto, <code>valor</code> número; nesta ordem) e carregue as 10 vendas com <code>INSERT ... SELECT</code>, juntando <code>vendas_brutas</code> a <code>dim_cliente</code> (por cliente e cidade) e <code>dim_produto</code> (por produto e categoria). Use <code>id</code> como <code>venda_id</code>.',
+  'Agora a tabela de vendas. Crie <code>fato_vendas</code>, nesta ordem:<br>• <code>venda_id</code>: chave primária<br>• <code>cliente_sk</code> e <code>produto_sk</code>: obrigatórias, chaves estrangeiras para as dimensões<br>• <code>data</code> (texto) e <code>valor</code> (número)<br>Carregue as 10 vendas com <code>INSERT ... SELECT</code>, juntando <code>vendas_brutas</code> a <code>dim_cliente</code> (cliente e cidade) e <code>dim_produto</code> (produto e categoria). <code>venda_id</code> é o <code>id</code> da venda.',
   `CREATE TABLE fato_vendas (venda_id INTEGER PRIMARY KEY, cliente_sk INTEGER NOT NULL REFERENCES dim_cliente(cliente_sk), produto_sk INTEGER NOT NULL REFERENCES dim_produto(produto_sk), data TEXT NOT NULL, valor REAL NOT NULL);
 INSERT INTO fato_vendas SELECT v.id, c.cliente_sk, p.produto_sk, v.data, v.valor FROM vendas_brutas v JOIN dim_cliente c ON c.cliente = v.cliente AND c.cidade = v.cidade JOIN dim_produto p ON p.produto = v.produto AND p.categoria = v.categoria;`,
   'SELECT venda_id, cliente_sk, produto_sk, data, valor FROM fato_vendas ORDER BY venda_id',
@@ -513,7 +513,7 @@ INSERT INTO fato_vendas SELECT v.id, c.cliente_sk, p.produto_sk, v.data, v.valor
 FROM fato f
 JOIN dim d ON d.sk = f.sk
 GROUP BY d.atributo;</pre><p>Só junte as dimensões usadas na pergunta.</p>` + DIF('a consulta é idêntica nos três (Oracle, Postgres, BigQuery). No Oracle, apelido de tabela não leva <code>AS</code> (<code>fato_vendas f</code>); no Postgres e BigQuery o <code>AS</code> é opcional.'),
-  'Mostre a <code>receita</code> (soma de <code>valor</code>) por <code>categoria</code> do produto e <code>cidade</code> do cliente. Ordene por <code>categoria</code> e <code>cidade</code>.',
+  'Quanto cada cidade comprou de cada categoria? Colunas: <code>categoria</code> (do produto), <code>cidade</code> (do cliente) e <code>receita</code> (soma de <code>valor</code>). Ordene por <code>categoria</code> e <code>cidade</code>.',
   'SELECT p.categoria, c.cidade, SUM(f.valor) AS receita FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk GROUP BY p.categoria, c.cidade ORDER BY p.categoria, c.cidade',
   ['FROM fato_vendas f, com um JOIN para dim_produto e outro para dim_cliente.', 'GROUP BY p.categoria, c.cidade e SUM(f.valor).'],
   {ordered: true, starter: 'SELECT p.categoria, c.cidade, \nFROM fato_vendas f\nJOIN dim_produto p ON \nJOIN dim_cliente c ON \nGROUP BY \nORDER BY '}),
@@ -526,7 +526,7 @@ GROUP BY d.atributo;</pre><p>Só junte as dimensões usadas na pergunta.</p>` + 
 )
 SELECT data, strftime('%Y', data)
 FROM d;</pre><p>No SQLite, <code>strftime('%w', data)</code> dá o dia da semana (0 = domingo) e o trimestre sai de <code>(mês + 2) / 3</code>.</p>` + DIF('o <b>Postgres</b> tem <code>generate_series(data1, data2, interval \'1 day\')</code> e <code>EXTRACT(QUARTER FROM d)</code>; o <b>Oracle</b> usa <code>TO_CHAR(d, \'Q\')</code>, <code>TO_CHAR(d, \'D\')</code> e a recursão sem <code>RECURSIVE</code> (soma de dias: <code>d + 1</code>); o <b>BigQuery</b> tem <code>GENERATE_DATE_ARRAY</code>.'),
-  'Gere o calendário de <b>2025-03-28 a 2025-04-04</b> (8 dias) com <code>data</code>, <code>ano</code>, <code>mes</code>, <code>trimestre</code> e <code>dia_semana</code> (0 = domingo). Ano, mês, trimestre e dia da semana são <b>números inteiros</b>.',
+  'Crie um calendário com um dia por linha, de <b>2025-03-28 a 2025-04-04</b>. Colunas: <code>data</code>, <code>ano</code>, <code>mes</code>, <code>trimestre</code>, <code>dia_semana</code> (0 = domingo). Menos <code>data</code>, todas são <b>números inteiros</b>.',
   "WITH RECURSIVE d(data) AS (SELECT '2025-03-28' UNION ALL SELECT date(data, '+1 day') FROM d WHERE data < '2025-04-04') SELECT data, CAST(strftime('%Y', data) AS INTEGER) AS ano, CAST(strftime('%m', data) AS INTEGER) AS mes, (CAST(strftime('%m', data) AS INTEGER) + 2) / 3 AS trimestre, CAST(strftime('%w', data) AS INTEGER) AS dia_semana FROM d",
   ["Âncora: SELECT '2025-03-28'. Recursão: SELECT date(data, '+1 day') FROM d WHERE data < '2025-04-04'.", "Use CAST(strftime('%m', data) AS INTEGER) para o mês e (mês + 2) / 3 para o trimestre (divisão inteira)."],
   {starter: "WITH RECURSIVE d(data) AS (\n  SELECT '2025-03-28'\n  UNION ALL\n  SELECT \n)\nSELECT data,\n       CAST(strftime('%Y', data) AS INTEGER) AS ano,\n       \nFROM d"}),
@@ -535,7 +535,7 @@ FROM d;</pre><p>No SQLite, <code>strftime('%w', data)</code> dá o dia da semana
 <pre>SELECT COUNT(*), COUNT(DISTINCT f.venda_id)
 FROM fato_vendas f
 JOIN entregas e ON e.venda_id = f.venda_id;</pre><p><b>Como conferir:</b> compare <code>COUNT(*)</code> depois do JOIN com <code>COUNT(DISTINCT venda_id)</code>. Se forem diferentes, houve duplicação e a soma está inflada. A correção é agregar a tabela mais fina <em>antes</em> de juntar.</p>` + DIF('o problema e o teste com <code>COUNT</code> são iguais no <b>Oracle</b>, <b>Postgres</b> e <b>BigQuery</b>: é lógica de modelo, não de dialeto. Nenhum dos três avisa sobre a duplicação.'),
-  'Junte <code>fato_vendas</code>, <code>dim_produto</code> e <code>entregas</code> e mostre, por <code>categoria</code>: <code>vendas</code> (vendas distintas), <code>linhas_no_join</code> (<code>COUNT(*)</code>) e <code>receita_inflada</code> (soma de <code>valor</code> no JOIN). Ordene por <code>categoria</code>.',
+  'Vamos ver como um JOIN pode inflar somas. Junte <code>fato_vendas</code>, <code>dim_produto</code> e <code>entregas</code>. Por <code>categoria</code>, mostre: <code>categoria</code>, <code>vendas</code> (vendas diferentes), <code>linhas_no_join</code> (<code>COUNT(*)</code>) e <code>receita_inflada</code> (soma de <code>valor</code>). Ordene por <code>categoria</code>.',
   'SELECT p.categoria, COUNT(DISTINCT f.venda_id) AS vendas, COUNT(*) AS linhas_no_join, SUM(f.valor) AS receita_inflada FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk JOIN entregas e ON e.venda_id = f.venda_id GROUP BY p.categoria ORDER BY p.categoria',
   ['Três tabelas: fato_vendas f, dim_produto p e entregas e (e.venda_id = f.venda_id).', 'COUNT(DISTINCT f.venda_id) conta cada venda uma vez; COUNT(*) conta as linhas depois do JOIN. As duas categorias têm mais linhas que vendas.'],
   {ordered: true}),
@@ -549,7 +549,7 @@ SELECT 1, a, 'Todas', SUM(x)
 UNION ALL
 SELECT 2, 'Total', 'Todas', SUM(x) FROM ...
 ORDER BY 2, 1, 3;</pre><p>Num <code>UNION ALL</code>, o <code>ORDER BY</code> vem só no fim e usa nomes ou posições das colunas.</p>` + DIF('<b>Oracle</b> e <b>Postgres</b> (e BigQuery) fazem tudo com <code>GROUP BY ROLLUP (a, b)</code>; <code>GROUPING(coluna)</code> diz quais linhas são totais. O Postgres também tem <code>CUBE</code> e <code>GROUPING SETS</code>. O <b>SQLite</b> não tem nenhum deles.'),
-  'Faça o relatório de <code>receita</code> com as colunas <code>nivel</code>, <code>categoria</code>, <code>cidade</code>, <code>receita</code>: o detalhe por categoria e cidade do cliente (nível 0), o subtotal por categoria com cidade <code>\'Todas\'</code> (nível 1) e o total geral com categoria <code>\'Total geral\'</code> e cidade <code>\'Todas\'</code> (nível 2). Ordene por categoria, nível e cidade.',
+  'Um relatório de receita com subtotais. Colunas: <code>nivel</code>, <code>categoria</code>, <code>cidade</code>, <code>receita</code>.<br>• nível 0: por categoria e cidade do cliente<br>• nível 1: subtotal da categoria, com cidade <code>\'Todas\'</code><br>• nível 2: total geral, com categoria <code>\'Total geral\'</code> e cidade <code>\'Todas\'</code><br>Ordene por categoria, nível e cidade.',
   "SELECT 0 AS nivel, p.categoria, c.cidade, SUM(f.valor) AS receita FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk GROUP BY p.categoria, c.cidade UNION ALL SELECT 1, p.categoria, 'Todas', SUM(f.valor) FROM fato_vendas f JOIN dim_produto p ON p.produto_sk = f.produto_sk GROUP BY p.categoria UNION ALL SELECT 2, 'Total geral', 'Todas', SUM(valor) FROM fato_vendas ORDER BY 2, 1, 3",
   ['Três SELECTs com as mesmas 4 colunas, ligados por UNION ALL.', 'ORDER BY 2, 1, 3 no final: categoria, nível, cidade. "Total geral" fica depois de "Periféricos" na ordem alfabética.'],
   {ordered: true, starter: 'SELECT 0 AS nivel, p.categoria, c.cidade, SUM(f.valor) AS receita\nFROM \nGROUP BY p.categoria, c.cidade\nUNION ALL\nSELECT 1, \nUNION ALL\nSELECT 2, \nORDER BY 2, 1, 3'}),
@@ -559,7 +559,7 @@ ORDER BY 2, 1, 3;</pre><p>Num <code>UNION ALL</code>, o <code>ORDER BY</code> ve
 SET valido_ate = '2025-02-28', atual = 0
 WHERE cliente_id = 7 AND atual = 1;
 INSERT INTO dim VALUES (novo_sk, 7, ...);</pre><p>A versão aberta usa uma data muito distante (<code>9999-12-31</code>) para facilitar o filtro por intervalo.</p>` + DIF('o <b>Oracle</b> (e Postgres 15+, BigQuery) tem <code>MERGE</code> para fazer os dois passos num comando; o SQLite não. No Oracle a data seria <code>DATE \'9999-12-31\'</code> e o marcador, <code>CHAR(1)</code> ou <code>NUMBER(1)</code>.'),
-  'A cliente <b>Ana</b> (<code>cliente_id</code> 1, linha <code>cliente_sk</code> 1, em Recife) mudou para <b>Salvador</b> em <b>2025-03-01</b>. Feche a linha atual dela (<code>valido_ate = \'2025-02-28\'</code>, <code>atual = 0</code>) e insira a nova versão com <code>cliente_sk</code> 5, de <code>2025-03-01</code> até <code>9999-12-31</code>, <code>atual = 1</code>.',
+  'A cliente <b>Ana</b> mudou de Recife para <b>Salvador</b> em 2025-03-01. Guarde o histórico em <code>dim_cliente_scd</code>:<br>1. Feche a linha atual (<code>cliente_sk</code> 1): <code>valido_ate = \'2025-02-28\'</code>, <code>atual = 0</code>.<br>2. Insira a nova: <code>cliente_sk</code> 5, <code>cliente_id</code> 1, <code>Ana</code>, <code>Salvador</code>, de <code>2025-03-01</code> até <code>9999-12-31</code>, <code>atual = 1</code>.',
   `UPDATE dim_cliente_scd SET valido_ate = '2025-02-28', atual = 0 WHERE cliente_sk = 1;
 INSERT INTO dim_cliente_scd VALUES (5, 1, 'Ana', 'Salvador', '2025-03-01', '9999-12-31', 1);`,
   'SELECT cliente_sk, cliente_id, cliente, cidade, valido_de, valido_ate, atual FROM dim_cliente_scd ORDER BY cliente_sk',
@@ -570,7 +570,7 @@ INSERT INTO dim_cliente_scd VALUES (5, 1, 'Ana', 'Salvador', '2025-03-01', '9999
 <pre>FROM fato f
 JOIN dim d ON d.cliente = f.cliente
           AND f.data BETWEEN d.valido_de AND d.valido_ate</pre><p>Sem a condição de data, a Ana casaria com <em>as duas</em> versões e cada venda dela apareceria em dobro (o erro de grão da aula anterior).</p>` + DIF('igual no <b>Oracle</b> e no <b>Postgres</b> com colunas <code>DATE</code> (<code>BETWEEN</code> inclui os dois limites). Por isso muita gente usa <code>valido_ate</code> exclusivo (<code>f.data &gt;= valido_de AND f.data &lt; valido_ate</code>) e evita erro com horas em <code>TIMESTAMP</code>.'),
-  'Calcule a <code>receita</code> por <code>cidade</code> <b>do cliente na data da compra</b>, juntando <code>vendas_brutas</code> a <code>dim_cliente_scd</code> pelo nome e pelo intervalo de validade. Ordene por <code>cidade</code>.',
+  'Onde cada cliente morava <b>na data da compra</b>? Junte <code>vendas_brutas</code> a <code>dim_cliente_scd</code> pelo nome e pelas datas de validade. Colunas: <code>cidade</code>, <code>receita</code> (soma de <code>valor</code>). Ordene por <code>cidade</code>.',
   'SELECT d.cidade, SUM(v.valor) AS receita FROM vendas_brutas v JOIN dim_cliente_scd d ON d.cliente = v.cliente AND v.data BETWEEN d.valido_de AND d.valido_ate GROUP BY d.cidade ORDER BY d.cidade',
   ['ON d.cliente = v.cliente AND v.data BETWEEN d.valido_de AND d.valido_ate.', 'Os pedidos da Ana até fevereiro contam em Recife; o de março, em Salvador.'],
   {ordered: true, starter: 'SELECT d.cidade, SUM(v.valor) AS receita\nFROM vendas_brutas v\nJOIN dim_cliente_scd d ON \nGROUP BY \nORDER BY '}),
@@ -581,7 +581,7 @@ JOIN dim d ON d.cliente = f.cliente
 LEFT JOIN dim d ON d.sk = f.sk
 WHERE d.sk IS NULL
   AND f.sk IS NOT NULL;</pre><p>Separe o nulo do órfão: um <code>NULL</code> nunca casa no JOIN e apareceria como órfão por engano.</p>` + DIF('no <b>Oracle</b> e no <b>Postgres</b> o ideal é impedir o defeito com <code>PRIMARY KEY</code>, <code>NOT NULL</code> e <code>FOREIGN KEY</code>. No <b>BigQuery</b> essas restrições não são impostas, então essas checagens viram rotina de teste do pipeline. Atenção: no Oracle, uma string vazia <code>\'\'</code> também vira <code>NULL</code>.'),
-  'Neste modelo sem restrições, devolva 4 linhas com <code>checagem</code> e <code>problemas</code> (quantidade): <code>\'fatos sem cliente\'</code>, <code>\'fatos sem produto\'</code> (chave preenchida que não existe na dimensão), <code>\'chaves nulas no fato\'</code> (cliente ou produto nulo) e <code>\'chaves duplicadas em dim_produto\'</code> (chaves repetidas).',
+  'Vamos procurar erros nos dados. Colunas: <code>checagem</code>, <code>problemas</code> (a quantidade). São 4 linhas, com estes textos em <code>checagem</code>:<br>• <code>\'fatos sem cliente\'</code> e <code>\'fatos sem produto\'</code>: chave preenchida que não existe na dimensão<br>• <code>\'chaves nulas no fato\'</code>: cliente ou produto vazio<br>• <code>\'chaves duplicadas em dim_produto\'</code>: quantas chaves se repetem',
   "SELECT 'fatos sem cliente' AS checagem, COUNT(*) AS problemas FROM fato_vendas f LEFT JOIN dim_cliente c ON c.cliente_sk = f.cliente_sk WHERE c.cliente_sk IS NULL AND f.cliente_sk IS NOT NULL UNION ALL SELECT 'fatos sem produto', COUNT(*) FROM fato_vendas f LEFT JOIN dim_produto p ON p.produto_sk = f.produto_sk WHERE p.produto_sk IS NULL AND f.produto_sk IS NOT NULL UNION ALL SELECT 'chaves nulas no fato', COUNT(*) FROM fato_vendas WHERE cliente_sk IS NULL OR produto_sk IS NULL UNION ALL SELECT 'chaves duplicadas em dim_produto', COUNT(*) FROM (SELECT produto_sk FROM dim_produto GROUP BY produto_sk HAVING COUNT(*) > 1)",
   ['Quatro SELECTs com UNION ALL, cada um com um texto fixo e um COUNT(*).', 'Órfão: LEFT JOIN do fato na dimensão, WHERE dim.chave IS NULL AND fato.chave IS NOT NULL. Duplicata: subconsulta com GROUP BY ... HAVING COUNT(*) > 1.'],
   {starter: "SELECT 'fatos sem cliente' AS checagem, COUNT(*) AS problemas\nFROM fato_vendas f\nLEFT JOIN dim_cliente c ON \nWHERE \nUNION ALL\nSELECT 'fatos sem produto', \nUNION ALL\n"})
@@ -604,7 +604,7 @@ FROM filmes AS f;</pre>
   + DIF('no <b>Oracle</b>, o alias de <em>tabela</em> não aceita <code>AS</code> (<code>FROM filmes f</code>); o de coluna aceita. Sem aspas, o Oracle mostra o nome em MAIÚSCULAS e o Postgres em minúsculas; com aspas duplas os dois guardam o que você escreveu. Aspas simples em alias só funcionam no SQLite. Nos dois, o <code>WHERE</code> não enxerga alias de coluna (o SQLite deixa passar, mas não conte com isso) e o <code>ORDER BY</code> enxerga. O <code>GROUP BY</code> aceita alias no Postgres, mas não no Oracle (antes do 23ai).');
 const ALIAS_ITEMS = [
  XL('al1', 'Alias', ALIAS_T, ALIAS_TH, ['filmes'], {
-  challenge: 'Mostre <code>titulo</code> com o nome <code>filme</code> e <code>diretor</code> com o nome <code>direcao</code>, de todos os filmes.',
+  challenge: 'Vamos trocar o nome de duas colunas. Para todos os filmes, mostre o título numa coluna <code>filme</code> e o diretor numa coluna <code>direcao</code>.',
   solution: 'SELECT titulo AS filme, diretor AS direcao FROM filmes', starter: 'SELECT titulo AS , \nFROM filmes',
   hints: ['Depois de cada coluna: AS e o novo nome.', 'SELECT titulo AS filme, diretor AS direcao.'],
   how: OL('<code>titulo AS filme</code> troca só o nome da coluna no resultado.', 'O mesmo vale para <code>diretor AS direcao</code>.', 'A tabela <code>filmes</code> continua com os nomes de sempre.')}),
@@ -645,7 +645,7 @@ const COUNT_ITEMS = [
   hints: ['O WHERE filtra as linhas antes de o COUNT contar.', 'WHERE ano >= 2010.'],
   how: OL('<code>WHERE ano &gt;= 2010</code> deixa só os filmes recentes.', '<code>COUNT(*)</code> conta o que sobrou: um número só.')}),
  XL('ct2', 'COUNT', COUNT_T, COUNT_TH, ['bilheteria'], {
-  challenge: 'Na tabela <code>bilheteria</code>, mostre <code>linhas</code> (<code>COUNT(*)</code>) e <code>com_venda_exterior</code> (quantos têm <code>vendas_internacional</code> preenchida).',
+  challenge: 'Nem todo registro de <code>bilheteria</code> tem venda no exterior. Numa linha só, conte: <code>linhas</code> (todos os registros) e <code>com_venda_exterior</code> (os que têm <code>vendas_internacional</code> preenchida).',
   solution: 'SELECT COUNT(*) AS linhas, COUNT(vendas_internacional) AS com_venda_exterior FROM bilheteria', starter: 'SELECT  AS linhas,  AS com_venda_exterior\nFROM bilheteria',
   hints: ['COUNT(coluna) não conta as linhas em que a coluna é NULL.', 'COUNT(vendas_internacional).'],
   how: OL('<code>COUNT(*)</code> conta as 10 linhas, com ou sem NULL.', '<code>COUNT(vendas_internacional)</code> pula o NULL de um filme e conta 9.', 'A diferença entre os dois mostra quantos valores faltam.')}),
@@ -655,7 +655,7 @@ const COUNT_ITEMS = [
   hints: ['Há 11 filmes, mas anos se repetem (2019 aparece duas vezes).', 'COUNT(DISTINCT ano).'],
   how: OL('<code>COUNT(ano)</code> contaria 11 anos, com repetições.', '<code>COUNT(DISTINCT ano)</code> conta cada ano uma vez: 10.')}),
  XL('ct4', 'COUNT', COUNT_T, COUNT_TH, ['filmes'], {
-  challenge: 'Numa linha só, mostre <code>total_filmes</code> (todas as linhas), <code>diretores</code> (diretores diferentes) e <code>anos</code> (anos diferentes) de <code>filmes</code>.',
+  challenge: 'Um resumo de <code>filmes</code> numa linha só. Colunas: <code>total_filmes</code> (quantos filmes), <code>diretores</code> (quantos diretores diferentes) e <code>anos</code> (quantos anos diferentes).',
   solution: 'SELECT COUNT(*) AS total_filmes, COUNT(DISTINCT diretor) AS diretores, COUNT(DISTINCT ano) AS anos FROM filmes', starter: 'SELECT  AS total_filmes,\n        AS diretores,\n        AS anos\nFROM filmes',
   hints: ['Três contagens separadas por vírgula, cada uma com o seu AS.', 'COUNT(*), COUNT(DISTINCT diretor), COUNT(DISTINCT ano).'],
   how: OL('Cada <code>COUNT</code> calcula sobre as mesmas linhas.', 'O alias dá nome a cada número, e o resultado é uma linha só.')}),
