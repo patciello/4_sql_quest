@@ -28,7 +28,7 @@ const LOCAL = [
   'variantes.js',
   //
   'meta.js',
-  //
+  'prazo.js',
   //
   'diagnostico.js',
   //

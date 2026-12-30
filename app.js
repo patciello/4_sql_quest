@@ -510,11 +510,24 @@ function finish(v, user, sql, label) {
 }
 
 /* ───────── Execução de exercícios ───────── */
-function execute() {
-  if (!cur || locked(cur)) return;
+let ensaiando = false;
+async function execute() {
+  if (!cur || locked(cur) || ensaiando) return;
   if (passedNow) return goNext();
+  const item = cur, sql = cm.getValue();
+  /* ensaio com prazo (prazo.js): consulta sem fim não trava a aba */
+  if ((item.kind === 'query' && !guardQuery(sql)) || (item.kind === 'script' && !guardScript(sql))) {
+    keepDraft(); ensaiando = true; $('run').disabled = true;
+    let terminou = true;
+    try {
+      const db = buildDb(item, 'user'), banco = db.export(); db.close();
+      terminou = await terminaNoPrazo({banco, max: MAX_ROWS, sql: item.kind === 'query' ? cleanSql(sql) : sql, check: item.kind === 'script' ? item.check : null});
+    } catch (e) { /* banco não montou: o caminho normal mostra o erro */ }
+    ensaiando = false; $('run').disabled = locked(cur);
+    if (cur !== item) return;
+    if (!terminou) return showErr('A consulta passou de 5 segundos e foi interrompida. Confira a condição de parada (WITH RECURSIVE) ou um JOIN sem ON.');
+  }
   attempt(cur.id);
-  const sql = cm.getValue();
   try {
     if (cur.kind === 'query') execQuery(sql);
     else if (cur.kind === 'script') execScript(sql);
