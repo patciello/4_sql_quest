@@ -19,3 +19,4 @@ LOCAL_VIDEO.xa06 = LOCAL_VIDEO.sb3b = ['videos/like.mp4', 'LIKE'];
 LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 'BETWEEN'];
 ['sb7a', 'sb7b', 'xb03', 'xb04', 'xb13', 'xq03'].forEach(id => { LOCAL_VIDEO[id] = ['videos/left-join.mp4', 'LEFT JOIN']; });
 ['xb15'].forEach(id => { LOCAL_VIDEO[id] = ['videos/self-join.mp4', 'SELF JOIN']; });
+['sb8a', 'sb8b', 'xa13', 'xa14', 'sbq8', 'xq05'].forEach(id => { LOCAL_VIDEO[id] = ['videos/is-null.mp4', 'IS NULL']; });
