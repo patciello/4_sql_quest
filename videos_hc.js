@@ -33,3 +33,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['sb14a', 'sb14b', 'xc03', 'xc04', 'd8s2', 'd8s4', 'xq06', 'p13'].forEach(id => { LOCAL_VIDEO[id] = ['videos/update.mp4', 'UPDATE']; });
 ['sb15a', 'sb15b', 'xc05', 'd8s3', 'p14'].forEach(id => { LOCAL_VIDEO[id] = ['videos/delete.mp4', 'DELETE']; });
 ['sb16a', 'sb16b', 'xc06', 'd9s1', 'd9s5', 'p01', 'p02', 'p03', 'p04'].forEach(id => { LOCAL_VIDEO[id] = ['videos/create-table.mp4', 'CREATE TABLE']; });
+['sb17a', 'sb17b', 'xc07', 'd9s2'].forEach(id => { LOCAL_VIDEO[id] = ['videos/alter-table.mp4', 'ALTER TABLE']; });
