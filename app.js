@@ -195,6 +195,7 @@ let contentTab = 'home', exScroll = 0, heldExam = null;
 function setTab(t) {
   if (t === 'home' || t === 'sim' || t === 'ex') contentTab = t;
   document.body.dataset.tab = t;
+  if (t !== 'ex' && mobile() && !vmin) setVideoMin(true);
   const nt = $('navTab'); if (nt) { const o = t === 'exlist'; nt.textContent = o ? '‹' : '›'; nt.setAttribute('aria-label', o ? 'Recolher barra lateral' : 'Abrir barra lateral'); }
   document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.t === (t === 'exlist' ? 'ex' : t); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
 }
@@ -360,7 +361,7 @@ function setVideoMin(min) {
   vmin = min;
   if (min && !document.pictureInPictureElement) pauseVideo();
   $('vfloat').classList.toggle('min', min);
-  $('vmin').textContent = min ? 'Expandir' : 'Minimizar';
+  $('vmin').textContent = min ? 'Expandir' : mobile() ? 'Voltar ao exercício' : 'Minimizar';
   $('vmin').setAttribute('aria-expanded', !min);
   if (cm) cm.refresh();
 }
@@ -370,7 +371,7 @@ function renderVideo(v) {
   $('vbody').innerHTML = v ? `<video controls playsinline preload="metadata" src="${v[0]}" aria-label="Vídeo: ${esc(v[1])}"></video>` : '';
   $('vtitle').textContent = v ? `Vídeo: ${v[1]}` : '';
   if (v) $('vbody').firstChild.onerror = () => { $('vfloat').classList.add('hidden'); };
-  setVideoMin(vmin);
+  setVideoMin(mobile() || vmin);  // no celular o player aberto cobre a tela: a lição sempre abre com ele fechado
 }
 const VW_KEY = 'sqlquest-vw';
 function setVideoWidth(w) { document.body.style.setProperty('--vpw', w + 'px'); }
@@ -436,7 +437,12 @@ $('vpip').onclick = () => {
   if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
   else v?.requestPictureInPicture().catch(() => toast('Não foi possível abrir o Picture-in-Picture. Espere o vídeo carregar e tente de novo.'));
 };
-$('vmin').onclick = () => { setVideoMin(!vmin); try { localStorage.setItem(VMIN_KEY, vmin ? '1' : '0'); } catch (e) {} };
+$('vmin').onclick = () => { setVideoMin(!vmin); if (!mobile()) try { localStorage.setItem(VMIN_KEY, vmin ? '1' : '0'); } catch (e) {} };
+$('vfull').onclick = () => {
+  const v = $('vbody').querySelector('video');
+  if (v?.requestFullscreen) v.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});  // unlock é automático ao sair
+  else v?.webkitEnterFullscreen?.();  // iPhone
+};
 
 function setBadge() {
   const d = isDone(cur.id), ps = lessonParts(cur);

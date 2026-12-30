@@ -370,6 +370,16 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
 .vfloat video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;margin-top:8px;background:#000}
 .vfloat.min .vhead::before{content:"Vídeo";padding-left:6px}
 @media (min-width:1001px){.vfloat{bottom:var(--vb,48px)}}  /* deixa o rodapé livre */
+#vfull{display:none}
+/* celular: aberto, o player é um painel inteiro acima da barra de abas, com o título em linha própria */
+@media (max-width:700px){
+  .vfloat:not(.min):not(.hidden){display:flex;flex-direction:column;justify-content:center;top:0;left:0;right:0;bottom:var(--tbh);width:auto;z-index:46;border:0;border-radius:0;background:var(--bg);overflow-y:auto}
+  .vfloat:not(.min) .vhead{flex-wrap:wrap;justify-content:center;cursor:auto;touch-action:auto}
+  .vfloat:not(.min) .vhead span{flex:1 0 100%;order:-1;text-align:center;font-size:16px}
+  .vfloat:not(.min) #vfull{display:inline-flex}
+  .vfloat #vmove,.vfloat #vsize{display:none}
+  body:has(.vfloat:not(.min):not(.hidden)) .nav-tab,body:has(.vfloat:not(.min):not(.hidden)) #parts{display:none !important}
+}
 
 /* ───────── Celular: seções do exercício viram 3 cards de vidro com deslize lateral ───────── */
 .ctabs{display:none}
