@@ -65,3 +65,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['dim07'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-rollup.mp4', 'Subtotal e total']; });
 ['dim08'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-scd.mp4', 'Dimensão que muda']; });
 ['dim09'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-intervalo.mp4', 'Join por intervalo']; });
+['dim10'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-checagem.mp4', 'Checagens do modelo']; });
