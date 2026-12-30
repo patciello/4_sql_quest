@@ -24,3 +24,8 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['sb10a', 'sb10b', 'xb09'].forEach(id => { LOCAL_VIDEO[id] = ['videos/min-max-avg.mp4', 'MIN, MAX e AVG']; });
 ['sb11a', 'sb11b', 'xb07', 'xb16', 'xq02'].forEach(id => { LOCAL_VIDEO[id] = ['videos/having.mp4', 'HAVING']; });
 ['sb12a', 'sbq12', 'xq01'].forEach(id => { LOCAL_VIDEO[id] = ['videos/ordem-execucao.mp4', 'Ordem de execução']; });
+/* exercícios sem player cujo vídeo existente ensina o assunto */
+[[HC_LOCAL[1], 'xa01'], [HC_LOCAL[4], 'xa08 xa12 xa15 d2p4 xq09'], [LOCAL_VIDEO.sb4a, 'xa09 d1p2 xq08'], [LOCAL_VIDEO['inner-join'], 'xb02 xb10 xb11 xb17 d5p1'],
+ [LOCAL_VIDEO['group-by'], 'xb05 xb06 xb08 xb14 d4p4 xq07'], [LOCAL_VIDEO.al1, 'd1p1'], [LOCAL_VIDEO.ct1, 'd4p3 xq04'], [LOCAL_VIDEO.xa07, 'd2p1'], [LOCAL_VIDEO.xa13, 'd2p2'],
+ [LOCAL_VIDEO.sb9a, 'd3p2'], [LOCAL_VIDEO.sb10a, 'd4p1'], [LOCAL_VIDEO.sb11a, 'd4p2'], [LOCAL_VIDEO.xb15, 'd5p3'], [LOCAL_VIDEO.xb03, 'd5p2 d5p4']
+].forEach(([v, ids]) => ids.split(' ').forEach(id => { LOCAL_VIDEO[id] = v; }));
