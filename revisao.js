@@ -32,7 +32,9 @@
   const registra = (id, ok) => {
     const s = state.stats, rev = s.review || (s.review = {});
     if (ok && !rev[id] && s.first[id] === false) rev[id] = {0: {s: 0, at: 0}};
-    if (anota(rev, id, ok, Date.now())) save();
+    // errou antes sem passar por aqui (erro de SQL, solução vista): agenda para amanhã, não para hoje
+    const novo = ok && !rev[id] && !isDone(id) && (s.attempts[id] > 1 || s.sawSol[id]);
+    if (anota(rev, id, ok && !novo, Date.now())) save();
   };
   const attempt0 = Store.recordAttempt, exam0 = Store.recordExam;
   Store.recordAttempt = (id, ok, sql) => { attempt0(id, ok, sql); registra(id, ok); };
