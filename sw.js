@@ -27,7 +27,7 @@ const LOCAL = [
   'revisao.js',
   //
   //
-  // meta
+  'meta.js',
   //
   //
   // diagnostico
