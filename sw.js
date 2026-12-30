@@ -22,7 +22,20 @@ const LOCAL = [
   'assets/fonts/figtree-latin.woff2', 'assets/fonts/figtree-latin-ext.woff2',
   'assets/fonts/jetbrains-mono-latin.woff2', 'assets/fonts/jetbrains-mono-latin-ext.woff2',
   'assets/fonts/gloock-400-latin.woff2', 'assets/fonts/gloock-400-latin-ext.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+  // melhorias de estudo (um espaço por função)
+  // revisao
+  //
+  //
+  // meta
+  //
+  //
+  // diagnostico
+  //
+  //
+  // busca
+  //
+  //
 ];
 const REMOTE = [
   'codemirror/5.65.16/codemirror.min.css', 'codemirror/5.65.16/theme/material-darker.min.css',
