@@ -49,3 +49,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['wf10'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-first-last.mp4', 'FIRST_VALUE e LAST_VALUE']; });
 ['cte01', 'cte07', 'cte08', 'xd07'].forEach(id => { LOCAL_VIDEO[id] = ['videos/cte-with.mp4', 'WITH']; });
 ['cte02', 'cte03', 'cte04'].forEach(id => { LOCAL_VIDEO[id] = ['videos/cte-encadeada.mp4', 'CTEs encadeadas']; });
+['cte05', 'cte06'].forEach(id => { LOCAL_VIDEO[id] = ['videos/cte-recursiva.mp4', 'CTE recursiva']; });
