@@ -33,7 +33,7 @@ const LOCAL = [
   'diagnostico.js',
   //
   //
-  // busca
+  'busca.js',
   //
   //
 ];
