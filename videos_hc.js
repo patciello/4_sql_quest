@@ -44,3 +44,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['wf05', 'xd10'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-acumulada.mp4', 'Soma acumulada']; });
 ['wf06'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-media-movel.mp4', 'Média móvel']; });
 ['wf07'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-lag-lead.mp4', 'LAG e LEAD']; });
+['wf08'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-percentual.mp4', 'Percentual do total']; });
