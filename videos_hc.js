@@ -40,3 +40,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['wf01'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-over.mp4', 'OVER']; });
 ['wf02', 'xd09'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-partition.mp4', 'PARTITION BY']; });
 ['wf03', 'wf11'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-row-number.mp4', 'ROW_NUMBER']; });
+['wf04', 'window-rank', 'xd08'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-rank.mp4', 'RANK e DENSE_RANK']; });
