@@ -54,3 +54,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['xd03', 'xd04', 'd6p4'].forEach(id => { LOCAL_VIDEO[id] = ['videos/exists.mp4', 'EXISTS']; });
 ['xd05', 'xd06', 'd3p3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/case.mp4', 'CASE']; });
 ['sbSeta', 'xd13', 'd7p1'].forEach(id => { LOCAL_VIDEO[id] = ['videos/union.mp4', 'UNION']; });
+['xd12', 'd7p2'].forEach(id => { LOCAL_VIDEO[id] = ['videos/intersect.mp4', 'INTERSECT']; });
