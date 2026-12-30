@@ -69,3 +69,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 LOCAL_VIDEO.xd15 = LOCAL_VIDEO.sbSuba; LOCAL_VIDEO.xd16 = LOCAL_VIDEO.wf04; LOCAL_VIDEO.p17 = LOCAL_VIDEO.cte01;
 ['d1p3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/concat.mp4', 'Concatenação']; });
 ['d2p3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/and-or.mp4', 'AND, OR e parênteses']; });
+['d3p1'].forEach(id => { LOCAL_VIDEO[id] = ['videos/funcoes-texto.mp4', 'Funções de texto']; });
