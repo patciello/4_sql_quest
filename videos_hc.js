@@ -17,3 +17,4 @@ LOCAL_VIDEO.sb4a = ['videos/distinct.mp4', 'DISTINCT'];  // exercício 1; o 2 fi
 LOCAL_VIDEO.xa04 = LOCAL_VIDEO.sbRa = ['videos/and.mp4', 'AND'];  // depois do forEach: vale sobre o vídeo da lição
 LOCAL_VIDEO.xa06 = LOCAL_VIDEO.sb3b = ['videos/like.mp4', 'LIKE'];
 LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 'BETWEEN'];
+['sb7a', 'sb7b', 'xb03', 'xb04', 'xb13', 'xq03'].forEach(id => { LOCAL_VIDEO[id] = ['videos/left-join.mp4', 'LEFT JOIN']; });
