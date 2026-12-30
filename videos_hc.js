@@ -47,3 +47,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['wf08'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-percentual.mp4', 'Percentual do total']; });
 ['wf09'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-ntile.mp4', 'NTILE']; });
 ['wf10'].forEach(id => { LOCAL_VIDEO[id] = ['videos/win-first-last.mp4', 'FIRST_VALUE e LAST_VALUE']; });
+['cte01', 'cte07', 'cte08', 'xd07'].forEach(id => { LOCAL_VIDEO[id] = ['videos/cte-with.mp4', 'WITH']; });
