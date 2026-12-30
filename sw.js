@@ -30,7 +30,7 @@ const LOCAL = [
   'meta.js',
   //
   //
-  // diagnostico
+  'diagnostico.js',
   //
   //
   // busca
