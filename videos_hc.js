@@ -16,3 +16,4 @@ LOCAL_VIDEO.sb4a = ['videos/distinct.mp4', 'DISTINCT'];  // exercício 1; o 2 fi
 ['xa11', 'ct1', 'ct2', 'ct3', 'ct4', 'ct5'].forEach(id => { LOCAL_VIDEO[id] = ['videos/count.mp4', 'COUNT']; });  // lição COUNT (Fase 1)
 LOCAL_VIDEO.xa04 = LOCAL_VIDEO.sbRa = ['videos/and.mp4', 'AND'];  // depois do forEach: vale sobre o vídeo da lição
 LOCAL_VIDEO.xa06 = LOCAL_VIDEO.sb3b = ['videos/like.mp4', 'LIKE'];
+LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 'BETWEEN'];
