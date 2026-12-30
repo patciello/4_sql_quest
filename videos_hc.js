@@ -58,3 +58,4 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['sbSetb', 'xd11', 'd7p3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/except.mp4', 'EXCEPT']; });
 ['dim01'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-fato.mp4', 'Fato e dimensão']; });
 ['dim02'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-criar.mp4', 'Criar dimensão']; });
+['dim03'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-carga.mp4', 'Carregar o fato']; });
