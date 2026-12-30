@@ -546,7 +546,7 @@ function execScript(sql) {
 /* ───────── Quiz ───────── */
 function renderQuiz() {
   $('quiz').innerHTML = `<div class="qtext">${cur.q}</div>` +
-    cur.options.map((o, i) => `<label class="opt" data-i="${i}"><input type="radio" name="q" value="${i}"><span>${o}</span></label>`).join('') +
+    shuffle(cur.options.map((_, i) => i)).map(i => `<label class="opt" data-i="${i}"><input type="radio" name="q" value="${i}"><span>${cur.options[i]}</span></label>`).join('') +
     '<div class="row"><button class="b p" id="qans">Responder</button></div><div id="qfb"></div>';
   $('qans').onclick = () => {
     const sel = document.querySelector('input[name=q]:checked');
