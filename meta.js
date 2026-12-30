@@ -33,7 +33,7 @@
       <p>${n} dia${n === 1 ? '' : 's'} seguido${n === 1 ? '' : 's'} batendo a meta</p>
       <label class="hint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">Acertos por dia
       <select>${[...new Set([1, 3, 5, 10, m])].sort((a, b) => a - b).map(v => `<option${v === m ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
-    el.querySelector('select').onchange = e => { s.goal = {...s.goal, [Date.now()]: +e.target.value}; save(); el.remove(); pinta(); };
+    el.querySelector('select').onchange = e => { state.stats.goal = {...state.stats.goal, [Date.now()]: +e.target.value}; save(); el.remove(); pinta(); };
     alvo.before(el);
   };
   new MutationObserver(pinta).observe($('panelView'), {childList: true});
