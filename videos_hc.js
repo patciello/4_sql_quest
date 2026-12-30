@@ -76,3 +76,4 @@ LOCAL_VIDEO.xd15 = LOCAL_VIDEO.sbSuba; LOCAL_VIDEO.xd16 = LOCAL_VIDEO.wf04; LOCA
 ['d3q3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/nullif.mp4', 'NULLIF']; });
 ['d5q2'].forEach(id => { LOCAL_VIDEO[id] = ['videos/cross-join.mp4', 'CROSS JOIN']; });
 ['d5q4'].forEach(id => { LOCAL_VIDEO[id] = ['videos/natural-join.mp4', 'NATURAL JOIN']; });
+['d8q2', 'd8q3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/transacao.mp4', 'COMMIT, ROLLBACK e TRUNCATE']; });
