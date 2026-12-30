@@ -64,7 +64,7 @@ LOCAL_VIDEO.xa07 = LOCAL_VIDEO.xa16 = LOCAL_VIDEO.sb2b = ['videos/between.mp4', 
 ['dim06'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-grao.mp4', 'Grão do fato']; });
 ['dim07'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-rollup.mp4', 'Subtotal e total']; });
 ['dim08'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-scd.mp4', 'Dimensão que muda']; });
-['dim09'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-intervalo.mp4', 'Join por intervalo']; });
+['dim09'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-intervalo.mp4', 'Versão da época']; });
 ['dim10'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dim-checagem.mp4', 'Checagens do modelo']; });
 LOCAL_VIDEO.xd15 = LOCAL_VIDEO.sbSuba; LOCAL_VIDEO.xd16 = LOCAL_VIDEO.wf04; LOCAL_VIDEO.p17 = LOCAL_VIDEO.cte01;
 ['d1p3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/concat.mp4', 'Concatenação']; });
