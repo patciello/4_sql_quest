@@ -70,3 +70,4 @@ LOCAL_VIDEO.xd15 = LOCAL_VIDEO.sbSuba; LOCAL_VIDEO.xd16 = LOCAL_VIDEO.wf04; LOCA
 ['d1p3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/concat.mp4', 'Concatenação']; });
 ['d2p3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/and-or.mp4', 'AND, OR e parênteses']; });
 ['d3p1'].forEach(id => { LOCAL_VIDEO[id] = ['videos/funcoes-texto.mp4', 'Funções de texto']; });
+['d3p4'].forEach(id => { LOCAL_VIDEO[id] = ['videos/datas.mp4', 'Datas']; });
