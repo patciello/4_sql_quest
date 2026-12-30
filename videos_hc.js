@@ -14,3 +14,4 @@ LOCAL_VIDEO.xb01 = LOCAL_VIDEO.sbq6 = LOCAL_VIDEO['inner-join'];
 LOCAL_VIDEO.sb4a = ['videos/distinct.mp4', 'DISTINCT'];  // exercício 1; o 2 fica com ORDER BY e LIMIT
 ['xa10', 'al1', 'al3', 'al4', 'al5'].forEach(id => { LOCAL_VIDEO[id] = ['videos/alias.mp4', 'Alias (AS)']; });  // lição Alias (Fase 1)
 ['xa11', 'ct1', 'ct2', 'ct3', 'ct4', 'ct5'].forEach(id => { LOCAL_VIDEO[id] = ['videos/count.mp4', 'COUNT']; });  // lição COUNT (Fase 1)
+LOCAL_VIDEO.xa04 = LOCAL_VIDEO.sbRa = ['videos/and.mp4', 'AND'];  // depois do forEach: vale sobre o vídeo da lição
