@@ -66,13 +66,6 @@
             <button class="b p" id="run"><i data-ic="play" data-size="14"></i>Executar e validar <span class="kbs"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></button>
             <button class="b" id="hint"><i data-ic="lightbulb"></i>Dica</button>
             <button class="b" id="amostra" aria-haspopup="dialog" aria-expanded="false" aria-controls="amostraPanel"><i data-ic="layers"></i>Amostra</button>
-            <div class="pop-backdrop hidden" id="amostraPanel">
-              <div class="pop" role="dialog" aria-modal="true" aria-label="Esquema e amostra de dados">
-                <div class="pop-head"><span>Esquema</span><button class="b sm ghost" id="amostraClose" aria-label="Fechar">Fechar</button></div>
-                <div id="schema"></div>
-                <div class="pop-sub"><h4>Amostra dos dados</h4><div id="sample"></div></div>
-              </div>
-            </div>
             <button class="b" id="sol"><i data-ic="eye"></i>Ver solução</button>
           </div>
           <div id="hints"></div><div id="solbox"></div>
@@ -91,6 +84,14 @@
   <div id="panelView" class="hidden"></div>
   <footer class="credit">Criado por Leonardo Paciello · <a href="https://github.com/patciello" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.instagram.com/leonardopaciello/" target="_blank" rel="noopener noreferrer">Instagram</a></footer>
 </main>
+<!-- fora do card: dentro dele o celular cortava a janela -->
+<div class="pop-backdrop hidden" id="amostraPanel">
+  <div class="pop" role="dialog" aria-modal="true" aria-label="Esquema e dados das tabelas">
+    <div class="pop-head"><span>Esquema</span><button class="b sm ghost" id="amostraClose" aria-label="Fechar">Fechar</button></div>
+    <div id="schema"></div>
+    <div class="pop-sub"><h4>Dados das tabelas</h4><div id="sample"></div></div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- bibliotecas servidas junto do app (pasta vendor/); se faltarem, cai para o CDN -->

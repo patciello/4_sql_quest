@@ -68,6 +68,7 @@ const setAmostra = open => {
   p.classList.toggle('hidden', !open); b.setAttribute('aria-expanded', String(open));
   document.body.classList.toggle('modal-open', open);         // trava a rolagem da página ao fundo
   if (open) document.getElementById('amostraClose').focus();  // leva o foco para dentro da janela
+  if (open) p.querySelectorAll('#sample .res').forEach(r => r.previousElementSibling.classList.toggle('rola', r.scrollWidth > r.clientWidth + 1));
   else if (hadFocus) b.focus();                               // devolve o foco ao botão ao fechar
 };
 document.addEventListener('click', e => {
@@ -210,12 +211,17 @@ function tableHtml(cols, rows) {
     rows.map(r => '<tr>' + r.map(v => v === null ? '<td class="n">NULL</td>' : `<td>${esc(v)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
 }
 
+const SAMPLE_MAX = 100;  // os bancos dos exercícios têm no máximo 15 linhas; o limite é só para dados criados pelo aluno
 function renderSchema(item) {
   let tables = item.tables && item.tables.length ? item.tables : (item.track.tables || []);
   let schemaHtml = '', sampleHtml = '', found = 0;
   try {
     const db = buildDb(item, 'user');
-    for (const t of tables) {
+    /* também as que o enunciado ou o gabarito usam e a lista do exercício esqueceu */
+    const texto = [item.challenge, item.solution, item.check].join(' ');
+    const citadas = (db.exec("SELECT name FROM sqlite_master WHERE type IN ('table','view')")[0]?.values || []).flat()
+      .filter(n => new RegExp('(?<![\\w])' + n + '(?![\\w])', 'i').test(texto));
+    for (const t of new Set([...tables, ...citadas])) {
       const info = db.exec(`PRAGMA table_info(${t})`)[0];
       if (!info) continue;
       found++;
@@ -223,8 +229,10 @@ function renderSchema(item) {
       (db.exec(`PRAGMA foreign_key_list(${t})`)[0]?.values || []).forEach(r => fks[r[3]] = r[2] + '.' + r[4]);
       schemaHtml += `<div class="tbl"><h4>${esc(t)}</h4>` + info.values.map(c =>
         `<div class="c"><span>${esc(c[1])}${c[5] ? ` <span class="pk">${ic('key', 12)}</span>` : ''}${fks[c[1]] ? ` <span class="fk">${ic('arrow-right', 12)} ${esc(fks[c[1]])}</span>` : ''}</span><span class="t">${esc(c[2])}</span></div>`).join('') + '</div>';
-      const s = db.exec(`SELECT * FROM ${t} LIMIT 3`)[0];
-      sampleHtml += `<p class="hint">${esc(t)}</p>` + (s ? tableHtml(s.columns, s.values) : '<p class="hint">(vazia)</p>');
+      const total = db.exec(`SELECT COUNT(*) FROM ${t}`)[0].values[0][0];
+      const s = db.exec(`SELECT * FROM ${t} LIMIT ${SAMPLE_MAX}`)[0];
+      const quanto = total > SAMPLE_MAX ? `parte: ${SAMPLE_MAX} de ${total} linhas` : total === 1 ? '1 linha' : total ? `todas as ${total} linhas` : 'vazia';
+      sampleHtml += `<p class="hint">${esc(t)} · ${quanto}${s ? `<span class="lado"> · ${s.columns.length} colunas, role para o lado</span>` : ''}</p>` + (s ? tableHtml(s.columns, s.values) : '');
     }
     db.close();
   } catch (e) { /* esquema indisponível */ }

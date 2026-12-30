@@ -540,7 +540,10 @@ function labQuery(ds, [label, query, hc, setup]) {
       r.push(row);
     }
     st.free();
-    return {l: label, T: {h: h.filter((x, i) => i !== k), r}, s, hc};
+    /* rótulo com nome de tabela e nem todas as linhas: avisa que é um recorte */
+    const tab = db.exec(`SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND name = '${label}'`).length;
+    const total = tab ? db.exec(`SELECT COUNT(*) FROM ${label}`)[0].values[0][0] : 0;
+    return {l: r.length < total ? `${label} (parte: ${r.length} de ${total} linhas)` : label, T: {h: h.filter((x, i) => i !== k), r}, s, hc};
   } finally { db.close(); }
 }
 const labBuild = ([ds, sql, steps]) => ({sql: sql.split('\n'), steps: steps.map(([c, ti, t, ...tabs]) => ({c, ti, t, tabs: tabs.map(x => labQuery(ds, x))}))});

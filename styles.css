@@ -127,6 +127,16 @@ body.modal-open{overflow:hidden}
 .pop-sub{margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}
 .pop-sub h4{margin:0 0 10px;font:600 14px var(--sans);color:var(--text2)}
 @media (max-width:720px){.pop-backdrop{padding:16px}}
+#amostraPanel .res{max-height:none;margin-bottom:12px}
+.lado{display:none}
+.rola .lado{display:inline}
+#amostraPanel .pop{width:min(1000px,100%)}
+@media (max-width:700px){
+  #amostraPanel{padding:8px}
+  #amostraPanel .pop{max-height:calc(100dvh - 16px);padding:12px 8px}
+  #amostraPanel table{font-size:11px}
+  #amostraPanel th,#amostraPanel td{padding:5px 4px}
+}
 kbd{font:500 12px var(--mono);background:var(--surface3);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 
 /* ───────── área de trabalho ───────── */
