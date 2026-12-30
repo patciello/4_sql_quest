@@ -527,7 +527,9 @@ function execQuery(sql) {
   if (!user.ok) return showErr(user.error);
   const dbE = buildDb(cur, 'sol'); const exp = runOn(dbE, cur.solution); dbE.close();
   if (!exp.ok) return showErr('Erro interno no gabarito: ' + exp.error);
-  finish(validate(user, exp, cur.ordered), user, cleanSql(sql), 'Resultado da sua consulta');
+  let v = validate(user, exp, cur.ordered);
+  if (v.pass && !cur.project) v = testeOculto(() => buildDb(cur, 'user'), cleanSql(sql), cur, runOn, validate) || v;  // variantes.js
+  finish(v, user, cleanSql(sql), 'Resultado da sua consulta');
 }
 
 function execScript(sql) {
