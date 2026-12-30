@@ -73,3 +73,4 @@ LOCAL_VIDEO.xd15 = LOCAL_VIDEO.sbSuba; LOCAL_VIDEO.xd16 = LOCAL_VIDEO.wf04; LOCA
 ['d3p4'].forEach(id => { LOCAL_VIDEO[id] = ['videos/datas.mp4', 'Datas']; });
 ['p12'].forEach(id => { LOCAL_VIDEO[id] = ['videos/dias.mp4', 'Diferença de dias']; });
 ['d8s5'].forEach(id => { LOCAL_VIDEO[id] = ['videos/constraints.mp4', 'Constraints']; });
+['d3q3'].forEach(id => { LOCAL_VIDEO[id] = ['videos/nullif.mp4', 'NULLIF']; });
