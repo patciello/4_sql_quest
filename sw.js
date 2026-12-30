@@ -24,7 +24,7 @@ const LOCAL = [
   'assets/fonts/gloock-400-latin.woff2', 'assets/fonts/gloock-400-latin-ext.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   // melhorias de estudo (um espaço por função)
-  // revisao
+  'revisao.js',
   //
   //
   // meta
