@@ -53,7 +53,7 @@ CREATE INDEX idx_vendas_data ON vendas (data);`;
   const passos = (cuidado, ...p) => '<ol>' + p.map(s => `<li>${s}</li>`).join('') + '</ol>' + (cuidado ? `<p class="trap">⚠️ <b>Erro comum:</b> ${cuidado}</p>` : '');
   const trilha = (id, title, icon, tables, items) => TRACKS.push({id, group: 'SQL mais difícil', icon, title, tables, items});
 
-  trilha('a3j', 'Várias tabelas', '🧵', ['clientes', 'pedidos', 'itens', 'produtos'], [
+  trilha('a3j', 'Várias tabelas', '🔗', ['clientes', 'pedidos', 'itens', 'produtos'], [
     Q('a3j01', 'Quem comprou o quê', ['clientes', 'pedidos', 'itens', 'produtos'], 'Cada <code>JOIN</code> segue uma chave: pedido → cliente, item → pedido, item → produto.',
       'O time de garantia precisa saber o que cada cliente recebeu. Mostre <code>cliente</code>, <code>produto</code> e <code>quantidade</code> de cada item dos pedidos <b>entregue</b>.',
       "SELECT c.nome AS cliente, pr.nome AS produto, i.quantidade FROM pedidos pe JOIN clientes c ON c.id = pe.cliente_id JOIN itens i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status = 'entregue'",
@@ -96,7 +96,7 @@ CREATE INDEX idx_vendas_data ON vendas (data);`;
       ['COUNT(*) conta linhas depois do JOIN.'], passos('<code>COUNT(*)</code> conta itens e chama de pedidos.', 'Conte pedidos e clientes com DISTINCT.', 'A receita soma os itens normalmente.'))
   ]);
 
-  trilha('a3f', 'JOINs que faltavam', '🔀', ['pedidos', 'pagamentos'], [
+  trilha('a3f', 'JOINs que faltavam', '🔗', ['pedidos', 'pagamentos'], [
     Q('a3f01', 'RIGHT JOIN', ['vendedores', 'pedidos'], '<code>A RIGHT JOIN B</code> mantém todas as linhas de B; é o LEFT JOIN visto do outro lado.',
       'Partindo de <code>pedidos</code>, use <b>RIGHT JOIN</b> para mostrar <code>vendedor</code> e <code>pedidos</code> (quantos, de qualquer status), inclusive quem tem 0.',
       'SELECT v.nome AS vendedor, COUNT(pe.id) AS pedidos FROM pedidos pe RIGHT JOIN vendedores v ON v.id = pe.vendedor_id GROUP BY v.id, v.nome',
@@ -111,7 +111,7 @@ CREATE INDEX idx_vendas_data ON vendas (data);`;
       ['Agregue cada fonte antes de juntar. IS NOT compara também NULL.'], passos('<code>s.v &lt;&gt; b.v</code> ignora quem falta num lado, porque comparação com NULL não é verdadeira.', 'Uma CTE por fonte, uma linha por pedido.', 'FULL JOIN e filtro com <code>IS NOT</code>.'), {ordered: true})
   ]);
 
-  trilha('a3r', 'Relatórios', '📊', ['pedidos', 'itens', 'vendedores', 'clientes', 'produtos'], [
+  trilha('a3r', 'Relatórios', '📚', ['pedidos', 'itens', 'vendedores', 'clientes', 'produtos'], [
     Q('a3r01', 'Pivot por status', ['pedidos'], '<code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code> transforma valores em colunas.',
       'Mostre uma linha por mês com <code>mes</code> (AAAA-MM), <code>entregues</code>, <code>pendentes</code> e <code>cancelados</code>, em ordem de mês.',
       "SELECT substr(data, 1, 7) AS mes, SUM(CASE WHEN status = 'entregue' THEN 1 ELSE 0 END) AS entregues, SUM(CASE WHEN status = 'pendente' THEN 1 ELSE 0 END) AS pendentes, SUM(CASE WHEN status = 'cancelado' THEN 1 ELSE 0 END) AS cancelados FROM pedidos GROUP BY mes ORDER BY mes",
@@ -125,12 +125,12 @@ CREATE INDEX idx_vendas_data ON vendas (data);`;
       "SELECT pe.id AS pedido_id, GROUP_CONCAT(pr.nome, ', ') AS produtos FROM pedidos pe JOIN itens i ON i.pedido_id = pe.id JOIN produtos pr ON pr.id = i.produto_id WHERE pe.status = 'pendente' GROUP BY pe.id",
       ['Agrupe pelo pedido.'], passos('contar com a ordem dos nomes sem pedir: no SQLite ela não é garantida.', 'Uma linha por pedido, com os nomes juntados.'), {lista: 'produtos'}),
     Q('a3r04', 'Mês contra mês', ['pedidos', 'itens'], '<code>LAG(valor) OVER (ORDER BY mes)</code> lê a linha anterior.',
-      'Mostre <code>mes</code>, <code>receita</code> (itens, pedidos <b>entregue</b>) e <code>variacao</code> (receita menos a do mês anterior; NULL no primeiro), em ordem de mês.',
+      'Mostre <code>mes</code>, <code>receita</code> (itens, pedidos <b>entregue</b>) e <code>variacao</code> (receita menos a do mês anterior da lista; NULL no primeiro), em ordem de mês.',
       "WITH m AS (SELECT substr(pe.data, 1, 7) AS mes, SUM(i.quantidade * i.preco_unitario) AS receita FROM pedidos pe JOIN itens i ON i.pedido_id = pe.id WHERE pe.status = 'entregue' GROUP BY mes) SELECT mes, receita, receita - LAG(receita) OVER (ORDER BY mes) AS variacao FROM m ORDER BY mes",
       ['Calcule a receita por mês numa CTE e use LAG.'], passos('trocar o NULL do primeiro mês por 0 faz parecer que a receita não mudou.', 'CTE: uma linha por mês.', 'LAG traz o mês anterior para a mesma linha.'), {ordered: true})
   ]);
 
-  trilha('a3t', 'Alteração segura', '🛟', ['pedidos', 'itens', 'pagamentos', 'estoque', 'entrada', 'produtos'], [
+  trilha('a3t', 'Alteração segura', '✏️', ['pedidos', 'itens', 'pagamentos', 'estoque', 'entrada', 'produtos'], [
     S('a3t01', 'Tudo ou nada', T, 'Dentro de <code>BEGIN ... COMMIT</code>, ou entram todas as linhas ou nenhuma.',
       'Grave o pedido <b>13</b> numa transação: cliente 6, vendedor 4, data 2025-04-01, status <b>pendente</b>, frete 25; com dois itens: 1 unidade do produto 7 a 300 e 2 unidades do produto 1 a 80.',
       "BEGIN;\nINSERT INTO pedidos VALUES (13, 6, 4, '2025-04-01', 'pendente', 25);\nINSERT INTO itens (pedido_id, produto_id, quantidade, preco_unitario) VALUES (13, 7, 1, 300), (13, 1, 2, 80);\nCOMMIT;",
@@ -160,7 +160,7 @@ CREATE INDEX idx_vendas_data ON vendas (data);`;
   ]);
 
   const atrib = 'A coluna <code>atributos</code> guarda um JSON em texto. ';
-  trilha('a3n', 'JSON', '🧾', ['produtos'], [
+  trilha('a3n', 'JSON', '📚', ['produtos'], [
     Q('a3n01', 'Ler um campo do JSON', ['produtos'], atrib + '<code>json_extract(coluna, \'$.campo\')</code> lê um campo; verdadeiro vira 1.',
       'Mostre <code>nome</code> e <code>cor</code> dos produtos <b>sem fio</b> (<code>sem_fio</code> verdadeiro no JSON).',
       "SELECT nome, json_extract(atributos, '$.cor') AS cor FROM produtos WHERE json_extract(atributos, '$.sem_fio') = 1",
@@ -177,7 +177,7 @@ CREATE INDEX idx_vendas_data ON vendas (data);`;
 
   const plano = 'Rode <code>EXPLAIN QUERY PLAN</code>: <code>SCAN</code> lê a tabela toda, <code>SEARCH ... USING INDEX</code> vai direto. ';
   const grande = {semOculto: true};
-  trilha('a3i', 'Índices e plano', '⚡', ['vendas', 'contas'], [
+  trilha('a3i', 'Índices e plano', '🚀', ['vendas', 'contas'], [
     G('a3i01', 'Índice composto', ['vendas'], plano + 'Num índice de duas colunas, a ordem importa.',
       'A consulta <code class="sql">SELECT id, valor FROM vendas WHERE loja_id = 7 AND data &gt;= \'2025-12-01\'</code> está lenta. Crie <b>um</b> índice que atenda as <b>duas</b> condições.',
       'CREATE INDEX idx_vendas_loja_data ON vendas (loja_id, data);', ['A coluna com igualdade vem primeiro.'],
@@ -190,7 +190,7 @@ CREATE INDEX idx_vendas_data ON vendas (data);`;
       {check: 'SELECT ii.name AS coluna, il."unique" AS unico FROM pragma_index_list(\'clientes\') il, pragma_index_info(il.name) ii', mustFail: ["INSERT INTO clientes VALUES (900, 'x', 'ana@ex.com', 'y');"]}),
     G('a3i03', 'Índice que cobre a consulta', ['vendas'], plano + 'Se o índice tem todas as colunas usadas, a tabela nem é aberta (<code>COVERING INDEX</code>).',
       'Faça a consulta <code class="sql">SELECT data, valor FROM vendas WHERE cliente_id = 42</code> ser respondida <b>só pelo índice</b>.',
-      'CREATE INDEX idx_vendas_cliente ON vendas (cliente_id, data, valor);', ['Inclua no índice as colunas do SELECT, depois a do filtro.'],
+      'CREATE INDEX idx_vendas_cliente ON vendas (cliente_id, data, valor);', ['Primeiro a coluna do filtro; depois as colunas do SELECT.'],
       passos('índice só em <code>cliente_id</code> acha as linhas, mas ainda abre cada uma.', 'Filtro primeiro; colunas lidas depois.', 'Cada coluna a mais custa na escrita.'),
       {...grande, check: 'EXPLAIN QUERY PLAN SELECT data, valor FROM vendas WHERE cliente_id = 42', plano: 'USING COVERING INDEX \\w+ \\(cliente_id=\\?\\)'}),
     G('a3i04', 'Ordenar sem ordenar', ['vendas'], plano + '<code>USE TEMP B-TREE FOR ORDER BY</code> quer dizer que o banco precisou ordenar o resultado.',

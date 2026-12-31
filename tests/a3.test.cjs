@@ -33,6 +33,7 @@ carrega().then(({itens, resultado, aceita}) => {
     ['a3i05', "SELECT COUNT(*) AS vendas, ROUND(SUM(valor), 2) AS total FROM vendas WHERE strftime('%Y-%m', data) = '2025-03'"]
   ];
   assert.deepEqual(erradas.filter(([id, sql]) => aceita(por(id), sql)), [], 'erradas aceitas');
+  erradas.push(['a3i05', "SELECT 1271 AS vendas, 1.0 AS total FROM vendas WHERE data = '2025-03-01' LIMIT 1"]);
   const certas = [
     ['a3r03', "SELECT i.pedido_id, GROUP_CONCAT(p.nome, ', ') AS produtos FROM produtos p JOIN itens i ON i.produto_id = p.id JOIN pedidos x ON x.id = i.pedido_id WHERE x.status = 'pendente' GROUP BY i.pedido_id"],
     ['a3i01', 'CREATE INDEX outro_nome ON vendas (loja_id, data, valor)'],

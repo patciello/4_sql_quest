@@ -49,6 +49,14 @@ carrega().then(({itens, banco, roda, resultado, visivel, escondido, constraints,
 
   /* certas escritas de outro jeito */
   const certas = [
+    ['a3j05', "WITH f AS (SELECT substr(data,1,7) AS mes, SUM(frete) AS total_frete FROM pedidos WHERE status='entregue' GROUP BY mes), r AS (SELECT substr(pe.data,1,7) AS mes, SUM(i.quantidade*i.preco_unitario) AS receita FROM pedidos pe JOIN itens i ON i.pedido_id=pe.id WHERE pe.status='entregue' GROUP BY mes) SELECT f.mes, f.total_frete, r.receita FROM f JOIN r ON r.mes=f.mes ORDER BY f.mes"],
+    ['a3j10', "SELECT v.nome AS vendedor, COUNT(DISTINCT pe.id) AS pedidos, COUNT(DISTINCT pe.cliente_id) AS clientes, SUM(i.quantidade*i.preco_unitario) AS receita FROM vendedores v JOIN pedidos pe ON pe.vendedor_id=v.id LEFT JOIN itens i ON i.pedido_id=pe.id WHERE pe.status='entregue' GROUP BY v.id, v.nome"],
+    ['a3t03', "BEGIN; UPDATE pedidos SET status='cancelado' WHERE status='pendente'; SAVEPOINT s; DELETE FROM pagamentos; ROLLBACK TO s; DELETE FROM pagamentos WHERE id NOT IN (SELECT MIN(id) FROM pagamentos GROUP BY pedido_id, valor, forma); COMMIT;"],
+    ['a3t01', "BEGIN; INSERT INTO pedidos (cliente_id, vendedor_id, data, status, frete) VALUES (6,4,'2025-04-01','pendente',25); INSERT INTO itens (pedido_id, produto_id, quantidade, preco_unitario) VALUES (last_insert_rowid(),7,1,300); INSERT INTO itens (pedido_id, produto_id, quantidade, preco_unitario) VALUES (13,1,2,80); COMMIT;"],
+    ['a3j04', "SELECT substr(data,1,7) AS mes, SUM(frete) AS total_frete FROM pedidos pe WHERE status='entregue' AND EXISTS (SELECT 1 FROM itens i WHERE i.pedido_id=pe.id) GROUP BY 1 ORDER BY 1"],
+    ['a3j06', "SELECT c.cidade, ROUND(SUM(i.quantidade*i.preco_unitario)*1.0/COUNT(DISTINCT pe.id),2) AS ticket_medio FROM clientes c JOIN pedidos pe ON pe.cliente_id=c.id JOIN itens i ON i.pedido_id=pe.id WHERE pe.status='entregue' GROUP BY c.cidade"],
+    ['a3i03', 'CREATE INDEX y ON vendas (cliente_id, valor, data)'],
+    ['a3i05', "SELECT COUNT(*) AS vendas, ROUND(SUM(valor), 2) AS total FROM vendas WHERE data BETWEEN '2025-03-01' AND '2025-03-31'"],
     ['xc05', "DELETE FROM itens_pedido WHERE pedido_id IN (SELECT id FROM pedidos WHERE status = 'cancelado'); DELETE FROM pedidos WHERE status = 'cancelado'"],
     ['sb2a', 'SELECT titulo, ano FROM filmes WHERE ano > 2009'],
     ['sb2a', 'SELECT f.titulo, f.ano FROM filmes f WHERE NOT f.ano < 2010'],

@@ -79,6 +79,8 @@ const SALARIOS = func("(201,'Lara Pio','Assistente',7000,30,'2022-01-01'),(202,'
 /* dois valores que deixam a média da tabela exatamente igual ao primeiro deles */
 const NA_MEDIA_RH = func("(201,'Lara Pio','Assistente',5700,30,'2021-03-03'),(202,'Ciro Vaz','Assistente',3100,30,'2021-04-04')");
 const FRONTEIRA = {
+  /* dias na virada do mês */
+  a3i05: "INSERT INTO vendas VALUES (40001,1,1,'2025-02-28','paga',11),(40002,1,1,'2025-03-01','paga',13),(40003,1,1,'2025-03-31','paga',17),(40004,1,1,'2025-04-01','paga',19);",
   d5p4: "INSERT INTO departamentos VALUES (80,'Suporte','Recife');" + func("(201,'Lara Pio','Assistente',5000,80,'2021-03-03')"),
   /* pedido com exatamente 1000 em itens */
   a3t04: "INSERT INTO pedidos VALUES (201,1,1,'2025-04-10','entregue',10);INSERT INTO itens VALUES (201,201,3,1,1000);",
@@ -106,12 +108,22 @@ const FRONTEIRA = {
 };
 
 /* o id que o aluno não digita vira "maior + 1", que muda junto com os dados: esses inserts não têm teste oculto */
-const SEM_TESTE = ['sb13a', 'sb13b', 'xc01', 'xc02', 'd8s1', 'dim08', 'p05', 'p06', 'p07', 'p08'];
+const SEM_TESTE = ['sb13a', 'sb13b', 'xc01', 'xc02', 'd8s1', 'dim08', 'p05', 'p06', 'p07', 'p08', 'a3t01'];
+/* o enunciado cita "o" cancelado ou "o" repetido pelo id: um segundo, nas linhas novas, mudaria o enunciado */
+const SEM_EXTRA = ['xc05', 'a3t03'];
+
+/* o recorte pode deixar pedido entregue sem nenhum item, situação que o aluno nunca vê: ele sai, com o pagamento */
+function semEntregueVazio(db) {
+  const vazios = "SELECT id FROM pedidos WHERE status = 'entregue' AND id NOT IN (SELECT pedido_id FROM itens)";
+  db.exec(`DELETE FROM pagamentos WHERE pedido_id IN (${vazios}); DELETE FROM pedidos WHERE id IN (${vazios});`);
+}
 
 function cenarios(item) {
-  /* xc05 fala em "o pedido cancelado": um segundo cancelado mudaria o enunciado, então ele só tem a fronteira */
-  const extra = item.id === 'xc05' ? null : EXTRA[item.project ? 'projeto' : item.dataset];
-  return [...[0, 1, 2].map(resto => db => recorta(db, resto)), ...[extra, FRONTEIRA[item.id]].filter(Boolean).map(s => db => db.exec(s))];
+  const fronteira = FRONTEIRA[item.id] ? [db => db.exec(FRONTEIRA[item.id])] : [];
+  if (item.semOculto) return fronteira;  // banco grande: no máximo os valores de fronteira
+  const extra = SEM_EXTRA.includes(item.id) ? null : EXTRA[item.project ? 'projeto' : item.dataset];
+  const corte = resto => db => { recorta(db, resto); if (item.dataset === 'vendas') semEntregueVazio(db); };
+  return [...[0, 1, 2].map(corte), ...(extra ? [db => db.exec(extra)] : []), ...fronteira];
 }
 
 /* roda o script e descarta o que ficou numa transação sem COMMIT, como ao fechar a conexão */
@@ -138,7 +150,7 @@ const falta = (item, sql) => (item.requer || []).find(([re]) => !new RegExp(re, 
 /* devolve o veredito de reprovação, ou null se o SQL acompanha o gabarito em todos os cenários.
    run(db, sql) devolve o resultado a comparar: a própria consulta, ou a verificação depois do script. */
 function testeOculto(novoBanco, sql, item, run, valida) {
-  if (SEM_TESTE.includes(item.id) || item.semOculto) return null;
+  if (SEM_TESTE.includes(item.id)) return null;
   for (const prepara of cenarios(item)) {
     const roda = q => { const db = novoBanco(); try { prepara(db); return run(db, q); } catch (e) { return {ok: false, error: String(e.message || e)}; } finally { db.close(); } };
     const exp = roda(item.solution);

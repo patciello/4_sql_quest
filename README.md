@@ -16,7 +16,7 @@ Comparar só a tabela da tela aceitaria atalhos. Aqui, `WHERE id IN (2,4)` devol
 
 1. O SQL do aluno e o gabarito rodam num SQLite novo, no próprio navegador, e os **resultados** são comparados. Escrever de outro jeito é aceito.
 2. Depois os dois rodam de novo sem parte das linhas, com linhas novas e, em alguns exercícios, com valores no limite do enunciado (`> 500` não é `>= 500`).
-3. Scripts (`INSERT`, `UPDATE`, `CREATE`...) são conferidos pelo estado do banco e pelas restrições. Dez exercícios de `INSERT` não têm o teste oculto, porque o id automático muda com os dados.
+3. Scripts (`INSERT`, `UPDATE`, `CREATE`...) são conferidos pelo estado do banco e pelas restrições. Alguns exercícios de `INSERT` não têm o teste oculto, porque o id automático muda com os dados; os de índice são conferidos pelo plano da consulta.
 
 ## Rodar
 
@@ -29,7 +29,7 @@ Testes (Node 22 ou mais novo):
 
 ## Limites
 
-- O site executa **SQLite**. Os temas de Oracle aparecem no simulado e nas explicações, não como execução em Oracle. PL/SQL e otimização de consultas ainda não são cobertos.
+- O site executa **SQLite**. Os temas de Oracle aparecem no simulado e nas explicações, não como execução em Oracle. PL/SQL ainda não é coberto, e de otimização há só o começo (índices e plano da consulta).
 - Sem conta, o progresso fica só no navegador; limpar os dados do site apaga tudo. Com Google, ele também vai para a nuvem.
 
 ## Documentação
