@@ -26,10 +26,17 @@ No DBeaver: host `127.0.0.1`, porta `3307`, banco `loja`, usuário `aluno`, a se
 
 | # | Missão |
 |---|---|
+| 1 | [Diferenças do SQLite](missoes/01-diferencas-sqlite/) |
+| 2 | [Tipos de dados](missoes/02-tipos-de-dados/) |
 | 3 | [Consultas pesadas](missoes/03-consultas-pesadas/) |
 | 4 | [Alteração segura](missoes/04-alteracao-segura/) |
+| 5 | [Upsert](missoes/05-upsert/) |
 | 6 | [Índices](missoes/06-indices/) |
 | 7 | [Function, procedure e trigger](missoes/07-procedure-trigger/) |
+| 8 | [Travas](missoes/08-travas/) |
+| 9 | [Backup e permissões](missoes/09-backup-e-permissoes/) |
+
+As missões 8 e 9 são feitas e verificadas como `root` (o README de cada uma mostra como).
 
 Em cada uma: leia o `README.md`, escreva o seu SQL em `solucao.sql`, rode e verifique. Depois preencha o `resultado.md`.
 

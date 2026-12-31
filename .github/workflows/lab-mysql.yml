@@ -21,7 +21,11 @@ jobs:
       - name: Os check.sql rodam num banco sem solução
         run: |
           for f in missoes/*/check.sql; do
-            docker compose exec -T db sh -c 'mysql -ualuno -p"$MYSQL_PASSWORD" loja' < "$f" | tee saida.txt
+            case "$f" in
+              missoes/0[89]*) login='-uroot -p"$MYSQL_ROOT_PASSWORD"' ;;
+              *) login='-ualuno -p"$MYSQL_PASSWORD"' ;;
+            esac
+            docker compose exec -T db sh -c "mysql $login loja" < "$f" | tee saida.txt
             grep -q FALHOU saida.txt
           done
       - if: failure()
