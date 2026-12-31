@@ -15,7 +15,7 @@ const X = (id, title, dataset, tables, rev, challenge, solution, hints, o = {}) 
 /* XS(...) → exercício de script (INSERT/UPDATE/DELETE/DDL); `check` é a consulta que confere o estado final do banco */
 const XS = (id, title, dataset, tables, rev, challenge, solution, check, hints, o = {}) => ({
   id, title, kind: 'script', dataset, tables, ordered: true,
-  theory: `<p><b>Revise:</b> ${rev}</p>`, challenge, solution, check, starter: o.starter || '', hints, ...(o.mustFail ? {mustFail: o.mustFail} : {})
+  theory: `<p><b>Revise:</b> ${rev}</p>`, challenge, solution, check, starter: o.starter || '', hints, ...(o.mustFail ? {mustFail: o.mustFail} : {}), ...(o.mustPass ? {mustPass: o.mustPass} : {})
 });
 
 /* ───────── Treino 1 · consultas básicas (12; IS NULL foi para a Fase 2, Alias e COUNT para as lições da Fase 1) ───────── */
@@ -164,7 +164,8 @@ const XC = {id: 'xc', group: 'Treino extra', icon: '✏️', title: 'Treino: INS
    'Vamos guardar avaliações de produtos. Crie a tabela <code>avaliacoes</code> com:<br>• <code>id INTEGER PRIMARY KEY</code><br>• <code>produto_id INTEGER NOT NULL</code>, chave estrangeira para <code>produtos(id)</code><br>• <code>nota INTEGER NOT NULL</code>, com CHECK: só de 1 a 5',
    'CREATE TABLE avaliacoes (id INTEGER PRIMARY KEY, produto_id INTEGER NOT NULL REFERENCES produtos(id), nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5));',
    STRUCT('avaliacoes'), ['CHECK (nota BETWEEN 1 AND 5).'],
-   {starter: 'CREATE TABLE avaliacoes (\n  \n);', mustFail: ['INSERT INTO avaliacoes VALUES (1, 999, 5);', 'INSERT INTO avaliacoes VALUES (1, 1, 9);']}),
+   {starter: 'CREATE TABLE avaliacoes (\n  \n);', mustFail: ['INSERT INTO avaliacoes VALUES (1, 999, 5);', 'INSERT INTO avaliacoes VALUES (1, 1, 9);'],
+     mustPass: ['INSERT INTO avaliacoes (id, produto_id, nota) VALUES (1, 1, 1), (2, 1, 5);']}),
  XS('xc07', 'ALTER TABLE', 'loja', ['produtos'], '<code>ALTER TABLE t ADD COLUMN c TIPO ...</code> acrescenta uma coluna.',
    'Adicione em <code>produtos</code> a coluna <code>estoque</code> INTEGER NOT NULL com valor padrão <b>0</b>.',
    'ALTER TABLE produtos ADD COLUMN estoque INTEGER NOT NULL DEFAULT 0;',

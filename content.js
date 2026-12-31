@@ -275,6 +275,7 @@ const D9 = {id:'d9', group:'Certificação', icon:'9️⃣', title:'DDL e constr
  S({id:'d9s5',title:'CHECK e DEFAULT',tables:RH_TABLES,challenge:'Vamos guardar avaliações. Crie a tabela <code>avaliacoes</code> com:<br>• <code>id INTEGER PRIMARY KEY</code><br>• <code>funcionario_id INTEGER NOT NULL</code>, chave estrangeira para <code>funcionarios(id)</code><br>• <code>nota INTEGER NOT NULL DEFAULT 3</code>, com CHECK: só de 1 a 5',
   check:STRUCT('avaliacoes'),solution:'CREATE TABLE avaliacoes (id INTEGER PRIMARY KEY, funcionario_id INTEGER NOT NULL REFERENCES funcionarios(id), nota INTEGER NOT NULL DEFAULT 3 CHECK (nota BETWEEN 1 AND 5));',
   mustFail:["INSERT INTO avaliacoes (id, funcionario_id, nota) VALUES (1, 1, 9);","INSERT INTO avaliacoes (id, funcionario_id, nota) VALUES (2, 999, 4);"],
+  mustPass:["INSERT INTO avaliacoes (id, funcionario_id, nota) VALUES (1, 1, 1), (2, 1, 5);"],
   starter:'CREATE TABLE avaliacoes (\n  id INTEGER PRIMARY KEY,\n  \n);',hints:['nota INTEGER NOT NULL DEFAULT 3 CHECK (nota BETWEEN 1 AND 5).']})
 ]};
 
@@ -292,6 +293,7 @@ const PROJ = {id:'proj', group:'Projeto', icon:'📚', title:'BiblioTech (projet
  PB(S({id:'p02',title:'2. Tabela livros',dataset:'vazio',tables:['livros'],challenge:'Agora os livros. Crie <code>livros</code>, nesta ordem:<br>• <code>id INTEGER PRIMARY KEY</code><br>• <code>titulo TEXT NOT NULL</code><br>• <code>autor_id INTEGER NOT NULL</code>, chave estrangeira para <code>autores(id)</code><br>• <code>ano INTEGER</code><br>• <code>genero TEXT</code><br>• <code>isbn TEXT UNIQUE</code><br>• <code>exemplares INTEGER NOT NULL DEFAULT 1</code>, com <code>CHECK (exemplares &gt;= 0)</code>',
   check:STRUCT('livros'),solution:'CREATE TABLE livros (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL, autor_id INTEGER NOT NULL REFERENCES autores(id), ano INTEGER, genero TEXT, isbn TEXT UNIQUE, exemplares INTEGER NOT NULL DEFAULT 1 CHECK (exemplares >= 0));',
   mustFail:["INSERT INTO livros (id, titulo, autor_id) VALUES (1, 'x', 999);","INSERT INTO autores VALUES (999, 't', 't'); INSERT INTO livros (id, titulo, autor_id, exemplares) VALUES (1, 'x', 999, -1);","INSERT INTO autores VALUES (999, 't', 't'); INSERT INTO livros (id, titulo, autor_id, isbn) VALUES (1, 'a', 999, 'X'); INSERT INTO livros (id, titulo, autor_id, isbn) VALUES (2, 'b', 999, 'X');"],
+  mustPass:["INSERT INTO autores VALUES (999, 't', 't'); INSERT INTO livros (id, titulo, autor_id, exemplares) VALUES (1, 'x', 999, 0);"],
   starter:'CREATE TABLE livros (\n  id INTEGER PRIMARY KEY,\n  \n);',hints:['REFERENCES autores(id) e CHECK (exemplares >= 0).','isbn TEXT UNIQUE garante que não se repete.']})),
  PB(S({id:'p03',title:'3. Tabela membros',dataset:'vazio',tables:['membros'],challenge:'Quem pega livros são os membros. Crie <code>membros</code>, nesta ordem: <code>id INTEGER PRIMARY KEY</code>, <code>nome TEXT NOT NULL</code>, <code>email TEXT NOT NULL UNIQUE</code>, <code>data_cadastro TEXT NOT NULL</code>.',
   check:STRUCT('membros'),solution:'CREATE TABLE membros (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, email TEXT NOT NULL UNIQUE, data_cadastro TEXT NOT NULL);',

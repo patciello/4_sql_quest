@@ -549,7 +549,7 @@ function execQuery(sql) {
   const dbE = buildDb(cur, 'sol'); const exp = runOn(dbE, cur.solution); dbE.close();
   if (!exp.ok) return showErr('Erro interno no gabarito: ' + exp.error);
   let v = validate(user, exp, cur.ordered);
-  if (v.pass && !cur.project) v = testeOculto(() => buildDb(cur, 'user'), cleanSql(sql), cur, runOn, validate) || v;  // variantes.js
+  if (v.pass) v = testeOculto(() => buildDb(cur, cur.project ? 'sol' : 'user'), cleanSql(sql), cur, runOn, validate) || v;  // variantes.js
   finish(v, user, cleanSql(sql), 'Resultado da sua consulta');
 }
 
@@ -572,6 +572,15 @@ function execScript(sql) {
       if (!rejected) { v = {pass: false, msg: 'A estrutura confere, mas as constraints não protegem os dados: um comando inválido foi aceito.', hint: 'Este comando deveria falhar: ' + probe}; break; }
     }
   }
+  if (v.pass) for (const probe of cur.mustPass || []) {
+    const db = buildDb(cur, 'user'); db.exec(sql);
+    let erro = false;
+    try { db.exec(probe); } catch (e) { erro = true; }
+    db.close();
+    if (erro) { v = {pass: false, msg: 'A estrutura confere, mas uma constraint recusou um valor que o enunciado permite.', hint: 'Este comando deveria funcionar: ' + probe}; break; }
+  }
+  /* projeto: o banco oculto usa as etapas do gabarito, porque as tabelas do aluno podem ter outra ordem de colunas */
+  if (v.pass) v = testeOculto(() => buildDb(cur, cur.project ? 'sol' : 'user'), sql, cur, (db, q) => { db.exec(q); return runOn(db, cur.check); }, validate) || v;
   finish(v, user, sql, 'Estado do banco após o seu script (consulta de verificação)');
 }
 
