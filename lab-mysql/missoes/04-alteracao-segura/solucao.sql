@@ -1,0 +1,1 @@
+-- Escreva aqui o SELECT de conferência, a transação e a confirmação de cada mudança.

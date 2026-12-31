@@ -1,0 +1,28 @@
+name: lab-mysql
+on:
+  push:
+    paths: ['lab-mysql/**', '.github/workflows/lab-mysql.yml']
+permissions:
+  contents: read
+jobs:
+  ambiente:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab-mysql
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --wait --wait-timeout 600
+      - name: Confere as quantidades
+        run: |
+          r=$(docker compose exec -T db sh -c 'mysql -ualuno -p"$MYSQL_PASSWORD" loja -N -e "SELECT CONCAT_WS(\",\", (SELECT COUNT(*) FROM clientes), (SELECT COUNT(*) FROM produtos), (SELECT COUNT(*) FROM pedidos), (SELECT COUNT(*) FROM itens_pedido), (SELECT COUNT(*) FROM pagamentos))"')
+          echo "$r"; test "$r" = "2000,200,60000,149856,52749"
+      - name: Os check.sql rodam num banco sem solução
+        run: |
+          for f in missoes/*/check.sql; do
+            docker compose exec -T db sh -c 'mysql -ualuno -p"$MYSQL_PASSWORD" loja' < "$f" | tee saida.txt
+            grep -q FALHOU saida.txt
+          done
+      - if: failure()
+        run: docker compose logs db | tail -50
