@@ -86,6 +86,7 @@ function renderLogin() {
       <p><b>Onde:</b> neste navegador. Com Google, o progresso e o SQL digitado também vão para o Firebase, do Google.</p>
       <p><b>Por quê:</b> para você continuar de onde parou. O site carrega o código do Firebase direto do Google, mesmo sem conta.</p>
       <p><b>Excluir:</b> “Reiniciar progresso” apaga o progresso, inclusive a cópia na nuvem, mas não o histórico de simulados nem a conta de login. Limpar os dados do site apaga o que está no navegador. Para excluir a conta, abra um pedido nas <a href="https://github.com/patciello/4_sql_quest/issues" target="_blank" rel="noopener">issues do projeto</a>, sem escrever dados pessoais lá.</p>
+      ${METRICA.url ? '<p><b>Métricas:</b> contamos visitas e exercícios começados e concluídos pelo GoatCounter, sem SQL, nome ou e-mail.</p>' : ''}
     </details>
   </div>`);
 

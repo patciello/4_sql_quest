@@ -8,6 +8,7 @@ Site estático em JavaScript puro, publicado no GitHub Pages a partir da `main`.
 |---|---|
 | `index.html`, `styles.css` | Página e estilos; a ordem dos `<script>` é a ordem de dependência |
 | `content.js`, `content_sb.js`, `content_extra.js`, `content_a3.js` | Exercícios e dados (`SEEDS`). Em `content_a3.js`: `requer`, `lista`, `plano` e `semOculto` |
+| `metrica.js` | Métricas anônimas, desligadas (`METRICA.url` vazia). Ligar acrescenta o parágrafo no aviso de privacidade |
 | `outros.js` | Painel "E nos outros bancos?" (por id de exercício). Os exemplos de MySQL são conferidos por `tools/testa_mysql.cjs` num MySQL 8.4 |
 | `roadmap.js` | Organização das 5 fases |
 | `app.js` | Editor, execução, correção (`validate`, `execQuery`, `execScript`, `guardQuery`), simulado e projeto |

@@ -488,6 +488,7 @@ function toast(msg, icon = 'check-circle', ms = 2500) {
 function complete(item) {
   if (isDone(item.id)) return false;
   state.completed.push(item.id);
+  conta('concluiu/' + item.id);
   const day = localISO(new Date());
   state.stats.days[day] = (state.stats.days[day] || 0) + 1;
   state.stats.first[item.id] = (state.stats.attempts[item.id] || 1) === 1 && !state.stats.sawSol[item.id];
@@ -540,6 +541,7 @@ async function execute() {
   if (!cur || locked(cur) || ensaiando) return;
   if (passedNow) return goNext();
   const item = cur, sql = cm.getValue();
+  if (!isDone(item.id)) conta('comecou/' + item.id);
   /* ensaio com prazo (prazo.js): consulta sem fim não trava a aba */
   if ((item.kind === 'query' && !guardQuery(sql, item.plano)) || (item.kind === 'script' && !guardScript(sql))) {
     keepDraft(); ensaiando = true; $('run').disabled = true;
