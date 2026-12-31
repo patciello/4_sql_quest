@@ -472,6 +472,7 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #c1 details{zoom:var(--z,1);font-size:14px}  /* a revisão aberta encolhe por zoom, sem somar com a fonte do .theory */
   #c3 :is(#exportBox,#quiz),#c2 :is(#lessonLab,#explain){zoom:var(--z,1)}  /* blocos com tamanhos próprios encolhem junto */
   #c3>.row:last-child{margin-top:8px !important}
+  #lessonView #c3:has(#outros details[open]){overflow-y:auto}
 }
 
 /* gestos (app.js): vertical troca de exercício, horizontal troca de card (só na área dos cards); o navegador não rola nem arrasta aqui */

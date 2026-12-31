@@ -319,6 +319,7 @@ function fitCards() {
   const vis = cds.filter(c => c.offsetParent), over = c => c.scrollHeight - c.clientHeight > 1;
   const fit = c => {
     c.style.removeProperty('--z'); c.classList.remove('tight', 'tight2');
+    if (c.querySelector('#outros details[open]')) return;  // quatro blocos de código: o card rola em vez de encolher a letra
     for (const t of ['', 'tight', 'tight2']) { if (t) c.classList.add(t); for (let z = 1; z >= .64; z = Math.round((z - .03) * 100) / 100) { c.style.setProperty('--z', z); if (!over(c)) return; } }
     for (let z = .6; z >= .45 && over(c); z = Math.round((z - .03) * 100) / 100) c.style.setProperty('--z', z);
   };
@@ -368,6 +369,17 @@ function renderLearn() {
   const ex = EXPLAIN[cur.id] || cur.how;
   $('explain').innerHTML = ex ? `<details class="ex"><summary>${ic('brain', 18)} Explicação passo a passo</summary>${ex}</details>` : '';
   renderVideo(LOCAL_VIDEO[cur.id]);
+  renderOutros();
+}
+/* A4: mostra a solução, por isso o conteúdo só abre depois de resolver ou de ver a solução */
+function renderOutros() {
+  const item = cur, x = OUTROS[item.id];
+  $('outros').innerHTML = x ? `<details class="ex"><summary>E nos outros bancos?</summary><div></div></details>` : '';
+  if (x) $('outros').firstChild.ontoggle = e => {
+    e.target.lastChild.innerHTML = isDone(item.id) || state.stats.sawSol[item.id]
+      ? `<p>${x.nota}</p><p>O site executa SQLite; isto é só comparação.</p>` + Object.entries(x.sql).map(([banco, sql]) => `<p><b>${banco}</b> · ${banco === 'MySQL' ? 'testado no MySQL 8.4' : 'não testado'}</p><div class="sol">${esc(sql)}</div>`).join('')
+      : '<p>Esta comparação mostra a resposta. Resolva o exercício (ou use "Ver solução") e abra de novo.</p>';
+  };
 }
 
 const VMIN_KEY = 'sqlquest-vmin';
