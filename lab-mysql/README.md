@@ -28,6 +28,8 @@ No DBeaver: host `127.0.0.1`, porta `3307`, banco `loja`, usuário `aluno`, a se
 |---|---|
 | 3 | [Consultas pesadas](missoes/03-consultas-pesadas/) |
 | 4 | [Alteração segura](missoes/04-alteracao-segura/) |
+| 6 | [Índices](missoes/06-indices/) |
+| 7 | [Function, procedure e trigger](missoes/07-procedure-trigger/) |
 
 Em cada uma: leia o `README.md`, escreva o seu SQL em `solucao.sql`, rode e verifique. Depois preencha o `resultado.md`.
 

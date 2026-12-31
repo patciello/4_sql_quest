@@ -1,0 +1,2 @@
+-- Escreva aqui a function, a trigger e a procedure.
+-- Dica de sintaxe: use DELIMITER // antes dos blocos BEGIN ... END e volte para DELIMITER ; depois.
