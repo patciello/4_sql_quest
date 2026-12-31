@@ -683,8 +683,8 @@ function replayUser() {
 const withSemi = s => { s = s.trim(); if (semComentario(s).endsWith(';')) return s; return /(--|\*\/)[^\n]*$/.test(s) ? s + '\n;' : s + ';'; };
 function buildFiles() {
   const stamp = new Date().toISOString().slice(0, 10);
-  let schema = `-- BiblioTech — esquema e carga de dados\n-- Gerado pelo SQL Quest em ${stamp} a partir do SQL aprovado em cada etapa.\n\nPRAGMA foreign_keys = ON;\n\n`;
-  let queries = `-- BiblioTech — consultas de negócio e relatórios (aprovadas no SQL Quest)\n\n`;
+  let schema = `-- BiblioTech — esquema e carga de dados\n-- Gerado pelo 4 SQL Quest em ${stamp} a partir do SQL aprovado em cada etapa.\n\nPRAGMA foreign_keys = ON;\n\n`;
+  let queries = `-- BiblioTech — consultas de negócio e relatórios (aprovadas no 4 SQL Quest)\n\n`;
   PROJECT.items.forEach((s, i) => {
     const sql = state.project[s.id]; if (!sql) return;
     const header = `-- Etapa ${i + 1}: ${s.title.replace(/^\d+\.\s*/, '')}\n`;
@@ -748,7 +748,7 @@ function buildFiles() {
   ].join('\n');
   const readme = `# BiblioTech — projeto de banco de dados (SQLite)
 
-Gerado pelo SQL Quest em ${stamp}.
+Gerado pelo 4 SQL Quest em ${stamp}.
 
 ## Conteúdo
 - \`bibliotech.db\` — banco SQLite real, com o esquema, os dados e as alterações que você construiu.

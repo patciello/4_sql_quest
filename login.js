@@ -71,7 +71,7 @@ function renderLogin() {
   const antigo = Auth.current().provider === 'email';
   const perfis = antigo ? [] : perfisAntigos();
   showPanel(`<div class="auth">
-    <header><div><h2>${antigo ? 'Sua <mark class="mk">conta</mark>' : 'Entrar no <mark class="mk">SQL Quest</mark>'}</h2></div></header>
+    <header><div><h2>${antigo ? 'Sua <mark class="mk">conta</mark>' : 'Entrar no <mark class="mk">4 SQL Quest</mark>'}</h2></div></header>
     <p class="hint">${antigo ? 'Você está num <b>perfil antigo de e-mail</b>, que só existe neste navegador. Ao entrar com Google, o progresso dele é copiado para a sua conta Google; o perfil antigo continua aqui.'
       : 'Sem conta, o progresso fica só neste navegador. Com Google, ele também é salvo na nuvem e aparece em outro aparelho.'}</p>
     <button class="b g" id="gBtn" type="button">Continuar com Google</button>

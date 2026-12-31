@@ -1,4 +1,4 @@
-# Guia de Estilo UI/UX — SQL Quest
+# Guia de Estilo UI/UX — 4 SQL Quest
 
 Conceito: **"clean tech dark"** — estética de ferramenta de desenvolvedor (GitHub dark), foco total no código e no resultado.
 

@@ -20,6 +20,17 @@ Ordem de carga em `index.html`: `auth.js` → `db/schema.js` → `storage.js` �
 - Cada execução/resposta vira uma linha em `attempts`; a primeira conclusão de um item vira uma linha em `progress`; cada simulado vira uma linha em `exams`.
 - Consultas no console do navegador: `Store.query('SELECT * FROM v_user_metrics')`.
 
+## Ligar a nuvem (Firebase)
+
+Com o Firebase ligado, quem entra com Google tem o progresso e os rascunhos salvos em `users/{uid}` no Firestore. Ao entrar, o app junta a nuvem com o que já está no navegador sem perder nada.
+
+Para ligar:
+
+1. No [Console do Firebase](https://console.firebase.google.com), crie ou abra o projeto e adicione um app Web. Copie o objeto de config para `firebase-config.js`.
+2. Em **Authentication > Sign-in method**, ative o Google. Se o projeto do Firebase não for o mesmo projeto do Google Cloud do `googleClientId` de `auth.js`, adicione esse client ID em "Permitir IDs de cliente de projetos externos".
+3. Em **Authentication > Settings > Authorized domains**, inclua `patciello.github.io`.
+4. Em **Firestore Database**, crie o banco. Na aba **Regras**, apague o conteúdo, cole o arquivo `firestore.rules` inteiro e clique em **Publicar**.
+
 ## Perfis antigos de e-mail
 
 Versões anteriores permitiam "entrar" com qualquer e-mail, sem verificar senha. Esses perfis (`sqlquest2:e_*`) continuam no navegador: a tela de login os lista para reabrir. Ao entrar com Google a partir de um deles, o progresso é copiado para a conta; as chaves antigas não são alteradas.
