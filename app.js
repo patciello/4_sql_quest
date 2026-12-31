@@ -916,6 +916,7 @@ if (typeof initSqlJs === 'undefined') {
     $('prev').onclick = () => go(ITEMS[ITEMS.indexOf(cur) - 1].id);
     $('next').onclick = () => go(ITEMS[ITEMS.indexOf(cur) + 1].id);
     $('examBtn').onclick = startExam;
+    $('labLink').onclick = () => window.open('https://github.com/patciello/4_sql_quest/tree/main/lab-mysql#readme', '_blank', 'noopener');
     $('exportBtn').onclick = () => go(PROJECT.items[PROJECT.items.length - 1].id);
     $('roadmapBtn').onclick = renderDash; $('home').onclick = renderDash;
     const sbMobile = matchMedia('(max-width:1000px)');   // mesmo corte do CSS; no celular a barra não grava o estado
@@ -925,7 +926,7 @@ if (typeof initSqlJs === 'undefined') {
     $('sbScrim').onclick = () => setSidebar(true, false);
     $('navTab').onclick = () => setTab(document.body.dataset.tab === 'exlist' ? 'ex' : 'exlist');
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && sbMobile.matches) setSidebar(true, false); });
-    $('sidebar').addEventListener('click', e => { if (sbMobile.matches && e.target.closest('button.nav,#roadmapBtn,#examBtn,#exportBtn,#reset,#home')) setSidebar(true, false); });   // no celular, escolher um item fecha a barra
+    $('sidebar').addEventListener('click', e => { if (sbMobile.matches && e.target.closest('button.nav,#roadmapBtn,#examBtn,#exportBtn,#labLink,#reset,#home')) setSidebar(true, false); });   // no celular, escolher um item fecha a barra
     $('railPh').onclick = e => { const b = e.target.closest('button'); if (!b) return; openTracks.add(b.dataset.t); renderNav(); setSidebar(false, true); };
     $('acct').addEventListener('click', e => { if (e.target.closest('#avBtn') && $('sidebar').classList.contains('collapsed')) setSidebar(false, true); });
     $('reset').onclick = () => { if (confirm('Reiniciar todo o progresso (lições e projeto)?')) { state.completed = []; state.project = {}; state.stats = {attempts: {}, first: {}, days: {}, sawSol: {}}; for (const k in drafts) delete drafts[k]; saveDrafts(); Store.resetProgress(); save(); renderNav(); renderDash(); if (CLOUD_UID) { /* convidado fora, senão a junção traria tudo de volta */ try { [...localOnlyKeys('sqlquest2'), ...localOnlyKeys('sqlquest2_drafts')].forEach(k => localStorage.removeItem(k)); } catch (e) {} Cloud.reset(CLOUD_UID).then(ok => { if (!ok) toast('Sem conexão: progresso local zerado, a nuvem será apagada ao reconectar.'); }); } } };

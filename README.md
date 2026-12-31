@@ -27,6 +27,10 @@ Testes (Node 22 ou mais novo):
     npm ci
     npm test
 
+## Laboratório MySQL
+
+[`lab-mysql/`](lab-mysql/) sobe um MySQL 8.4 com Docker, uma loja fictícia de 60 mil pedidos e missões com verificação automática.
+
 ## Limites
 
 - O site executa **SQLite**. Os temas de Oracle aparecem no simulado e nas explicações, não como execução em Oracle. PL/SQL ainda não é coberto, e de otimização há só o começo (índices e plano da consulta).

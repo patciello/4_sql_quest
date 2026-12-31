@@ -545,7 +545,7 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   body[data-tab=exlist] aside{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
   body[data-tab=cfg] aside{width:auto;right:0;opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:none;animation:tabin .2s ease-out}
   aside>*{min-width:0 !important;animation:none !important}
-  body[data-tab=exlist] aside :is(.acct,#installBtn,#exportBtn,#reset,#railPh,#roadmapBtn,#examBtn),
+  body[data-tab=exlist] aside :is(.acct,#installBtn,#exportBtn,#labLink,#reset,#railPh,#roadmapBtn,#examBtn),
   body[data-tab=cfg] aside :is(h1,.bar,.pc,#nav,#railPh,#roadmapBtn,#examBtn){display:none}
   body[data-tab=exlist] aside .nav,body[data-tab=exlist] details.ph>summary,body[data-tab=exlist] details.trk>summary{min-height:44px}
   body[data-tab=cfg] aside .cfg-only{display:block}

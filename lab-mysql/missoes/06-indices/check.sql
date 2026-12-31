@@ -22,4 +22,4 @@ UNION ALL
 SELECT 'quantidade de índices',
   IF(COUNT(DISTINCT table_name, index_name) <= 8, 'OK', 'FALHOU'),
   IF(COUNT(DISTINCT table_name, index_name) <= 8, '', 'Há índices a mais. Cada um custa na escrita.')
-FROM information_schema.statistics WHERE table_schema = DATABASE() AND index_name <> 'PRIMARY';
+FROM information_schema.statistics WHERE table_schema = DATABASE() AND index_name <> 'PRIMARY' AND table_name NOT LIKE 'm_\\_%';  -- tabelas de outras missões não contam

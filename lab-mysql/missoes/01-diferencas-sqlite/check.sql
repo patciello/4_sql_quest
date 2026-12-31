@@ -21,7 +21,7 @@ BEGIN
 
   SET @msg = '', @r = NULL;
   SELECT CONCAT(COUNT(*), ':', COALESCE(SUM(CRC32(CONCAT_WS('|', id, `rank`, CAST(preco AS DECIMAL(14,2))))), 0)) INTO @r FROM m1_ranking;
-  INSERT INTO _verificacao SELECT '3. crase e RANK', IF(@r <=> '10:25860286090', 'OK', 'FALHOU'), IF(@r <=> '10:25860286090', '', IF(@msg = '', 'Posições de 1 a 10 pelo preço; empate repete a posição.', LEFT(@msg, 300)));
+  INSERT INTO _verificacao SELECT '3. crase e RANK', IF(@r <=> '10:19351637204', 'OK', 'FALHOU'), IF(@r <=> '10:19351637204', '', IF(@msg = '', 'Deixe Periféricos de fora; posições de 1 a 10 pelo preço, e empate repete a posição.', LEFT(@msg, 300)));
 
   SET @msg = '', @r = NULL;
   SELECT CONCAT(COUNT(*), ':', COALESCE(SUM(CRC32(CONCAT_WS('|', cliente_id, cancelados, pendentes))), 0)) INTO @r FROM m1_situacao;
