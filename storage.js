@@ -70,5 +70,5 @@ const Store = (() => {
 })();
 
 /* TODO (sincronização com servidor): enviar eventos novos ao backend e baixar o histórico ao entrar.
-   Ideia: fila local de eventos {type, payload, at} → POST em lote para `${AUTH_CONFIG.apiBase}/sync`
+   Ideia: fila local de eventos {type, payload, at} → POST em lote para `/sync`
    (com a sessão do usuário) e mesclagem por (user_id, item_id) mantendo o `completed_at` mais antigo. */

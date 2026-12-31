@@ -38,7 +38,7 @@ Pelo endereço publicado (https://patciello.github.io/4_sql_quest/) ou por um se
 
 ## Limitações atuais
 
-- **Login é só demonstração.** O cadastro por e-mail não verifica senha. O login com Google funciona em `https://patciello.github.io`, mas, sem backend, só identifica o perfil: a assinatura do token não é verificada. Qualquer e-mail válido entra, e o progresso fica somente no navegador. Limpar os dados do site apaga tudo.
+- **Sem conta, o progresso fica só no navegador.** Limpar os dados do site apaga tudo. Com Google, o progresso também vai para a nuvem.
 - **Sincronização entre dispositivos só com Firebase.** Enquanto `firebase-config.js` estiver vazio, o progresso fica só no navegador. Veja "Progresso na nuvem (Firebase)" abaixo.
 
 ## Progresso na nuvem (Firebase)

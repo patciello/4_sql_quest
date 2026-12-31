@@ -1,13 +1,9 @@
 'use strict';
 /* SQL Quest — autenticação.
-   Hoje: modo "local" de demonstração, sem servidor. Nada aqui é seguro de verdade:
-   a senha NÃO é verificada nem guardada. O Google entra pelo Google Identity Services, mas sem backend
-   a assinatura do token não é verificada; ele só identifica o perfil local (progresso fica no navegador).
-   A interface (Auth.*) já devolve Promises, então ligar um backend real não muda o resto do app. */
+   Duas formas: convidado e Google (com Firebase ligado, o Firebase valida o login e o progresso vai para a nuvem).
+   Não há mais entrada por e-mail e senha; perfis antigos ('e_...') continuam neste navegador e podem ser reabertos. */
 
 const AUTH_CONFIG = {
-  mode: 'local',          // 'local' = demonstração no navegador | 'remote' = usa apiBase (TODO)
-  apiBase: '',            // TODO: URL da API, ex.: 'https://api.seudominio.com'
   googleClientId: '43286583414-p3l8ajo932ffphttck8m1ollek800350.apps.googleusercontent.com'  // público; origem autorizada: https://patciello.github.io
 };
 
@@ -22,8 +18,12 @@ const Auth = (() => {
   };
   let session = read();
 
-  const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  /* perfil antigo de e-mail entrando com Google: copia o progresso para a conta; as chaves 'e_' não são alteradas */
+  function copiaPerfilAntigo(de, para) {
+    const le = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+    for (const [p, junta] of [['sqlquest2', mergeState], ['sqlquest2_drafts', mergeProgress]])
+      localStorage.setItem(`${p}:${para}`, JSON.stringify(junta(le(`${p}:${para}`), le(`${p}:${de}`))));
+  }
 
   /* Google Identity Services: script carregado só quando a pessoa pede o login com Google. */
   let gsiReady = null, gPending = null;
@@ -42,16 +42,19 @@ const Auth = (() => {
       const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), ch => ch.charCodeAt(0))));
       if (!c.sub || c.aud !== AUTH_CONFIG.googleClientId) throw new Error('GOOGLE_TOKEN_INVALID');
       if (Cloud.enabled) {   // com Firebase: o Firebase valida o token e a sessão usa o uid dele
-        Cloud.signIn(credential).then(uid => { set({id: 'fb_' + uid, provider: 'google', email: c.email || null, name: c.name || (c.email || '').split('@')[0] || 'Conta Google', picture: c.picture || null}); p?.resolve(); },
+        Cloud.signIn(credential).then(uid => { try { set({id: 'fb_' + uid, provider: 'google', email: c.email || null, name: c.name || (c.email || '').split('@')[0] || 'Conta Google', picture: c.picture || null}); p?.resolve(); } catch (e) { p?.reject(e); } },
           e => { console.warn('Cloud: entrada no Firebase falhou:', e.code, e.message); const r = new Error('FIREBASE_SIGNIN_FAILED'); r.code = e.code; p?.reject(r); });
         return;
       }
       set({id: 'g_' + c.sub, provider: 'google', email: c.email || null, name: c.name || (c.email || '').split('@')[0] || 'Conta Google', picture: c.picture || null});
       p?.resolve();
-    } catch (e) { p?.reject(new Error('GOOGLE_TOKEN_INVALID')); }
+    } catch (e) { p?.reject(e.message === 'COPY_FAILED' ? e : new Error('GOOGLE_TOKEN_INVALID')); }
   }
 
   function set(next) {
+    if (session.provider === 'email' && next.provider === 'google') {
+      try { copiaPerfilAntigo(session.id, next.id); } catch (e) { throw new Error('COPY_FAILED'); }
+    }
     session = next;
     try { next.provider === 'guest' ? localStorage.removeItem(AUTH_KEY) : localStorage.setItem(AUTH_KEY, JSON.stringify(next)); } catch (e) { /* sem storage */ }
     listeners.forEach(fn => { try { fn(session); } catch (e) { /* ouvinte com erro não derruba os outros */ } });
@@ -62,18 +65,9 @@ const Auth = (() => {
     isGuest: () => session.provider === 'guest',
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
-    /* E-mail + senha. create=true cria a conta. Erros: Error('EMAIL_INVALID' | 'PASSWORD_SHORT' | 'REMOTE_NOT_IMPLEMENTED') */
-    async signInWithEmail(email, password, {create = false} = {}) {
-      email = String(email || '').trim().toLowerCase();
-      if (!EMAIL_RE.test(email)) throw new Error('EMAIL_INVALID');
-      if (String(password || '').length < 8) throw new Error('PASSWORD_SHORT');
-      if (AUTH_CONFIG.mode === 'remote') {
-        // TODO: POST `${AUTH_CONFIG.apiBase}/auth/${create ? 'signup' : 'login'}` com {email, password} (HTTPS),
-        //       receber {id, name} + cookie de sessão HttpOnly e chamar set({id, provider: 'email', email, name}).
-        throw new Error('REMOTE_NOT_IMPLEMENTED');
-      }
-      // Demonstração: perfil local identificado pelo e-mail. Sem verificação de senha.
-      set({id: 'e_' + fnv(email), provider: 'email', email, name: email.split('@')[0]});
+    /* reabre um perfil antigo de e-mail que já existe neste navegador */
+    resume(id, name, email) {
+      if (id.startsWith('e_')) set({id, provider: 'email', email, name});
     },
 
     /* Google (Google Identity Services). Tenta o One Tap; se o navegador não mostrar, desenha o botão oficial

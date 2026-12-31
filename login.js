@@ -2,14 +2,12 @@
    Usa Auth (auth.js). Depende de $, esc, showPanel, renderDash (app.js / dashboard.js), chamados só em tempo de execução. */
 
 const AUTH_MSG = {
-  EMAIL_INVALID: 'Informe um e-mail válido, como nome@exemplo.com.',
-  PASSWORD_SHORT: 'A senha precisa ter pelo menos 8 caracteres.',
+  COPY_FAILED: 'Não foi possível copiar o progresso deste perfil (armazenamento cheio ou bloqueado). Nada foi alterado.',
   GOOGLE_NOT_CONFIGURED: 'Login com Google ainda não configurado: defina googleClientId em auth.js.',
   GOOGLE_LOAD_FAILED: 'Não foi possível carregar o login do Google. Verifique a internet ou bloqueadores e tente de novo.',
   GOOGLE_PROMPT_BLOCKED: 'O navegador não abriu a janela do Google. Use o botão do Google logo abaixo.',
   GOOGLE_TOKEN_INVALID: 'A resposta do Google não pôde ser lida. Tente de novo.',
-  FIREBASE_SIGNIN_FAILED: 'Não foi possível entrar na nuvem (Firebase). Verifique a internet e tente de novo.',
-  REMOTE_NOT_IMPLEMENTED: 'Servidor de contas ainda não implementado: use AUTH_CONFIG.mode = "local".'
+  FIREBASE_SIGNIN_FAILED: 'Não foi possível entrar na nuvem (Firebase). Verifique a internet e tente de novo.'
 };
 
 /* sufixo com o código do Firebase e, quando dá, a ativação que falta no Console */
@@ -48,47 +46,59 @@ function cloudStatus(note) {
   if (note.err && note.err !== was && !Auth.current().id.startsWith('e_')) toast(`Nuvem não salvou: ${note.err}`, 'alert', 10000);  // o cartão some com a barra recolhida
 }
 
+/* perfis de e-mail (versão antiga) que ainda têm dados neste navegador */
+function perfisAntigos() {
+  const ids = new Set(Object.keys(localStorage).map(k => (k.match(/^sqlquest2(?:_drafts)?:(e_[0-9a-f]+)$/) || [])[1]).filter(Boolean));
+  return [...ids].map(id => {
+    const u = Store.query('SELECT display_name, email FROM users WHERE id = ?', [id])?.[0] || {};
+    let n = 0; try { n = JSON.parse(localStorage.getItem('sqlquest2:' + id)).completed.length; } catch (e) { /* só rascunhos */ }
+    return {id, name: u.display_name || 'Perfil antigo', email: u.email || null, n};
+  });
+}
+
 function renderAccount() {
   const u = Auth.current(), guest = Auth.isGuest();
+  const antigo = u.provider === 'email';
   const initial = (guest ? '?' : (u.name || u.email || '?').charAt(0)).toUpperCase();
   $('acct').innerHTML = `<button class="av" id="avBtn" type="button" title="${guest ? 'Entrar' : 'Conta'}" aria-label="${guest ? 'Entrar' : 'Conta'}">${esc(initial)}</button>
-    <div class="who"><b title="${esc(u.name)}">${esc(u.name)}</b><small title="${esc(u.email || '')}">${guest ? 'Progresso só neste navegador' : esc(u.email || 'Conta Google')}</small></div>
-    <button class="b sm" id="acctBtn" type="button">${guest ? 'Entrar' : 'Sair'}</button>`;
-  $('acctBtn').onclick = guest ? () => renderLogin() : () => Auth.signOut();
+    <div class="who"><b title="${esc(u.name)}">${esc(u.name)}</b><small title="${esc(u.email || '')}">${guest ? 'Progresso só neste navegador' : antigo ? 'Perfil antigo, só neste navegador' : esc(u.email || 'Conta Google')}</small></div>
+    <button class="b sm" id="acctBtn" type="button">${guest ? 'Entrar' : antigo ? 'Conta' : 'Sair'}</button>`;
+  $('acctBtn').onclick = guest || antigo ? () => renderLogin() : () => Auth.signOut();
   paintCloud();
 }
 
 function renderLogin() {
+  const antigo = Auth.current().provider === 'email';
+  const perfis = antigo ? [] : perfisAntigos();
   showPanel(`<div class="auth">
-    <header><div><h2>Entrar no <mark class="mk">SQL Quest</mark></h2></div></header>
-    <p class="hint">Com uma conta, o progresso e o histórico de métricas ficam ligados a você. <b>Modo demonstração:</b> ainda não há servidor, então a conta vale só neste navegador e a senha não é verificada.</p>
+    <header><div><h2>${antigo ? 'Sua <mark class="mk">conta</mark>' : 'Entrar no <mark class="mk">SQL Quest</mark>'}</h2></div></header>
+    <p class="hint">${antigo ? 'Você está num <b>perfil antigo de e-mail</b>, que só existe neste navegador. Ao entrar com Google, o progresso dele é copiado para a sua conta Google; o perfil antigo continua aqui.'
+      : 'Sem conta, o progresso fica só neste navegador. Com Google, ele também é salvo na nuvem e aparece em outro aparelho.'}</p>
     <button class="b g" id="gBtn" type="button">Continuar com Google</button>
     <div id="gBox"></div>
-    <div class="or"><span>ou</span></div>
-    <form id="emailForm" novalidate>
-      <label for="lgEmail">E-mail</label>
-      <input class="f" id="lgEmail" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="nome@exemplo.com…">
-      <label for="lgPass">Senha</label>
-      <input class="f" id="lgPass" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo de 8 caracteres…">
-      <div class="ferr" id="lgErr" role="alert" aria-live="polite"></div>
-      <div class="row"><button class="b p" id="lgSubmit" type="submit">Entrar com e-mail</button><button class="b" id="lgCreate" type="button">Criar conta</button></div>
-    </form>
-    <button class="b ghost" id="lgGuest" type="button">Continuar sem conta</button>
+    <div class="ferr" id="lgErr" role="alert" aria-live="polite"></div>
+    <button class="b ghost" id="lgGuest" type="button">${antigo ? 'Sair deste perfil' : 'Continuar sem conta'}</button>
+    ${perfis.length ? `<h3>Perfis antigos neste navegador</h3>
+    <p class="hint">A entrada por e-mail foi removida. Para levar um perfil para o Google, abra o perfil e depois entre com Google.</p>
+    ${perfis.map((p, i) => `<button class="b old" type="button" data-i="${i}">${esc(p.email || p.name)} · concluídos: ${p.n}</button>`).join('')}` : ''}
+    <details class="priv"><summary>Privacidade</summary>
+      <p><b>O que é salvo:</b> o que você concluiu, suas tentativas e o SQL que você digitou. Se entrar com Google, também seu nome, e-mail e foto.</p>
+      <p><b>Onde:</b> neste navegador. Com Google, o progresso e o SQL digitado também vão para o Firebase, do Google.</p>
+      <p><b>Por quê:</b> para você continuar de onde parou. O site carrega o código do Firebase direto do Google, mesmo sem conta.</p>
+      <p><b>Excluir:</b> “Reiniciar progresso” apaga o progresso, inclusive a cópia na nuvem, mas não o histórico de simulados nem a conta de login. Limpar os dados do site apaga o que está no navegador. Para excluir a conta, abra um pedido nas <a href="https://github.com/patciello/4_sql_quest/issues" target="_blank" rel="noopener">issues do projeto</a>, sem escrever dados pessoais lá.</p>
+    </details>
   </div>`);
 
   const err = msg => { $('lgErr').textContent = msg || ''; };
-  const busy = (on, label) => { ['gBtn', 'lgSubmit', 'lgCreate', 'lgGuest'].forEach(id => { $(id).disabled = on; }); if (label) $('lgSubmit').textContent = on ? label : 'Entrar com e-mail'; };
-  const run = async (fn, label) => {
-    err(''); busy(true, label);
+  const busy = on => { ['gBtn', 'lgGuest'].forEach(id => { $(id).disabled = on; }); };
+  const run = async fn => {
+    err(''); busy(true);
     try { await fn(); }                       // sucesso: Auth.onChange recarrega o app já com o usuário novo
-    catch (e) { busy(false, label); err(/popup|cancelled/.test(e.code || '') ? firebaseHint(e.code).trim() : (AUTH_MSG[e.message] || 'Não foi possível entrar. Tente de novo.') + firebaseHint(e.code));
+    catch (e) { busy(false); err(/popup|cancelled/.test(e.code || '') ? firebaseHint(e.code).trim() : (AUTH_MSG[e.message] || 'Não foi possível entrar. Tente de novo.') + firebaseHint(e.code));
       if (e.code === 'auth/popup-blocked') { const b = document.createElement('button'); b.type = 'button'; b.className = 'b sm'; b.textContent = 'Tentar de novo'; b.onclick = () => $('gBtn').click(); $('lgErr').append(' ', b); } }
   };
-  const emailLogin = create => run(() => Auth.signInWithEmail($('lgEmail').value, $('lgPass').value, {create}), 'Entrando…');
 
-  $('emailForm').onsubmit = e => { e.preventDefault(); emailLogin(false); };
-  $('lgCreate').onclick = () => emailLogin(true);
-  $('gBtn').onclick = () => run(() => Auth.signInWithGoogle($('gBox')));
+  $('gBtn').onclick = () => { keepDraft(); run(() => Auth.signInWithGoogle($('gBox'))); };
   $('lgGuest').onclick = () => { if (Auth.isGuest()) renderDash(); else Auth.signOut(); };
-  $('lgEmail').focus();
+  document.querySelectorAll('.auth .old').forEach(b => { b.onclick = () => { const p = perfis[b.dataset.i]; Auth.resume(p.id, p.name, p.email); }; });
 }

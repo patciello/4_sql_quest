@@ -855,7 +855,7 @@ if (typeof initSqlJs === 'undefined') {
     Auth.onChange(() => location.reload());        // trocou de usuário: recarrega com o progresso dele
     renderAccount(); hydrateIcons(document);
     Cloud.onStatus(cloudStatus);
-    if (Cloud.enabled && !CLOUD_UID && !Auth.isGuest()) cloudStatus({err: 'app/sem-login-na-nuvem'});
+    if (Cloud.enabled && !CLOUD_UID && Auth.current().provider === 'google') cloudStatus({err: 'app/sem-login-na-nuvem'});
     cm =CodeMirror.fromTextArea($('editor'), {mode: 'text/x-sql', theme: 'material-darker', lineNumbers: true, matchBrackets: true,
       autoCloseBrackets: true, indentWithTabs: false, tabSize: 2, indentUnit: 2, lineWrapping: true,
       extraKeys: {'Ctrl-Enter': execute, 'Cmd-Enter': execute, Tab: c => c.execCommand('insertSoftTab')}});

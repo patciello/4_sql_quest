@@ -1,12 +1,12 @@
-# Login e banco de métricas (esqueleto)
+# Login e histórico de métricas
 
-O app continua sendo um site estático: abre com duplo clique, sem servidor. Estes dois esqueletos já têm a forma final; falta só ligar um backend.
+O app é um site estático, sem servidor próprio. Há dois modos: **sem conta** (progresso no navegador) e **Google** (progresso também no Firestore). Não há entrada por e-mail e senha.
 
 ## Arquivos
 
 | Arquivo | Papel |
 |---|---|
-| `auth.js` | `Auth`: sessão, e-mail + senha e Google. Hoje em modo **demonstração** (`AUTH_CONFIG.mode = 'local'`). |
+| `auth.js` | `Auth`: sessão: convidado ou Google. |
 | `login.js` | Cartão da conta na barra lateral e tela de login. |
 | `db/schema.sql` | Esquema SQL (fonte única): `users`, `progress`, `attempts`, `exams`, `exam_answers` + views `v_daily_activity` e `v_user_metrics`. |
 | `db/schema.js` | Cópia de `schema.sql` como string JS (o navegador não lê `.sql` em `file://`). **Gerado**, não edite. |
@@ -20,17 +20,14 @@ Ordem de carga em `index.html`: `auth.js` → `db/schema.js` → `storage.js` �
 - Cada execução/resposta vira uma linha em `attempts`; a primeira conclusão de um item vira uma linha em `progress`; cada simulado vira uma linha em `exams`.
 - Consultas no console do navegador: `Store.query('SELECT * FROM v_user_metrics')`.
 
-## O que é de mentira (leia antes de confiar)
+## Perfis antigos de e-mail
 
-- **A senha não é verificada nem guardada.** Qualquer e-mail válido entra; o `id` do usuário é um hash do e-mail.
-- **Google sem validação.** O login usa Google Identity Services (só na origem autorizada `https://patciello.github.io`), mas o token só é decodificado no navegador; falta um backend que valide a assinatura.
-- Tudo fica só neste navegador; limpar os dados do site apaga o histórico.
+Versões anteriores permitiam "entrar" com qualquer e-mail, sem verificar senha. Esses perfis (`sqlquest2:e_*`) continuam no navegador: a tela de login os lista para reabrir. Ao entrar com Google a partir de um deles, o progresso é copiado para a conta; as chaves antigas não são alteradas.
 
-## Como ligar um backend
+## Limites
 
-1. `auth.js`: defina `AUTH_CONFIG.mode = 'remote'` e `apiBase`; implemente os `TODO` de `signInWithEmail` e `signInWithGoogle` (o backend valida senha e token; sessão em cookie `HttpOnly` sobre HTTPS).
-2. `storage.js`: implemente a sincronização do `TODO` no fim do arquivo (fila de eventos → `POST /sync`).
-3. Servidor: aplique `db/schema.sql` (notas de PostgreSQL no topo do arquivo).
+- Sem o Firebase (`firebase-config.js` vazio), o token do Google só é decodificado no navegador, sem verificar a assinatura.
+- O histórico (`Store`) fica só neste navegador.
 
 ## Alterar o esquema
 

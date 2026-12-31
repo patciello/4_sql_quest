@@ -277,15 +277,17 @@ td{padding:8px 14px;border-top:1px solid var(--line)} td.n{color:var(--muted);fo
 .foot{color:var(--muted);font-size:13px;margin:16px 0 4px}
 .auth{max-width:440px;margin:6vh auto 0}
 .auth .hint{margin:8px 0 24px}
-.auth label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
 input.f{width:100%;min-height:46px;background:var(--surface);color:var(--text);border:1px solid var(--line2);border-radius:999px;padding:10px 20px;font:15px/1.25 var(--sans);transition:border-color .15s}
 input.f:focus{border-color:var(--lime);outline:none;box-shadow:0 0 0 3px var(--lime-soft)}
 input.f::placeholder{color:var(--muted)}
 .ferr{min-height:20px;margin:10px 0;color:var(--err);font-size:14px}
 .auth .b.g{width:100%;background:#fff;color:#1F1F1F;border-color:#fff}
-.auth .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 0 4px}
-.auth .or::before,.auth .or::after{content:"";flex:1;height:1px;background:var(--line)}
-.auth #lgGuest{width:100%;margin-top:12px}
+.auth #lgGuest,.auth .old{width:100%;margin-top:12px}
+.auth h3{margin:28px 0 8px}
+.auth .old{height:auto;white-space:normal;overflow-wrap:anywhere}
+.priv{margin-top:24px;font-size:14px;color:var(--muted)}
+.priv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+.priv p{margin:0 0 10px}
 @media (hover:hover) and (pointer:fine){.auth .b.g:hover:not(:disabled){background:#E8EAED;border-color:#E8EAED}}
 
 /* ───────── textos longos ───────── */
