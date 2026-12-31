@@ -49,6 +49,19 @@ INSERT INTO fato_vendas VALUES (101,101,101,'2025-03-30',220),(102,1,3,'2025-04-
 INSERT INTO entregas VALUES (101,101,'enviada'),(102,101,'entregue'),(103,102,'entregue');`,
   dw_scd: DW_SCD_EXTRA,
   dw_scd2: DW_SCD_EXTRA,
+  vendas: `
+INSERT INTO vendedores VALUES (101,'Gil','Nordeste'),(102,'Hana','Norte');
+INSERT INTO clientes VALUES (101,'Igor','igor@ex.com','Natal'),(102,'Julia','julia@ex.com','Recife');
+INSERT INTO categorias VALUES (101,'Áudio');
+INSERT INTO produtos VALUES (101,'Webcam',1,220,'{"cor":"azul","sem_fio":false,"tags":["gamer","video"]}'),
+ (102,'Monitor 32',2,2100,'{"cor":"preto","polegadas":32,"tags":["design"]}'),(103,'Fone',101,260,'{"cor":"azul","sem_fio":true,"tags":["escritorio","audio"]}');
+INSERT INTO pedidos VALUES (101,101,101,'2025-01-20','entregue',18),(102,102,101,'2025-02-12','pendente',22),(103,101,3,'2025-03-11','entregue',12),
+ (104,102,1,'2025-02-15','cancelado',30),(105,1,101,'2025-04-02','entregue',25);
+INSERT INTO itens VALUES (101,101,101,2,220),(102,101,102,1,2100),(103,102,1,1,85),(104,102,101,1,220),(105,103,2,1,150),(106,104,103,1,260),(107,105,1,1,80);
+INSERT INTO pagamentos VALUES (101,101,2558,'pix'),(102,103,100,'pix'),(103,105,105,'pix'),(104,105,105,'pix');
+INSERT INTO extrato VALUES (101,101,2558),(102,103,162),(103,105,210),(104,500,70);
+INSERT INTO estoque VALUES (101,3);
+INSERT INTO entrada VALUES (101,4),(102,2),(1,6);`,
   projeto: `
 INSERT INTO autores (id, nome, pais) VALUES (101,'Jorge Amado','Brasil');
 INSERT INTO livros (id, titulo, autor_id, ano, genero, isbn, exemplares) VALUES (101,'Capitães da Areia',101,1937,'Drama','978-0101',4);
@@ -66,6 +79,9 @@ const SALARIOS = func("(201,'Lara Pio','Assistente',7000,30,'2022-01-01'),(202,'
 /* dois valores que deixam a média da tabela exatamente igual ao primeiro deles */
 const NA_MEDIA_RH = func("(201,'Lara Pio','Assistente',5700,30,'2021-03-03'),(202,'Ciro Vaz','Assistente',3100,30,'2021-04-04')");
 const FRONTEIRA = {
+  d5p4: "INSERT INTO departamentos VALUES (80,'Suporte','Recife');" + func("(201,'Lara Pio','Assistente',5000,80,'2021-03-03')"),
+  /* pedido com exatamente 1000 em itens */
+  a3t04: "INSERT INTO pedidos VALUES (201,1,1,'2025-04-10','entregue',10);INSERT INTO itens VALUES (201,201,3,1,1000);",
   xc05: "INSERT INTO itens_pedido VALUES (201,3,3,1);",
   al5: filme("(201,'Duas Horas','Ana Lima',2020,120)"),
   sbRa: filme("(201,'No Limite','Ana Lima',2011,140),(202,'Virada','Ana Lima',2000,90)"),
@@ -98,10 +114,31 @@ function cenarios(item) {
   return [...[0, 1, 2].map(resto => db => recorta(db, resto)), ...[extra, FRONTEIRA[item.id]].filter(Boolean).map(s => db => db.exec(s))];
 }
 
+/* roda o script e descarta o que ficou numa transação sem COMMIT, como ao fechar a conexão */
+function executa(db, sql) {
+  db.exec(sql);
+  try { db.exec('ROLLBACK'); } catch (e) { /* não havia transação aberta */ }
+}
+
+/* GROUP_CONCAT não garante ordem: compara a lista de nomes em ordem alfabética */
+function ordenaLista(res, item) {
+  const i = item.lista && res.ok ? res.columns.indexOf(item.lista) : -1;
+  return i < 0 ? res : {...res, rows: res.rows.map(r => r.map((v, k) => k === i && typeof v === 'string' ? v.split(', ').sort().join(', ') : v))};
+}
+
+/* linhas de um EXPLAIN QUERY PLAN: o índice precisa aparecer; o nome dele é livre */
+function planoOk(res, item) {
+  const texto = res.ok ? res.rows.map(r => r[r.length - 1]).join('\n') : '';
+  return new RegExp(item.plano).test(texto) && !(item.naoPlano && new RegExp(item.naoPlano).test(texto));
+}
+
+/* nome do primeiro comando exigido que falta (sql já sem comentários e textos) */
+const falta = (item, sql) => (item.requer || []).find(([re]) => !new RegExp(re, 'i').test(sql))?.[1];
+
 /* devolve o veredito de reprovação, ou null se o SQL acompanha o gabarito em todos os cenários.
    run(db, sql) devolve o resultado a comparar: a própria consulta, ou a verificação depois do script. */
 function testeOculto(novoBanco, sql, item, run, valida) {
-  if (SEM_TESTE.includes(item.id)) return null;
+  if (SEM_TESTE.includes(item.id) || item.semOculto) return null;
   for (const prepara of cenarios(item)) {
     const roda = q => { const db = novoBanco(); try { prepara(db); return run(db, q); } catch (e) { return {ok: false, error: String(e.message || e)}; } finally { db.close(); } };
     const exp = roda(item.solution);
@@ -113,4 +150,4 @@ function testeOculto(novoBanco, sql, item, run, valida) {
   }
   return null;
 }
-if (typeof module !== 'undefined') module.exports = {recorta, testeOculto, cenarios, SEM_TESTE};
+if (typeof module !== 'undefined') module.exports = {recorta, testeOculto, cenarios, SEM_TESTE, executa, ordenaLista, planoOk, falta};

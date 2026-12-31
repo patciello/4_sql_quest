@@ -5,7 +5,7 @@ const raiz = path.join(__dirname, '..');
 
 require(raiz + '/node_modules/sql.js')().then(SQL => {
   const c = vm.createContext({console, document: {addEventListener() {}}});
-  for (const f of ['content.js', 'content_sb.js', 'content_extra.js', 'roadmap.js']) vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), c);
+  for (const f of ['content.js', 'content_sb.js', 'content_extra.js', 'content_a3.js', 'roadmap.js']) vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), c);
   const T = vm.runInContext('TRACKS', c), S = vm.runInContext('SEEDS', c), proj = T.find(t => t.id === 'proj');
   let n = 0;
   for (const item of T.flatMap(t => t.items).filter(i => i.kind === 'query')) {

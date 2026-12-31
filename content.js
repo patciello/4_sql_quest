@@ -121,12 +121,12 @@ const D2 = {id:'d2', group:'Certificação', icon:'2️⃣', title:'Restringindo
  Q('d2q4','Ordem de execução','Qual cláusula é processada logicamente por último?',['WHERE','GROUP BY','SELECT','ORDER BY'],3,'ORDER BY é a última etapa lógica (por isso pode usar aliases do SELECT no Oracle).'),
  P({id:'d2p1',title:'BETWEEN e ordenação',tables:RH_TABLES,ordered:true,challenge:'Liste <code>nome</code> e <code>salario</code> de quem ganha entre <b>4000 e 7000</b> (inclusive), do maior para o menor salário; desempate por <code>nome</code>.',
   solution:'SELECT nome, salario FROM funcionarios WHERE salario BETWEEN 4000 AND 7000 ORDER BY salario DESC, nome',starter:'SELECT nome, salario\nFROM funcionarios\nWHERE \nORDER BY ',hints:['BETWEEN 4000 AND 7000.','ORDER BY salario DESC, nome.']}),
- P({id:'d2p2',title:'IS NULL',tables:RH_TABLES,challenge:'Liste o <code>nome</code> dos funcionários que <b>não têm departamento</b>.',
-  solution:'SELECT nome FROM funcionarios WHERE departamento_id IS NULL',starter:'SELECT nome\nFROM funcionarios\nWHERE ',hints:['Não use = NULL.']}),
+ P({id:'d2p2',title:'IS NULL',tables:RH_TABLES,challenge:'Liste o <code>nome</code> de quem <b>não tem gerente</b> ou <b>não tem departamento</b>.',
+  solution:'SELECT nome FROM funcionarios WHERE gerente_id IS NULL OR departamento_id IS NULL',starter:'SELECT nome\nFROM funcionarios\nWHERE ',hints:['Duas condições com IS NULL, ligadas por OR.']}),
  P({id:'d2p3',title:'LIKE, IN e parênteses',tables:RH_TABLES,challenge:"Liste <code>nome</code> e <code>cargo</code> de quem pertence aos departamentos <b>10 ou 20</b> <u>e</u> cujo nome <b>começa com 'M' ou termina com 'a'</b>.",
   solution:"SELECT nome, cargo FROM funcionarios WHERE departamento_id IN (10, 20) AND (nome LIKE 'M%' OR nome LIKE '%a')",starter:"SELECT nome, cargo\nFROM funcionarios\nWHERE departamento_id IN (...)\n  AND (",hints:['O OR do nome precisa estar entre parênteses por causa da precedência.']}),
- P({id:'d2p4',title:'Top-N (FETCH FIRST → LIMIT)',tables:RH_TABLES,ordered:true,challenge:'Mostre <code>nome</code> e <code>salario</code> dos <b>3 funcionários mais bem pagos</b>, do maior para o menor.',
-  solution:'SELECT nome, salario FROM funcionarios ORDER BY salario DESC LIMIT 3',starter:'SELECT nome, salario\nFROM funcionarios\n',hints:['ORDER BY salario DESC LIMIT 3.']})
+ P({id:'d2p4',title:'Top-N (FETCH FIRST → LIMIT)',tables:RH_TABLES,ordered:true,challenge:'Mostre <code>nome</code> e <code>salario</code> do <b>4º e do 5º</b> funcionários mais bem pagos, do maior para o menor.',
+  solution:'SELECT nome, salario FROM funcionarios ORDER BY salario DESC LIMIT 2 OFFSET 3',starter:'SELECT nome, salario\nFROM funcionarios\n',hints:['LIMIT diz quantas; OFFSET, quantas pular.']})
 ]};
 
 const D3 = {id:'d3', group:'Certificação', icon:'3️⃣', title:'Funções de linha única', tables:RH_TABLES,
@@ -185,10 +185,10 @@ const D5 = {id:'d5', group:'Certificação', icon:'5️⃣', title:'Junções (J
   solution:'SELECT f.nome, d.nome AS departamento FROM funcionarios f JOIN departamentos d ON d.id = f.departamento_id',starter:'SELECT f.nome, \nFROM funcionarios f\nJOIN departamentos d ON ',hints:['funcionarios.departamento_id = departamentos.id.']}),
  P({id:'d5p2',title:'LEFT JOIN + COUNT',tables:RH_TABLES,challenge:'Mostre <code>departamento</code> e <code>qtd</code> de funcionários, <b>incluindo</b> departamentos sem funcionários (qtd = 0).',
   solution:'SELECT d.nome AS departamento, COUNT(f.id) AS qtd FROM departamentos d LEFT JOIN funcionarios f ON f.departamento_id = d.id GROUP BY d.id, d.nome',starter:'SELECT d.nome AS departamento, \nFROM departamentos d\nLEFT JOIN funcionarios f ON \nGROUP BY ',hints:['Use COUNT(f.id), não COUNT(*): contar a coluna da direita dá 0 para quem não casa.']}),
- P({id:'d5p3',title:'Self join',tables:RH_TABLES,challenge:'Mostre <code>funcionario</code> e <code>gerente</code> (nomes) para quem possui gerente.',
-  solution:'SELECT f.nome AS funcionario, g.nome AS gerente FROM funcionarios f JOIN funcionarios g ON g.id = f.gerente_id',starter:'SELECT f.nome AS funcionario, \nFROM funcionarios f\nJOIN funcionarios g ON ',hints:['A mesma tabela duas vezes, com aliases diferentes.']}),
- P({id:'d5p4',title:'Anti-join',tables:RH_TABLES,challenge:'Liste o <code>nome</code> dos departamentos <b>sem nenhum funcionário</b>, usando LEFT JOIN + IS NULL.',
-  solution:'SELECT d.nome FROM departamentos d LEFT JOIN funcionarios f ON f.departamento_id = d.id WHERE f.id IS NULL',starter:'SELECT d.nome\nFROM departamentos d\nLEFT JOIN funcionarios f ON \nWHERE ',hints:['Quem não casa tem f.id NULL.']})
+ P({id:'d5p3',title:'Self join',tables:RH_TABLES,ordered:true,challenge:'Para quem possui gerente, mostre <code>funcionario</code>, <code>gerente</code> (nomes) e <code>diferenca</code> (salário do gerente menos o do funcionário), da maior diferença para a menor; empates por nome do funcionário.',
+  solution:'SELECT f.nome AS funcionario, g.nome AS gerente, g.salario - f.salario AS diferenca FROM funcionarios f JOIN funcionarios g ON g.id = f.gerente_id ORDER BY diferenca DESC, funcionario',starter:'SELECT f.nome AS funcionario, \nFROM funcionarios f\nJOIN funcionarios g ON ',hints:['A mesma tabela duas vezes, com aliases diferentes.']}),
+ P({id:'d5p4',title:'Anti-join',tables:RH_TABLES,challenge:'Liste o <code>nome</code> dos departamentos em que <b>ninguém ganha mais de 5000</b> (inclusive os vazios), usando LEFT JOIN + IS NULL.',
+  solution:'SELECT d.nome FROM departamentos d LEFT JOIN funcionarios f ON f.departamento_id = d.id AND f.salario > 5000 WHERE f.id IS NULL',starter:'SELECT d.nome\nFROM departamentos d\nLEFT JOIN funcionarios f ON \nWHERE ',hints:['A condição do salário vai no ON, não no WHERE.']})
 ]};
 
 const D6 = {id:'d6', group:'Certificação', icon:'6️⃣', title:'Subconsultas', tables:RH_TABLES,

@@ -8,13 +8,14 @@
      gstatic.com/firebasejs, *.googleapis.com e *.firebaseapp.com) não são interceptados nem cacheados: a fetch abaixo só trata a própria origem e o cdnjs.
    • videos/*.mp4 não entram na instalação nem no cache: o SW os deixa passar direto para a rede (sob demanda).
    Ao mudar arquivos do app, aumente VERSION para limpar o cache antigo. */
-const VERSION = 'v160';
+const VERSION = 'v161';
 const CACHE = `sqlquest-${VERSION}`;
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 
 const LOCAL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'favicon.svg',
   'icons.js', 'firebase-config.js', 'cloud.js', 'auth.js', 'db/schema.js', 'storage.js', 'content.js', 'content_sb.js', 'content_extra.js',
+  'content_a3.js',
   'explicacoes.js', 'videos_hc.js', 'roadmap.js', 'dashboard.js', 'lab.js', 'login.js', 'app.js', 'pwa.js',
   'vendor/sql-wasm.js', 'vendor/sql-wasm.wasm', 'vendor/codemirror.min.js', 'vendor/sql.min.js',
   'vendor/matchbrackets.min.js', 'vendor/closebrackets.min.js', 'vendor/jszip.min.js',

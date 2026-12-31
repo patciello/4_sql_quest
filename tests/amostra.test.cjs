@@ -11,7 +11,7 @@ require(raiz + '/node_modules/sql.js')().then(SQL => {
   const els = {};
   const c = vm.createContext({console, document: {addEventListener() {}}, SQLJS: SQL, state: {project: {}},
     $: id => els[id] || (els[id] = {innerHTML: ''}), ic: () => '', performance});
-  for (const f of ['content.js', 'content_sb.js', 'content_extra.js', 'roadmap.js', 'lab.js']) vm.runInContext(le(f), c);
+  for (const f of ['content.js', 'content_sb.js', 'content_extra.js', 'content_a3.js', 'roadmap.js', 'lab.js']) vm.runInContext(le(f), c);
   vm.runInContext(corta('const esc', '\nconst ITEMS') + "const PROJECT = TRACKS.find(t => t.id === 'proj'); TRACKS.forEach(t => t.items.forEach(i => i.track = t));" +
     corta('function newDb', 'const FORBID') + corta('function tableHtml', 'function go(') +
     'var TR = TRACKS, PR = PROJECT, construir = buildDb, mostrar = renderSchema, LAB = LAB_EX, fazerLab = labBuild;', c);
@@ -29,6 +29,7 @@ require(raiz + '/node_modules/sql.js')().then(SQL => {
       .filter(n => new RegExp('(?<!\\w)' + n + '(?!\\w)', 'i').test(texto) || (item.tables || item.track.tables || []).includes(n));
     for (const t of usadas) {
       const linhas = q(`SELECT * FROM ${t}`), n = linhas.length;
+      if (item.dataset === 'grande') { assert.ok(tela.includes(`${t} · parte: 100 de ${n} linhas`), `${item.id}: rótulo de ${t}`); continue; }
       const bloco = tela.split('<p class="hint">').find(b => b.startsWith(t + ' · '));
       assert.ok(bloco, `${item.id}: falta a tabela ${t}`);
       assert.ok(bloco.startsWith(`${t} · ${n === 0 ? 'vazia' : n === 1 ? '1 linha' : `todas as ${n} linhas`}`), `${item.id}: rótulo de ${t}`);
@@ -62,6 +63,6 @@ require(raiz + '/node_modules/sql.js')().then(SQL => {
   for (const lab of Object.values(c.LAB))
     for (const st of c.fazerLab(lab).steps) for (const tab of st.tabs) if (/ \(parte: \d+ de \d+ linhas\)$/.test(tab.l)) partes++;
   console.log(`amostra ok: ${exercicios.length} exercícios, ${tabelas} tabelas inteiras, ${ditas} quantidades do enunciado, ${partes} recortes do lab avisados`);
-  assert.equal(exercicios.length, 191);
+  assert.equal(exercicios.length, 221);
   assert.ok(partes >= 8);
 });

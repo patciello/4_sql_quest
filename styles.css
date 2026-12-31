@@ -566,3 +566,4 @@ body{--vw:max(min(var(--vpw,clamp(320px,25vw,480px)),80vw,(80vh - 60px)*16/9),mi
   #tabbar button,#tabbar button::before{transition:none}
   body[data-tab] aside,#panelView,#lessonView{animation:none !important}
 }
+#challenge code.sql{display:block;margin:8px 0;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}

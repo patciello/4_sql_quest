@@ -16,7 +16,7 @@ const initSqlJs = require(process.env.SQLJS_PATH || 'sql.js');
 const SQL = await initSqlJs();
 
 const ctx = vm.createContext({console, document: {addEventListener() {}}});  // lab.js só registra um atalho ao carregar
-for (const f of ['content.js', 'content_sb.js', 'content_extra.js', 'roadmap.js', 'lab.js'])
+for (const f of ['content.js', 'content_sb.js', 'content_extra.js', 'content_a3.js', 'roadmap.js', 'lab.js'])
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, {filename: f});
 const get = expr => vm.runInContext(expr, ctx);
 const TRACKS = get('TRACKS'), SEEDS = get('SEEDS'), PHASES = get('PHASES');
@@ -95,7 +95,7 @@ for (const [n, les] of Object.entries(get('LAB_SB'))) {
 for (const t of [...TRACKS, ...items]) if (/\bL\d+\b|Guiado|\([AB]\)|\(\d+\)/.test(t.title)) fails.push(`título antigo: ${t.title}`);
 /* todo exercício das fases 2 a 4 (e as lições Alias e COUNT da fase 1) tem lab próprio; as tabelas montam no SQLite e o final bate com o SQL mostrado */
 ctx.newDb = newDb;
-const LAB_EX = get('LAB_EX'), labBuild = get('labBuild'), labItems = [2, 3, 4].flatMap(n => PHASES[n - 1].tracks.flatMap(t => t.items)).concat(PHASES[0].tracks.flatMap(t => t.items).filter(i => ['Alias', 'COUNT'].includes(i.lesson)));
+const LAB_EX = get('LAB_EX'), labBuild = get('labBuild'), labItems = [2, 3, 4].flatMap(n => PHASES[n - 1].tracks.filter(t => !t.id.startsWith('a3')).flatMap(t => t.items)).concat(PHASES[0].tracks.flatMap(t => t.items).filter(i => ['Alias', 'COUNT'].includes(i.lesson)));
 const flat = s => clean(s).replace(/\s+/g, ' ').toLowerCase();
 for (const id of Object.keys(LAB_EX)) if (!labItems.some(i => i.id === id)) fails.push(`lab sem exercício: ${id}`);
 for (const it of labItems) {

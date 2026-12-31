@@ -89,9 +89,12 @@ const isDone = id => state.completed.includes(id);
 
 /* ───────── Sandbox SQLite (recriado a cada execução) ───────── */
 function newDb(seed) {
-  const db = new SQLJS.Database();
+  /* o banco grande é montado uma vez; depois cada execução parte de uma cópia */
+  if (seed && seed === SEEDS.grande && !newDb.grande) { const d = new SQLJS.Database(); d.exec(seed); newDb.grande = d.export(); d.close(); }
+  const pronto = seed && seed === SEEDS.grande;
+  const db = new SQLJS.Database(pronto ? newDb.grande.slice() : undefined);
   db.exec('PRAGMA foreign_keys = ON;');
-  if (seed) db.exec(seed);
+  if (seed && !pronto) db.exec(seed);
   return db;
 }
 
@@ -129,8 +132,10 @@ const cleanSql = s => (s || '').trim().replace(/;+\s*$/, '').trim();
 /* só para as checagens: tira comentários e o conteúdo de textos e nomes entre aspas, numa passada só ('a--b' não é comentário) */
 const semComentario = s => (s || '').replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, m => m[0] === '-' || m[0] === '/' ? ' ' : "''").trim();
 const semTexto = s => semComentario(s).replace(/;[\s;]*$/, '');
-function guardQuery(sql) {
+const EXPLICA = /^explain\s+query\s+plan\s+/i;
+function guardQuery(sql, plano) {
   sql = semTexto(sql);
+  if (plano) sql = sql.replace(EXPLICA, '');
   if (!sql) return 'Escreva uma consulta antes de executar.';
   if (sql.includes(';')) return "Execute apenas uma instrução por vez (remova o ';' extra).";
   if (!/^(select|with)\b/i.test(sql)) return 'Neste exercício só são permitidas consultas SELECT.';
@@ -524,7 +529,7 @@ async function execute() {
   if (passedNow) return goNext();
   const item = cur, sql = cm.getValue();
   /* ensaio com prazo (prazo.js): consulta sem fim não trava a aba */
-  if ((item.kind === 'query' && !guardQuery(sql)) || (item.kind === 'script' && !guardScript(sql))) {
+  if ((item.kind === 'query' && !guardQuery(sql, item.plano)) || (item.kind === 'script' && !guardScript(sql))) {
     keepDraft(); ensaiando = true; $('run').disabled = true;
     let terminou = true;
     try {
@@ -535,6 +540,7 @@ async function execute() {
     if (cur !== item) return;
     if (!terminou) return showErr('A consulta passou de 5 segundos e foi interrompida. Confira a condição de parada (WITH RECURSIVE) ou um JOIN sem ON.');
   }
+  if (item.plano && item.kind === 'query' && EXPLICA.test(semTexto(sql)) && !guardQuery(sql, true)) return mostraPlano(sql);
   attempt(cur.id);
   try {
     if (cur.kind === 'query') execQuery(sql);
@@ -542,30 +548,44 @@ async function execute() {
   } catch (e) { showErr(String(e.message || e)); }  // etapa anterior do projeto que não roda mais
 }
 
+function mostraPlano(sql) {
+  const db = buildDb(cur, 'user'), res = runOn(db, cleanSql(sql)); db.close();
+  if (!res.ok) return showErr(res.error);
+  $('out').innerHTML = '<div class="pg"><span>Plano da consulta (execute sem EXPLAIN para corrigir)</span><select id="size" aria-label="Linhas por página"><option selected>10</option></select><button class="b sm" id="pp" aria-label="Página anterior">‹</button><button class="b sm" id="pn" aria-label="Próxima página">›</button><span id="pginfo"></span></div><div id="res"></div>';
+  showResult(res, 10);
+}
+
 function execQuery(sql) {
   const g = guardQuery(sql); if (g) return showErr(g);
-  const dbU = buildDb(cur, 'user'); const user = runOn(dbU, cleanSql(sql)); dbU.close();
+  const dbU = buildDb(cur, 'user'); const user = ordenaLista(runOn(dbU, cleanSql(sql)), cur); dbU.close();
   if (!user.ok) return showErr(user.error);
-  const dbE = buildDb(cur, 'sol'); const exp = runOn(dbE, cur.solution); dbE.close();
+  const dbE = buildDb(cur, 'sol'); const exp = ordenaLista(runOn(dbE, cur.solution), cur); dbE.close();
   if (!exp.ok) return showErr('Erro interno no gabarito: ' + exp.error);
   let v = validate(user, exp, cur.ordered);
-  if (v.pass) v = testeOculto(() => buildDb(cur, cur.project ? 'sol' : 'user'), cleanSql(sql), cur, runOn, validate) || v;  // variantes.js
+  if (v.pass && falta(cur, semComentario(sql))) v = {pass: false, msg: `O resultado está certo, mas este exercício pede ${falta(cur, semComentario(sql))}.`};
+  if (v.pass && cur.plano) {
+    const db = buildDb(cur, 'user'), p = runOn(db, 'EXPLAIN QUERY PLAN ' + cleanSql(sql)); db.close();
+    if (!planoOk(p, cur)) v = {pass: false, msg: 'O resultado está certo, mas o plano ainda não usa o índice.', hint: 'Rode com EXPLAIN QUERY PLAN na frente e procure SEARCH ... USING INDEX.'};
+  }
+  if (v.pass) v = testeOculto(() => buildDb(cur, cur.project ? 'sol' : 'user'), cleanSql(sql), cur, (db, q) => ordenaLista(runOn(db, q), cur), validate) || v;  // variantes.js
   finish(v, user, cleanSql(sql), 'Resultado da sua consulta');
 }
 
 function execScript(sql) {
   const g = guardScript(sql); if (g) return showErr(g);
   const dbU = buildDb(cur, 'user');
-  try { dbU.exec(sql); } catch (e) { dbU.close(); return showErr(String(e.message || e)); }
+  try { executa(dbU, sql); } catch (e) { dbU.close(); return showErr(String(e.message || e)); }
   const user = runOn(dbU, cur.check); dbU.close();
   if (!user.ok) return showErr('Seu script não criou o que a verificação espera: ' + user.error);
   const dbE = buildDb(cur, 'sol');
   dbE.exec(cur.solution); const exp = runOn(dbE, cur.check); dbE.close();
   if (!exp.ok) return showErr('Erro interno no gabarito: ' + exp.error);
-  let v = validate(user, exp, true);
+  let v = !cur.plano ? validate(user, exp, true) : planoOk(user, cur) ? {pass: true, msg: 'O plano agora usa o índice. Muito bem!'}
+    : {pass: false, msg: 'O plano ainda não usa o índice como o enunciado pede.', hint: 'Veja abaixo o plano da consulta e confira quais colunas estão no índice, e em que ordem.'};
+  if (v.pass && falta(cur, semComentario(sql))) v = {pass: false, msg: `O estado final está certo, mas este exercício pede ${falta(cur, semComentario(sql))}.`};
   if (v.pass && cur.mustFail) {
     for (const probe of cur.mustFail) {
-      const db = buildDb(cur, 'user'); db.exec(sql);
+      const db = buildDb(cur, 'user'); executa(db, sql);
       let rejected = false;
       try { db.exec(probe); } catch (e) { rejected = true; }
       db.close();
@@ -573,14 +593,14 @@ function execScript(sql) {
     }
   }
   if (v.pass) for (const probe of cur.mustPass || []) {
-    const db = buildDb(cur, 'user'); db.exec(sql);
+    const db = buildDb(cur, 'user'); executa(db, sql);
     let erro = false;
     try { db.exec(probe); } catch (e) { erro = true; }
     db.close();
     if (erro) { v = {pass: false, msg: 'A estrutura confere, mas uma constraint recusou um valor que o enunciado permite.', hint: 'Este comando deveria funcionar: ' + probe}; break; }
   }
   /* projeto: o banco oculto usa as etapas do gabarito, porque as tabelas do aluno podem ter outra ordem de colunas */
-  if (v.pass) v = testeOculto(() => buildDb(cur, cur.project ? 'sol' : 'user'), sql, cur, (db, q) => { db.exec(q); return runOn(db, cur.check); }, validate) || v;
+  if (v.pass) v = testeOculto(() => buildDb(cur, cur.project ? 'sol' : 'user'), sql, cur, (db, q) => { executa(db, q); return runOn(db, cur.check); }, validate) || v;
   finish(v, user, sql, 'Estado do banco após o seu script (consulta de verificação)');
 }
 

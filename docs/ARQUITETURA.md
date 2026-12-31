@@ -7,7 +7,7 @@ Site estático em JavaScript puro, publicado no GitHub Pages a partir da `main`.
 | Arquivo | Função |
 |---|---|
 | `index.html`, `styles.css` | Página e estilos; a ordem dos `<script>` é a ordem de dependência |
-| `content.js`, `content_sb.js`, `content_extra.js` | Exercícios e dados (`SEEDS`) |
+| `content.js`, `content_sb.js`, `content_extra.js`, `content_a3.js` | Exercícios e dados (`SEEDS`). Em `content_a3.js`: `requer`, `lista`, `plano` e `semOculto` |
 | `roadmap.js` | Organização das 5 fases |
 | `app.js` | Editor, execução, correção (`validate`, `execQuery`, `execScript`, `guardQuery`), simulado e projeto |
 | `variantes.js` | Teste oculto (outros dados) |
