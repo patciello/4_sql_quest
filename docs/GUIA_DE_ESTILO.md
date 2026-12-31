@@ -52,6 +52,6 @@ Em telas estreitas as colunas empilham: conceito → esquema → editor → resu
 
 ## Acessibilidade e interação
 
-- Contraste AA em todo texto; foco visível nos botões (padrão Streamlit).
+- Contraste AA em todo texto; foco visível nos botões.
 - Editor: atalhos estilo VS Code (Ctrl+/ comenta, Ctrl+D seleciona próxima ocorrência, Tab indenta, Ctrl+Z desfaz).
 - Alvos de clique ≥ 40 px; navegação por teclado na sidebar e botões.
