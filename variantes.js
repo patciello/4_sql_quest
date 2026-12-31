@@ -66,6 +66,7 @@ const SALARIOS = func("(201,'Lara Pio','Assistente',7000,30,'2022-01-01'),(202,'
 /* dois valores que deixam a média da tabela exatamente igual ao primeiro deles */
 const NA_MEDIA_RH = func("(201,'Lara Pio','Assistente',5700,30,'2021-03-03'),(202,'Ciro Vaz','Assistente',3100,30,'2021-04-04')");
 const FRONTEIRA = {
+  xc05: "INSERT INTO itens_pedido VALUES (201,3,3,1);",
   al5: filme("(201,'Duas Horas','Ana Lima',2020,120)"),
   sbRa: filme("(201,'No Limite','Ana Lima',2011,140),(202,'Virada','Ana Lima',2000,90)"),
   sb12a: filme("(201,'Virada','Guel Arraes',2000,90)"),
@@ -92,7 +93,8 @@ const FRONTEIRA = {
 const SEM_TESTE = ['sb13a', 'sb13b', 'xc01', 'xc02', 'd8s1', 'dim08', 'p05', 'p06', 'p07', 'p08'];
 
 function cenarios(item) {
-  const extra = EXTRA[item.project ? 'projeto' : item.dataset];
+  /* xc05 fala em "o pedido cancelado": um segundo cancelado mudaria o enunciado, então ele só tem a fronteira */
+  const extra = item.id === 'xc05' ? null : EXTRA[item.project ? 'projeto' : item.dataset];
   return [...[0, 1, 2].map(resto => db => recorta(db, resto)), ...[extra, FRONTEIRA[item.id]].filter(Boolean).map(s => db => db.exec(s))];
 }
 
@@ -107,7 +109,7 @@ function testeOculto(novoBanco, sql, item, run, valida) {
     const user = roda(sql);
     if (!user.ok || !valida(user, exp, item.kind === 'script' || item.ordered).pass)
       return {pass: false, msg: 'Funciona com os dados que você vê, mas falha quando eles mudam.',
-        hint: 'Siga a regra do enunciado, sem escolher linhas, ids ou valores na mão, e confira os limites (“maior que” é diferente de “a partir de”). Testamos também com outros dados.'};
+        hint: 'Siga a regra do enunciado, sem copiar o que aparece nos dados, e confira os limites (“maior que” é diferente de “a partir de”). Testamos também com outros dados.'};
   }
   return null;
 }

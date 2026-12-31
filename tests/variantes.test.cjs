@@ -49,6 +49,7 @@ carrega().then(({itens, banco, roda, resultado, visivel, escondido, constraints,
 
   /* certas escritas de outro jeito */
   const certas = [
+    ['xc05', "DELETE FROM itens_pedido WHERE pedido_id IN (SELECT id FROM pedidos WHERE status = 'cancelado'); DELETE FROM pedidos WHERE status = 'cancelado'"],
     ['sb2a', 'SELECT titulo, ano FROM filmes WHERE ano > 2009'],
     ['sb2a', 'SELECT f.titulo, f.ano FROM filmes f WHERE NOT f.ano < 2010'],
     ['xa02', "SELECT nome FROM clientes WHERE estado LIKE 'SP'"],
