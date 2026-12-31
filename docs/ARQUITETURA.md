@@ -1,55 +1,42 @@
-# Arquitetura — SQL Quest
+# Arquitetura do 4 SQL Quest
 
-## Decisão de stack
+Site estático em JavaScript puro, publicado no GitHub Pages a partir da `main`. Não há etapa de build nem servidor próprio. Também abre por duplo clique (`file://`).
 
-| Opção | Veredito |
+## Onde fica cada coisa
+
+| Arquivo | Função |
 |---|---|
-| **Streamlit** | ✅ **Escolhida para o MVP.** 100% Python, tabelas/estado/tema prontos, deploy em minutos. Limite: reruns do script e pouco controle fino de layout. |
-| NiceGUI / Reflex | Boa evolução se precisar de UI mais customizada e estado no servidor. |
-| FastAPI + front leve (HTMX/Monaco) | Caminho de produção: multiusuário, auth, editor Monaco, API reaproveitável. O núcleo (`db.py`, `validator.py`, `content/`) já é independente de UI e migra sem mudanças. |
+| `index.html`, `styles.css` | Página e estilos; a ordem dos `<script>` é a ordem de dependência |
+| `content.js`, `content_sb.js`, `content_extra.js` | Exercícios e dados (`SEEDS`) |
+| `roadmap.js` | Organização das 5 fases |
+| `app.js` | Editor, execução, correção (`validate`, `execQuery`, `execScript`, `guardQuery`), simulado e projeto |
+| `variantes.js` | Teste oculto (outros dados) |
+| `prazo.js` | Interrompe SQL sem fim (Web Worker) |
+| `lab.js`, `explicacoes.js`, `videos_hc.js` | Passo a passo, explicações e vídeos |
+| `dashboard.js`, `meta.js`, `revisao.js`, `diagnostico.js`, `busca.js` | Roadmap, meta diária, revisão dos erros, diagnóstico e busca |
+| `login.js`, `auth.js`, `cloud.js`, `firebase-config.js`, `firestore.rules` | Conta e progresso na nuvem |
+| `storage.js`, `db/` | Histórico local em SQLite |
+| `pwa.js`, `sw.js`, `manifest.webmanifest` | App instalável e offline |
+| `vendor/` | sql.js 1.8.0 (SQLite), CodeMirror e JSZip |
 
-Execução segura: **SQLite `:memory:` recriado a cada execução** (isolamento total, sem estado entre alunos) +
-`set_authorizer` (somente leitura) + `progress_handler` (timeout de 2 s) + limite de 1000 linhas + 1 instrução por vez.
+## Correção de um exercício
 
-## Estrutura de pastas
+Cada execução monta um SQLite novo em memória, então nada vaza de uma tentativa para outra.
 
-```
-Talk/
-├── app.py                    # UI Streamlit (sidebar, workspace, editor, resultados)
-├── requirements.txt
-├── .streamlit/config.toml    # tema dark
-├── sqlquest/
-│   ├── db.py                 # sandbox SQLite, seed, execução segura, introspecção de esquema
-│   ├── validator.py          # comparação aluno × gabarito → Verdict (mensagem + dica)
-│   ├── progress.py           # persistência do progresso (JSON local)
-│   └── content/lessons.py    # trilhas e lições (dados, sem lógica)
-├── tests/test_core.py        # gabaritos, validador, segurança do sandbox
-├── data/progress.json        # gerado em runtime
-└── docs/                     # este documento + guia de estilo
-```
+1. **Consulta:** roda a do aluno e o gabarito e compara o resultado (colunas, linhas e valores; a ordem só quando o exercício pede).
+2. **Script:** roda o script e compara a consulta de verificação (`check`). `mustFail` e `mustPass` testam as restrições.
+3. **Teste oculto** (`variantes.js`): repete a comparação sem parte das linhas, com linhas novas e, em alguns exercícios, com valores no limite do enunciado.
 
-## Fluxo de uma lição
+## Como adicionar um exercício
 
-```
-Aluno digita SQL ──► run_query(sql)  ──┐
-                                       ├─► validate(user, expected) ─► Verdict ─► UI (badge/alerta/tabela)
-Gabarito (lesson.solution) ► run_query ┘
-```
+1. Acrescente o item em um `content*.js`, com um `id` novo. O progresso é salvo pelo `id`: nunca renomeie nem reaproveite um.
+2. Se houver `>`, `>=` ou outra fronteira, acrescente a linha correspondente em `FRONTEIRA` (`variantes.js`).
+3. Rode `npm test`.
 
-A validação compara **resultados**, não texto de SQL — qualquer query equivalente é aceita.
-Regras: nº de colunas, nomes (case-insensitive), nº de linhas, valores (floats arredondados a 2 casas);
-ordem das linhas só importa se `ordered=True` na lição (ex.: rankings).
+## Publicar
 
-## Como adicionar uma lição
+Ao mudar qualquer arquivo do app, aumente `VERSION` em `sw.js`. Arquivo novo entra no `index.html` e na lista de cache do `sw.js`.
 
-Acrescente um `Lesson(...)` em `sqlquest/content/lessons.py` com `theory_md`, `tables`, `challenge`,
-`solution`, `starter`, `hints`. O teste `test_solution_passes_itself` valida o gabarito automaticamente.
-Para novo dataset, adicione o SQL em `db.DATASETS`.
+## Testes
 
-## Evolução recomendada
-
-1. Contas de usuário + progresso em Postgres/SQLite persistente.
-2. Editor Monaco/CodeMirror com autocomplete de tabelas e atalho Ctrl+Enter (migrando para FastAPI/NiceGUI).
-3. Lições em YAML/Markdown para autores não programadores.
-4. Datasets múltiplos, desafios com *casos de teste ocultos* (anti-hardcode) e modo "explicar plano" (`EXPLAIN`).
-5. Mais lições: LEFT JOIN, subqueries, CTE, `CASE`, `LAG/LEAD`, somas acumuladas.
+`npm ci && npm test`. O GitHub Actions roda o mesmo a cada push e pull request.

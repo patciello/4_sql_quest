@@ -1,5 +1,7 @@
 # SQL Quest
 
+[![testes](https://github.com/patciello/4_sql_quest/actions/workflows/testes.yml/badge.svg)](https://github.com/patciello/4_sql_quest/actions/workflows/testes.yml)
+
 > **Status: em desenvolvimento progressivo.** O projeto cresce por etapas: novas lições, fases e recursos entram aos poucos, e partes ainda são protótipo. Veja a seção [Limitações atuais](#limitações-atuais) antes de confiar em algum recurso.
 
 Plataforma gratuita para aprender SQL do zero, com teoria, esquema visual, editor com validação automática, simulado preparatório para o exame Oracle e um projeto prático (BiblioTech).
@@ -91,12 +93,14 @@ SQL_Quest/
 
 Sobre `sqlquest/`, `app.py` e `tests/test_core.py`: são da primeira versão (Streamlit). Continuam no repositório como referência, mas a versão atual é a do site estático.
 
-### Conferir os exercícios
+### Rodar os testes
 
-`tests/run_gabaritos.mjs` executa o gabarito de todos os itens no SQLite (ids únicos, consultas que retornam linhas, constraints que precisam falhar, quizzes válidos). Rode depois de mexer em qualquer `content*.js`:
+Precisa de Node 22 ou mais novo:
 
-    npm install --no-save sql.js@1.8.0
-    node tests/run_gabaritos.mjs
+    npm ci
+    npm test
+
+`npm test` confere os gabaritos, o teste oculto, versões alteradas de cada solução e as demais funções. O GitHub Actions roda o mesmo a cada push.
 
 ### Publicar uma nova versão do PWA
 
